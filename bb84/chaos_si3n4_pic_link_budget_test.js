@@ -143,7 +143,7 @@ function testCoreUntouched() {
   const fs = require("fs");
   const path = require("path");
   const hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
-  const expected = "00c03aecc4462c86ff3d5429bb47e585299a9d4a1baf43612100bc0339a4b8b1";
+  const expected = "4ebd333066666254d62a44e6468d4f431a07f628c7d8a1fe41a68b9c8dea769a";
   check("bb84/photonnet_core.js SHA-256 beklenen değerle eşleşiyor", hash === expected, `hash=${hash}`);
 }
 

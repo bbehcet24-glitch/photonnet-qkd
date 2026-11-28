@@ -23,6 +23,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.4 | `4f664688da958752abb7ede77890f1d94640250aca988c6d2e7fadf46f492b39` | `4f664688…492b39` |
 | v5.4 (yalnız arayüz: başlık) | `13b8bd0ccae688b682e28399c212426636990ede04c1df7784a68a4aab75316c` | `13b8bd0c…75316c` |
 | v5.5 | `00c03aecc4462c86ff3d5429bb47e585299a9d4a1baf43612100bc0339a4b8b1` | `00c03aec…a4b8b1` |
+| v5.6 | `4ebd333066666254d62a44e6468d4f431a07f628c7d8a1fe41a68b9c8dea769a` | `4ebd3330…ea769a` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -49,11 +50,49 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v5.4 | 7218829 | 2026-11-20 | `4f664688…492b39` | `6b874b6c…197cfc` | algoritma |
 | v5.4 | ee56074 | 2026-11-23 | `13b8bd0c…75316c` | `6b874b6c…197cfc` | yalnız arayüz (sürüm adı değişmedi) |
 | v5.5 | be44dcd | 2026-11-29 | `00c03aec…a4b8b1` | `04f821c6…7b1974` | algoritma (isteğe bağlı kanal/gürültü seçenekleri; varsayılan davranış v5.4 ile aynı) |
+| v5.6 | bu commit | 2026-11-29 | `4ebd3330…ea769a` | `781b591b…be8227` | algoritma (isteğe bağlı decoy kaynağı; varsayılan ve v5.5 olay modu aynı) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v5.6 (2026-11-29) — decoy durumları oturumda, sonlu-boyut faz hatası sınırı φ_Z (Lim ve ark. 2014)
+
+**Algoritma değişti, varsayılan davranış değişmedi.** v5.5'te oturum hâlâ ideal tek-foton kaynağı varsayıyordu: 421 km'de anahtar
+110 s'de çıkıyordu (Boaron 2018'de 12,7 h) ve sonlu-boyut φ_Z yalnız makaleden alınabiliyordu. `opts.source` verilmezse
+oturum v5.5 ile bit bit aynıdır (`core_v56_decoy_test` D1; v5.4 varsayılan yolu `core_v55_channel_test` V1).
+
+- **Kaynak:** `opts.source = {kind:"decoy", mu:[μ1,μ2,μ3], p:[p1,p2,p3], pZ}` — zayıf koherent kaynak, üç yoğunluk
+  (μ1 > μ2 + μ3, μ2 > μ3 ≥ 0; μ3 = 0 vakum), eğik baz (Z anahtar, X test; iki tarafta da Z olasılığı pZ). Yalnız
+  `channelMode: "event"` ile (darbe modunda reddedilir). Olay örnekleyici (`_deriveDecoyEvents`) sınıfları çok terimli,
+  k sınıfının tıklamasını 1 − e^(−μ_k η η_det) ile örnekler; elenmiş her olayın bazını ve sınıfını döndürür.
+- **Değerlendirme** (`_evaluateHopDecoy`): Z olaylarının tamamı anahtar adayı, X'in tamamı test. Sonlu-boyut sınırları
+  `QKDSecurityProof.decoyBounds` (Lim 2014 Eq. 1–5; Hoeffding düzeltmesi √(n/2 · ln(21/ε_sec)), s_Z,0, s_Z,1, v_X,1,
+  φ_Z = v_X,1/s_X,1 + γ), anahtar uzunluğu `decoyKeyLength`: ℓ = ⌊s_Z,0 + s_Z,1 (1 − h(φ_Z)) − λ_EC − 6 log2(21/ε_sec)
+  − log2(2/ε_cor)⌋, λ_EC Cascade'in gerçek sızıntısı. Lim'in ε_sec'i tahmin ve gizlilik yükseltmesinin birleşik parametresi
+  olduğundan değerlendirme başına ε_sec = (ε_PE + ε_PA) / M. Sonuçsuz biten M'inci değerlendirme (ℓ yetmedi ya da Cascade
+  yakınsamadı) `PE_BUDGET` ile iptal eder; birleşim sınırı aşılmaz. Erken iptal X bazının QBER'i %11'i aşınca.
+- **Lim formülünden bilinçli sapma (daha temkinli):** γ gözlenen oran b yerine φ'nin kendisinde değerlendirilir
+  (sabit nokta φ = b + γ(ε, φ, s_Z,1, s_X,1)). Lim'in formülü b = 0'da (gözlenen X hatası yok) φ'yi ≈ 10⁻⁷'ye indiriyordu;
+  sabit nokta ≈ %1,8 veriyor (D6).
+- **Fail-closed kenarlar:** γ'nın kökü negatif ya da NaN ise φ_Z = 0,5; ℓ sonlu değilse 0; decoy oturumunda ε'lar (0, 1)
+  dışındaysa oturum başlamaz. İlk sürüm bu durumlarda NaN üretip anahtarı serbest bırakabiliyordu (bağımsız gözden geçirme
+  bulgusu; commit'ten önce düzeltildi).
+- **Açık kanal:** Alice'in baz duyurusu (BASES_A) elenmiş olayların yoğunluk sınıfını da taşır; X bitleri TEST_BITS_A/B
+  ile açıklanır. İkisi de Wegman–Carter transkriptindedir (D4: sınıf bitinde değişiklik → AUTH_FAIL). Mesaj türleri değişmedi.
+- **Doğrulama:** büyük örneklemde s_Z,1 alt sınırı gerçek tek-foton sayısının %96,6'sı, e_X,1 ≥ e_d (D2). Boaron 2018
+  değerleriyle (pZ 0,5; p 0,5/0,3/0,2; μ3 = 0) 251,7 km'de ℓ 2530 / 6,9 s, 421,1 km'de ℓ 4583 / 8686 s; φ_Z ≤ %11,3 ve %8,8.
+- **Sınırlar:** dinleme modeli intercept-resend'dir; foton bölme saldırısı simüle edilmez (decoy sınırları ona karşı
+  kanıtlıdır). Boaron'un tek-decoy, üç durumlu protokolü yerine üç yoğunluklu dört durumlu BB84. Olay modunda bellek
+  tıklama sayısıyla büyür: `roundPulses`/`maxPulses` ve pZ, p seçimi blok boyunu belirler (pZ 0,9 / p3 0,1 ile 251,7 km'de
+  ilk pozitif ℓ için ≈ 8·10⁶ Z biti gerekir).
+- **Bilinen, değiştirilmedi:** eski (tek-foton) yolda da sonuçsuz M'inci değerlendirmeden sonra M+1'inci yapılabiliyor
+  (v5.2'den beri); ayrıca log2(2/ε_cor) terimine karşılık bir doğrulama özeti gönderilmiyor, doğruluk Cascade'in kendi
+  denetimine dayanıyor. İkisi ayrı bir sürümde ele alınmalı.
+- Test: `bb84/core_v56_decoy_test.js` (D1–D6). `PHOTONNET_CORE_VERSION` "v5.6".
+- Dosya SHA-256 `4ebd333066666254d62a44e6468d4f431a07f628c7d8a1fe41a68b9c8dea769a`, protokol parmak izi
+  `781b591bdfcd2c5832940738db2313c83f8340eb831994178f3bded263be8227`.
 
 ## v5.5 (2026-11-29) — bağlantı bazlı fiber zayıflaması, olay düzeyinde uzun mesafe modu, zaman takibi ve ard-darbe gürültüsü
 

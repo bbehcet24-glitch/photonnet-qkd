@@ -17348,7 +17348,7 @@ window.__PHOTONNET_CONFIG__ = {"schemaVersion":1,"detector":{"active":"snspd","p
 <script>
 /* ===== PhotonNet bileşeni — önceden derlenmiş (Babel/CDN gerektirmez) =====
    OTOMATİK ÜRETİLDİ — bb84/tools/build_photonnet_html.js tarafından
-   PhotonNet2.jsx kaynağından (16411 satır) TypeScript
+   PhotonNet2.jsx kaynağından (16636 satır) TypeScript
    transpileModule (JSX→React.createElement) ile yeniden derlendi.
    ELLE DÜZENLEMEYİN — değişiklikler PhotonNet2.jsx'te yapılıp bu script
    yeniden çalıştırılmalı (bkz. dosya başlığı). ===== */
@@ -17444,7 +17444,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v5.5";
+const PHOTONNET_CORE_VERSION = "v5.6";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -18649,11 +18649,14 @@ class QuantumKeyDistribution {
      * (gerçek protokolde Bob yalnız tıklamaları bildirir). Darbe darbe yolla dağılımda eşdeğerdir (core_v55_channel_test).
      * @param {number} nPulses · @param {number} totalKm · @param {boolean} evesdrop · @param {() => number} rng kanal RNG'si
      * @param {object} detectorCtx zorunlu · @param {(n:number)=>number[]} entropyBits Alice'in bitleri için
+     * @param {object} [source] v5.6: {kind:"decoy", mu:[μ1,μ2,μ3], p:[p1,p2,p3], pZ} — verilmezse ideal tek-foton kaynağı (v5.5)
      */
-    deriveSiftedKeyEvents(nPulses, totalKm, evesdrop, rng, detectorCtx, entropyBits) {
+    deriveSiftedKeyEvents(nPulses, totalKm, evesdrop, rng, detectorCtx, entropyBits, source) {
         _requireFiniteNumber("deriveSiftedKeyEvents", "nPulses", nPulses, 1);
         if (!detectorCtx || typeof rng !== "function" || typeof entropyBits !== "function")
             throw new TypeError("deriveSiftedKeyEvents: detectorCtx, rng ve entropyBits zorunlu");
+        if (source)
+            return this._deriveDecoyEvents(nPulses, totalKm, evesdrop, rng, detectorCtx, entropyBits, source);
         const B = QuantumKeyDistribution._binomial;
         const det = activeDetectorProfile(detectorCtx.detectorProfile);
         const ng = _noiseGateForProfile(det);
@@ -18730,6 +18733,109 @@ class QuantumKeyDistribution {
         const lostCount = Math.max(0, Math.round(nPulses / 2) - siftedKeyBits.length); // tanı: elenmiş ama tıklamasız kapılar (yaklaşık)
         return { recon, siftedKeyBits, bobKeyBits, qber, eavesdropDetected: qber > 0.11, lostCount, detectedCount: siftedKeyBits.length,
             eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, pArrive, nSig, nDark, nAp, nMissed } };
+    }
+    /**
+     * ÇEKİRDEK v5.6 — zayıf koherent kaynak + üç yoğunluklu decoy, olay düzeyinde. Darbe sınıfları çok terimli örneklenir;
+     * k sınıfında foton sayısı Poisson(μ_k) olduğundan tıklama olasılığı 1 − e^(−μ_k η η_det (1 − kaçırma)). Bazlar eğik
+     * seçilir (Z olasılığı pZ, iki tarafta da). Elenmiş her olay için baz (0 = Z anahtar, 1 = X test) ve yoğunluk sınıfı döner.
+     * Çok-fotonlu darbelerin hata oranı tek-fotonlularla aynı (e_d ⊕ e_t); foton bölme saldırısı modellenmez (decoy sınırları
+     * buna karşı güvenlidir; dinleme modeli yine intercept-resend'dir).
+     */
+    _deriveDecoyEvents(nPulses, totalKm, evesdrop, rng, detectorCtx, entropyBits, source) {
+        const B = QuantumKeyDistribution._binomial;
+        const det = activeDetectorProfile(detectorCtx.detectorProfile);
+        const ng = _noiseGateForProfile(det);
+        const nz = QuantumKeyDistribution.noiseTerms(detectorCtx);
+        const eta = Number.isFinite(detectorCtx.channelEta) ? detectorCtx.channelEta : QuantumKeyDistribution.fiberEta(totalKm);
+        const missP = ng.realClickMissProbability();
+        const isNight = !!detectorCtx.isNight, freeSpace = !!detectorCtx.freeSpace;
+        const gatedP = ng.effectivePhantomProbability(isNight, freeSpace);
+        const etaEff = eta * det.efficiency * (1 - missP);
+        const types = [], cls = [];
+        let left = nPulses, pLeft = 1;
+        const perClass = [];
+        for (let k = 0; k < 3; k++) {
+            const Nk = k === 2 ? left : B(left, Math.min(1, source.p[k] / pLeft), rng);
+            left -= Nk;
+            pLeft -= source.p[k];
+            const pClick = 1 - Math.exp(-source.mu[k] * etaEff);
+            const nSig = B(Nk, pClick, rng), nDark = B(Nk - nSig, gatedP, rng);
+            const nAp = nz.afterpulseProb > 0 ? B(Nk - nSig - nDark, nz.afterpulseProb * Math.min(1, pClick + gatedP), rng) : 0;
+            ng.stats.acceptedDarkClicks += nDark;
+            for (let i = 0; i < nSig; i++) {
+                types.push(0);
+                cls.push(k);
+            }
+            for (let i = 0; i < nDark; i++) {
+                types.push(1);
+                cls.push(k);
+            }
+            for (let i = 0; i < nAp; i++) {
+                types.push(2);
+                cls.push(k);
+            }
+            perClass.push({ pulses: Nk, nSig, nDark, nAp });
+        }
+        for (let i = types.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            let t = types[i];
+            types[i] = types[j];
+            types[j] = t;
+            t = cls[i];
+            cls[i] = cls[j];
+            cls[j] = t;
+        }
+        const aliceBases = [], bobBases = [], matched = [];
+        for (let i = 0; i < types.length; i++) {
+            const ab = this.rng() < source.pZ ? "REC" : "DIAG", bb = this.rng() < source.pZ ? "REC" : "DIAG";
+            aliceBases.push(ab);
+            bobBases.push(bb);
+            matched.push(ab === bb);
+        }
+        const recon = { aliceBases, bobBases, matched, matchRate: types.length ? matched.filter(Boolean).length / types.length : 0 };
+        const aBits = _requireBits("deriveSiftedKeyEvents.entropyBits", entropyBits(types.length));
+        const aliceKeyBits = [], bobKeyBits = [], siftedBasis = [], siftedClass = [];
+        let keyErrors = 0, eveInducedErrors = 0, darkClickCount = 0, afterpulseClickCount = 0;
+        for (let i = 0; i < types.length; i++) {
+            if (!matched[i])
+                continue;
+            const aliceBit = aBits[i];
+            let bobBit, eveDisturbed = false;
+            if (types[i] === 0) {
+                let bitInTransit = aliceBit;
+                if (evesdrop) {
+                    const eveBasis = rng() < 0.5 ? "REC" : "DIAG";
+                    if (eveBasis !== aliceBases[i]) {
+                        bitInTransit = rng() < 0.5 ? 0 : 1;
+                        eveDisturbed = true;
+                    }
+                }
+                let flip = rng() < nz.misalignmentED;
+                if (nz.timingErrorProb > 0 && rng() < nz.timingErrorProb)
+                    flip = !flip;
+                bobBit = flip ? (bitInTransit ^ 1) : bitInTransit;
+            }
+            else {
+                bobBit = rng() < 0.5 ? 0 : 1;
+                if (types[i] === 1)
+                    darkClickCount++;
+                else
+                    afterpulseClickCount++;
+            }
+            aliceKeyBits.push(aliceBit);
+            bobKeyBits.push(bobBit);
+            siftedBasis.push(aliceBases[i] === "REC" ? 0 : 1);
+            siftedClass.push(cls[i]);
+            if ((aliceBit ^ bobBit) !== 0) {
+                keyErrors++;
+                if (eveDisturbed)
+                    eveInducedErrors++;
+            }
+        }
+        const qber = aliceKeyBits.length ? keyErrors / aliceKeyBits.length : 0;
+        return { recon, siftedKeyBits: aliceKeyBits, bobKeyBits, siftedBasis, siftedClass, qber, eavesdropDetected: qber > 0.11,
+            lostCount: Math.max(0, Math.round(nPulses * (source.pZ * source.pZ + (1 - source.pZ) * (1 - source.pZ))) - aliceKeyBits.length), // tanı (yaklaşık)
+            detectedCount: aliceKeyBits.length, eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, etaEff, perClass } };
     }
     // ══════════════════════════════════════════════════════════
     // GÜVENİLİR-DÜĞÜM RÖLE ZİNCİRİ (Trusted-Node Relay Chain)
@@ -19225,6 +19331,9 @@ class SecureMessageSession {
      * @param p.opts.fiberDbPerKm tüm fiber atlamalarında zayıflama (dB/km); hopChannels[i] = {kind:"fiber", km, lossDb?, dbPerKm?}
      *   atlama bazında geçersiz kılar. Verilirse geçirgenlik tam 10^(−dB/10); varsayılan modelin saçılma/dekoherans ekleri uygulanmaz.
      * @param p.opts.misalignmentED · p.opts.timingErrorProb · p.opts.afterpulseProb gürültü terimleri (QuantumKeyDistribution.noiseTerms)
+     * ÇEKİRDEK v5.6 (isteğe bağlı): p.opts.source = {kind:"decoy", mu:[μ1,μ2,μ3], p:[p1,p2,p3], pZ} — zayıf koherent kaynak, üç
+     *   yoğunluk (μ1 > μ2 + μ3, μ2 > μ3 ≥ 0), eğik baz (Z anahtar, X test). Yalnız channelMode "event" ile. Anahtar uzunluğu
+     *   Lim ve ark. 2014 sonlu-boyut sınırlarıyla (QKDSecurityProof.decoyBounds / decoyKeyLength); X bazının tamamı test.
      */
     constructor(p) {
         this.o = { ...SecureMessageSession.DEFAULTS, ...(p.opts || {}) };
@@ -19240,6 +19349,13 @@ class SecureMessageSession {
         if (this.o.afterpulseProb)
             this.noise.afterpulseProb = this.o.afterpulseProb;
         QuantumKeyDistribution.noiseTerms(this.noise); // aralık denetimi (fail-closed)
+        this.source = SecureMessageSession._validateSource(this.o.source, this.o.channelMode);
+        if (this.source)
+            for (const k of ["epsPE", "epsPA", "epsCor"]) { // v5.6: ε ∈ (0, 1) — sınırlar 0 ya da ≥ 1'de tanımsız
+                const v = _requireFiniteNumber("SecureMessageSession", `opts.${k}`, this.o[k], 0, 1);
+                if (!(v > 0 && v < 1))
+                    throw new RangeError(`SecureMessageSession: opts.${k} (0, 1) aralığında olmalı (alınan: ${v})`);
+            }
         const needsCtx = this.o.channelMode === "event" || this.o.fiberDbPerKm != null || Object.keys(this.noise).length > 0
             || (Array.isArray(p.hopChannels) && p.hopChannels.some((c) => c && (c.lossDb != null || c.dbPerKm != null)));
         if (needsCtx && !p.detectorCtx)
@@ -19280,6 +19396,7 @@ class SecureMessageSession {
             chanRng: mulberry32(seedFromEntropy()), // kanal (doğa) rastgeleliği: tur ve atlama başına bağımsız akış
             A: [], B: [], target: this.o.firstCheckSifted, sifted: 0, tested: 0, lastCheck: null, result: null,
             lost: 0, dark: 0, ...SecureMessageSession._hopChannel(p.hopChannels ? p.hopChannels[h] : null, this.hopKm, h),
+            ...(this.source ? { cls: [], xN: [0, 0, 0], xE: [0, 0, 0] } : {}), // v5.6: Z bitlerinin yoğunluk sınıfı; X (test) sayımları
         }));
         // ÇEKİRDEK v5.3: klasik kanal kimlik doğrulaması (Wegman–Carter, bkz. ClassicalAuthChannel). Her atlamanın iki ucu
         // önceden paylaşılmış bir sırla başlar (simülatörde entropi kaynağından; gerçekte bant dışı kurulur). Her yönün
@@ -19306,6 +19423,28 @@ class SecureMessageSession {
         this.lastCheck = null;
         this.done = null;
         this.ecDiscards = 0;
+    }
+    /** v5.6: kaynak seçeneğinin doğrulaması (fail-closed). null → ideal tek-foton kaynağı. */
+    static _validateSource(src, mode) {
+        if (src == null)
+            return null;
+        const bad = (why) => { throw new RangeError(`SecureMessageSession: opts.source ${why}`); };
+        if (src.kind !== "decoy")
+            bad(`kind "decoy" olmalı (alınan: ${String(src.kind)})`);
+        if (mode !== "event")
+            bad("yalnız channelMode \"event\" ile kullanılabilir");
+        if (!Array.isArray(src.mu) || src.mu.length !== 3 || !Array.isArray(src.p) || src.p.length !== 3)
+            bad("mu ve p üç elemanlı olmalı");
+        const mu = src.mu.map((x, i) => _requireFiniteNumber("SecureMessageSession", `opts.source.mu[${i}]`, x, 0, 10));
+        const p = src.p.map((x, i) => _requireFiniteNumber("SecureMessageSession", `opts.source.p[${i}]`, x, 0, 1));
+        if (!(mu[0] > mu[1] + mu[2] && mu[1] > mu[2] && mu[2] >= 0))
+            bad("yoğunluklar μ1 > μ2 + μ3, μ2 > μ3 ≥ 0 koşulunu sağlamalı (Lim 2014)");
+        if (p.some((x) => !(x > 0)) || Math.abs(p[0] + p[1] + p[2] - 1) > 1e-9)
+            bad("p olasılıkları pozitif ve toplamı 1 olmalı");
+        const pZ = _requireFiniteNumber("SecureMessageSession", "opts.source.pZ", src.pZ, 0, 1);
+        if (!(pZ > 0 && pZ < 1))
+            bad("pZ (0, 1) aralığında olmalı");
+        return Object.freeze({ kind: "decoy", mu: Object.freeze(mu), p: Object.freeze(p), pZ });
     }
     /** Atlama kanalı doğrulaması (v5). Serbest uzay: geçiş geometrisi + aşağı-bağlantı kanalı; fiber: km. */
     static _hopChannel(spec, defaultKm, h) {
@@ -19511,7 +19650,7 @@ class SecureMessageSession {
             }
             const km = h.km != null ? h.km : this.hopKm;
             const r = o.channelMode === "event"
-                ? h.qkd.deriveSiftedKeyEvents(o.roundPulses, km, this._eveOn(h.hop), h.chanRng, ctx, this.entropyBits)
+                ? h.qkd.deriveSiftedKeyEvents(o.roundPulses, km, this._eveOn(h.hop), h.chanRng, ctx, this.entropyBits, this.source)
                 : h.qkd.deriveSiftedKey(_requireBits("SecureMessageSession.entropyBits", this.entropyBits(o.roundPulses)), km, this._eveOn(h.hop), h.chanRng, ctx);
             this.matchSum += r.recon.matchRate;
             this.lost += r.lostCount;
@@ -19521,12 +19660,36 @@ class SecureMessageSession {
             h.ap = (h.ap || 0) + (r.afterpulseClickCount || 0);
             h.ctx = ctx;
             // v5.3: baz duyuruları açık kanaldan (kimlik doğrulama transkriptine girer)
-            this._pub(h, "AB", SecureMessageSession.MSG.BASES_A, r.recon.aliceBases.map((x) => (x === "DIAG" ? 1 : 0)));
+            const basesA = r.recon.aliceBases.map((x) => (x === "DIAG" ? 1 : 0));
+            // v5.6 (decoy): Alice baz duyurusuyla birlikte elenmiş olayların yoğunluk sınıfını (2 bit) da duyurur
+            this._pub(h, "AB", SecureMessageSession.MSG.BASES_A, this.source ? basesA.concat(r.siftedClass.flatMap((c) => [c >> 1, c & 1])) : basesA);
             this._pub(h, "BA", SecureMessageSession.MSG.BASES_B, r.recon.bobBases.map((x) => (x === "DIAG" ? 1 : 0)));
             const a = r.siftedKeyBits, b = r.bobKeyBits;
-            for (let i = 0; i < a.length; i++) {
-                h.A.push(a[i]);
-                h.B.push(b[i]);
+            if (this.source) { // Z: anahtar havuzu (+ sınıf); X: tamamı test — iki tarafın X bitleri açıklanır, sınıf başına sayılır
+                const xa = [], xb = [];
+                for (let i = 0; i < a.length; i++) {
+                    if (r.siftedBasis[i] === 0) {
+                        h.A.push(a[i]);
+                        h.B.push(b[i]);
+                        h.cls.push(r.siftedClass[i]);
+                    }
+                    else {
+                        const c = r.siftedClass[i];
+                        h.xN[c]++;
+                        if (a[i] !== b[i])
+                            h.xE[c]++;
+                        xa.push(a[i]);
+                        xb.push(b[i]);
+                    }
+                }
+                this._pub(h, "AB", SecureMessageSession.MSG.TEST_BITS_A, xa);
+                this._pub(h, "BA", SecureMessageSession.MSG.TEST_BITS_B, xb);
+            }
+            else {
+                for (let i = 0; i < a.length; i++) {
+                    h.A.push(a[i]);
+                    h.B.push(b[i]);
+                }
             }
             h.sifted += a.length;
             this.siftedTotal += a.length;
@@ -19563,6 +19726,8 @@ class SecureMessageSession {
     }
     /** Tek atlamanın parametre kestirimi + EC + sonlu-anahtar + PA. İptalde sonuç döner, aksi hâlde null. */
     _evaluateHop(h) {
+        if (this.source)
+            return this._evaluateHopDecoy(h); // v5.6
         const o = this.o, N = h.A.length, chain = this.nHops > 1;
         const k = Math.min(N - 1, Math.max(o.minTestBits, Math.round(o.testFraction * N)));
         // v5.1: test alt kümesi iletimden SONRA, oturumun entropi kaynağından (öngörülemez) seçilir; sonra açıklanır.
@@ -19654,6 +19819,93 @@ class SecureMessageSession {
         return null;
     }
     /**
+     * ÇEKİRDEK v5.6 — decoy kaynaklı atlamanın değerlendirmesi (Lim ve ark. 2014). Z bazındaki tüm olaylar anahtar adayıdır,
+     * X bazının tamamı testtir. Sonlu-boyut tek-foton sayıları ve faz hatası üst sınırı φ_Z QKDSecurityProof.decoyBounds ile,
+     * ℓ decoyKeyLength ile. Lim'in ε_sec'i tahmin ve gizlilik yükseltmesinin birleşik parametresidir; atlama en çok M kez
+     * değerlendirildiği için değerlendirme başına ε_sec = (ε_PE + ε_PA) / M (birleşim sınırı), ε_cor = ε_cor.
+     * Erken (operasyonel) iptal X bazının QBER'i %11'i aşınca; güvenlik kararı ℓ ile.
+     */
+    _evaluateHopDecoy(h) {
+        const o = this.o, chain = this.nHops > 1, he = this.hopEps, src = this.source;
+        const A = h.A, B = h.B, N = A.length;
+        const nZ = [0, 0, 0];
+        for (const c of h.cls)
+            nZ[c]++;
+        const k = h.xN[0] + h.xN[1] + h.xN[2], mX = h.xE[0] + h.xE[1] + h.xE[2];
+        const q = k > 0 ? mX / k : 0.5;
+        this.testedTotal += k - h.tested;
+        h.tested = k;
+        h.lastEvalN = N;
+        h.evals = (h.evals || 0) + 1;
+        if (!h.first)
+            h.first = { qTest: q, k };
+        const epsSec = (he.epsPE + he.epsPA) / o.maxPeEvaluations;
+        const db = QKDSecurityProof.decoyBounds({ mu: src.mu, p: src.p, nZ, nX: h.xN.slice(), mX: h.xE.slice(), epsSec });
+        const pre = QKDSecurityProof.decoyKeyLength(db, o.fEC * N * QKDSecurityProof.h2(Math.min(q, 0.5)), epsSec, he.epsCor);
+        const decoy = { nZ, nX: h.xN.slice(), mX: h.xE.slice(), sZ0: db.sZ0, sZ1: db.sZ1, sX1: db.sX1, vX1: db.vX1, eX1: db.eX1, gamma: db.gamma, phiZ: db.phiZ, epsSec };
+        h.lastCheck = { n: N, k, qTest: q, mu: db.gamma, qPhUpper: db.phiZ, ellEstimate: pre.ell, evals: h.evals, firstQ: h.first.qTest, firstK: h.first.k,
+            decoy, ...this._warnBand(h, k, q) };
+        this.worstHopQber = Math.max(this.worstHopQber, q);
+        this.lastCheck = chain ? { hop: h.hop, ...h.lastCheck } : h.lastCheck;
+        this._emit({ type: "HOP_CHECK", hop: h.hop, kind: h.kind, qTest: q, k, warnAt: h.lastCheck.warnAt, expectedQ: h.lastCheck.expectedQ });
+        if (h.lastCheck.warn)
+            this._emit({ type: "QBER_WARNING", hop: h.hop, kind: h.kind, qTest: q, warnAt: h.lastCheck.warnAt, expectedQ: h.lastCheck.expectedQ, abortAt: o.theoreticalQberLimit });
+        if (k >= o.minTestBits && q >= o.theoreticalQberLimit) {
+            return chain
+                ? this._abort("HOP_QBER", `hop #${h.hop} X bazı QBER %${(q * 100).toFixed(1)} ≥ %${(o.theoreticalQberLimit * 100).toFixed(0)} (k=${k} test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi`, { qTest: q, hop: h.hop })
+                : this._abort("QBER_LIMIT", `X bazı QBER %${(q * 100).toFixed(2)} ≥ %${(o.theoreticalQberLimit * 100).toFixed(0)} (k=${k} test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi`, { qTest: q });
+        }
+        // Sonuçsuz biten her değerlendirme M sınırına sayılır; M'inci de sonuçsuzsa iptal (birleşim sınırı aşılmaz).
+        const budgetOut = () => this._abort("PE_BUDGET", `${chain ? `hop #${h.hop}: ` : ""}${h.evals} değerlendirmede decoy sınırlarıyla ℓ ≥ ${this.needBits} bit sağlanamadı (φ_Z ≤ %${(100 * db.phiZ).toFixed(2)}, s_Z,1 ≥ ${Math.floor(db.sZ1)}) — anahtar kullanılmadı, mesaj gönderilmedi`, { qTest: q });
+        if (pre.ell < this.needBits && h.evals >= o.maxPeEvaluations)
+            return budgetOut();
+        if (pre.ell < this.needBits) {
+            h.target = Math.max(h.target * 2, N + 1);
+            return null;
+        }
+        const parA = [], parB = [];
+        const casc = CascadeReconciliation.reconcile(A, B, Math.max(q, 0.005), mulberry32((this.publicRng() * 4294967296) >>> 0), { onParity: (pa, pb) => { parA.push(pa); parB.push(pb); } });
+        this._pub(h, "AB", SecureMessageSession.MSG.PARITY_A, parA);
+        this._pub(h, "BA", SecureMessageSession.MSG.PARITY_B, parB);
+        if (!casc.converged) {
+            h.ecFailures = (h.ecFailures || 0) + 1;
+            this.ecDiscards++;
+            if (h.ecFailures >= 3)
+                return this._abort("EC_FAIL", `${chain ? `hop #${h.hop}: ` : ""}Cascade uzlaşması ${h.ecFailures} kez yakınsamadı (son: ${casc.residualErrors} kalıntı hata) — anahtar kullanılmadı`, { qTest: q });
+            if (h.evals >= o.maxPeEvaluations)
+                return budgetOut();
+            // blok (Z bitleri ve aynı bloğun X istatistiği) atılır, atlama baştan toplar
+            h.A = [];
+            h.B = [];
+            h.cls = [];
+            h.xN = [0, 0, 0];
+            h.xE = [0, 0, 0];
+            h.tested = 0;
+            h.target = o.firstCheckSifted;
+            h.lastCheck = { ...h.lastCheck, ecDiscarded: h.ecFailures };
+            return null;
+        }
+        const proof = QKDSecurityProof.decoyKeyLength(db, casc.leakedBits, epsSec, he.epsCor);
+        h.lastCheck = { ...h.lastCheck, ell: proof.ell, leakEC: casc.leakedBits };
+        this.lastCheck = chain ? { hop: h.hop, ...h.lastCheck } : h.lastCheck;
+        if (proof.ell < this.needBits) {
+            if (h.evals >= o.maxPeEvaluations)
+                return budgetOut();
+            h.target = Math.max(h.target * 2, N + 1);
+            return null;
+        }
+        const paSeedBits = _requireBits("SecureMessageSession.entropyBits", this.entropyBits(A.length + proof.ell - 1));
+        this._pub(h, "AB", SecureMessageSession.MSG.PA_SEED, paSeedBits);
+        const authAbort = this._authenticateHop(h);
+        if (authAbort)
+            return authAbort;
+        const keyA = QKDSecurityProof.toeplitzHash(A, proof.ell, _bitsAsRng(paSeedBits));
+        const keyB = QKDSecurityProof.toeplitzHash(casc.correctedBobBits, proof.ell, _bitsAsRng(paSeedBits));
+        h.lastCheck = { ...h.lastCheck, paSeedBits: paSeedBits.length };
+        h.result = { keyA, keyB, proof, q, n: N, k, leakEC: casc.leakedBits };
+        return null;
+    }
+    /**
      * Erken uyarı bandı (computeDynamicAlpha): atlamanın ölçülen sayımlarından P_alg ve o anki fiziksel karanlık-click
      * olasılığı. İptal kararına KATILMAZ (iptal yalnız theoreticalQberLimit ile).
      */
@@ -19716,6 +19968,7 @@ SecureMessageSession.DEFAULTS = Object.freeze({
     authPreSharedBits: 61 + 122 * 4, // v5.3: atlama başına önceden paylaşılmış kimlik doğrulama sırrı (r + 4 maske çifti)
     // v5.5 (isteğe bağlı; null/0 → v5.4 davranışı): kanal modu, fiber zayıflaması ve gürültü terimleri
     channelMode: "pulse", fiberDbPerKm: null, misalignmentED: null, timingErrorProb: 0, afterpulseProb: 0,
+    source: null, // v5.6: null = ideal tek-foton kaynağı; {kind:"decoy", mu:[μ1,μ2,μ3], p:[p1,p2,p3], pZ} (yalnız olay modunda)
 });
 /** v5.3: kimlik doğrulama transkriptine giren açık kanal mesaj türleri. */
 SecureMessageSession.MSG = Object.freeze({ BASES_A: 1, BASES_B: 2, TEST_SUBSET: 3, TEST_BITS_A: 4, TEST_BITS_B: 5, PARITY_A: 6, PARITY_B: 7, PA_SEED: 8, TAG: 9,
@@ -20209,6 +20462,64 @@ class QKDSecurityProof {
         }
         const mu = this.statisticalFluctuation(n, epsPE);
         return this.secureKeyLengthWithMu(n, qBit, mu, opts);
+    }
+    /**
+     * ÇEKİRDEK v5.6 — üç yoğunluklu decoy BB84'ün sonlu-boyut sınırları: Lim, Curty, Walenta, Xu, Zbinden, "Concise security
+     * bounds for practical decoy-state QKD", PRA 89, 022307 (2014), arXiv:1311.7129, Eq. (1)–(5). Burada anahtar bazı Z, test
+     * bazı X (makalede tersi; formüller simetrik). Yoğunluklar μ1 > μ2 + μ3, μ2 > μ3 ≥ 0; p_k seçim olasılıkları.
+     *   τ_n = Σ_k p_k e^(−μk) μk^n / n!
+     *   n±_k = (e^μk / p_k)(n_k ± √(n/2 · ln(21/ε_sec)))        (n = Σ_k n_k; hatalar için aynısı m ile)
+     *   s_0 ≥ τ0 (μ2 n−_3 − μ3 n+_2) / (μ2 − μ3)
+     *   s_1 ≥ τ1 μ1 [n−_2 − n+_3 − (μ2² − μ3²)/μ1² · (n+_1 − s_0/τ0)] / [μ1(μ2 − μ3) − (μ2² − μ3²)]
+     *   v_X,1 ≤ τ1 (m+_X,2 − m−_X,3) / (μ2 − μ3)
+     *   φ_Z ≤ v_X,1/s_X,1 + γ(ε_sec, v_X,1/s_X,1, s_Z,1, s_X,1),
+     *   γ(a,b,c,d) = √( (c+d)(1−b)b / (c d ln2) · log2( (c+d)/(c d (1−b) b) · 21²/a² ) )
+     * @param {{mu:number[], p:number[], nZ:number[], nX:number[], mX:number[], epsSec:number}} a sayımlar yoğunluk sırasıyla
+     */
+    static decoyBounds(a) {
+        const [m1, m2, m3] = a.mu, p = a.p, L = Math.log(21 / a.epsSec);
+        const tau = (n) => p.reduce((s, pk, k) => s + pk * Math.exp(-a.mu[k]) * Math.pow(a.mu[k], n), 0); // yalnız n = 0, 1 (n! = 1)
+        const t0 = tau(0), t1 = tau(1);
+        const pm = (cnt) => {
+            const tot = cnt[0] + cnt[1] + cnt[2], d = Math.sqrt(tot / 2 * L);
+            return { plus: cnt.map((c, k) => Math.exp(a.mu[k]) / p[k] * (c + d)), minus: cnt.map((c, k) => Math.exp(a.mu[k]) / p[k] * (c - d)) };
+        };
+        const s0of = (q) => Math.max(0, t0 * (m2 * q.minus[2] - m3 * q.plus[1]) / (m2 - m3));
+        const s1of = (q, s0) => Math.max(0, t1 * m1 * (q.minus[1] - q.plus[2] - (m2 * m2 - m3 * m3) / (m1 * m1) * (q.plus[0] - s0 / t0))
+            / (m1 * (m2 - m3) - (m2 * m2 - m3 * m3)));
+        const qZ = pm(a.nZ), qX = pm(a.nX), qM = pm(a.mX);
+        const sZ0 = s0of(qZ), sZ1 = s1of(qZ, sZ0), sX0 = s0of(qX), sX1 = s1of(qX, sX0);
+        const vX1 = Math.max(0, t1 * (qM.plus[1] - qM.minus[2]) / (m2 - m3));
+        const b = sX1 > 0 && Number.isFinite(vX1) ? Math.min(0.5, vX1 / sX1) : 0.5;
+        const gamma = (aa, bb, c, d) => {
+            const x = Math.min(0.5, Math.max(bb, 1e-12));
+            if (!(c > 0 && d > 0))
+                return 0.5;
+            const g = Math.sqrt((c + d) * (1 - x) * x / (c * d * Math.LN2) * Math.log2((c + d) / (c * d * (1 - x) * x) * 441 / (aa * aa)));
+            return Number.isFinite(g) ? g : 0.5; // kök altı negatif / NaN → bilgi yok (güvenli taraf)
+        };
+        // γ, gözlenen oran b yerine φ'nin kendisinde değerlendirilir (sabit nokta φ = b + γ(ε, φ, c, d), 0,5'ten aşağı yakınsar).
+        // Lim'in formülü γ'yı b'de değerlendirir; b = 0 (gözlenen X hatası yok) iken bu φ'yi ≈ 1e-7'ye indirir. Sabit nokta
+        // ondan büyük ya da eşittir (γ küçük b'de artan), yani daha temkinlidir.
+        let phi = 0.5;
+        for (let it = 0; it < 64 && b < 0.5; it++) {
+            const nx = Math.min(0.5, b + gamma(a.epsSec, phi, sZ1, sX1));
+            if (Math.abs(nx - phi) < 1e-12) {
+                phi = nx;
+                break;
+            }
+            phi = nx;
+        }
+        const g = phi - b;
+        return { tau0: t0, tau1: t1, sZ0, sZ1, sX0, sX1, vX1, eX1: b, gamma: g, phiZ: Number.isFinite(phi) ? Math.min(0.5, phi) : 0.5 };
+    }
+    /** v5.6: Lim 2014 Eq. (1) — ℓ = ⌊s_Z,0 + s_Z,1 (1 − h(φ_Z)) − λ_EC − 6 log2(21/ε_sec) − log2(2/ε_cor)⌋. */
+    static decoyKeyLength(db, leakEC, epsSec, epsCor) {
+        const fixedCost = 6 * Math.log2(21 / epsSec) + Math.log2(2 / epsCor);
+        const raw = db.sZ0 + db.sZ1 * (1 - this.h2(db.phiZ)) - leakEC - fixedCost;
+        const ell = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0; // NaN/∞ → anahtar yok (fail-closed)
+        return { ell, ellRaw: raw, leakEC, fixedCost, phiZ: db.phiZ, sZ0: db.sZ0, sZ1: db.sZ1, secure: ell > 0,
+            reason: ell > 0 ? null : db.phiZ >= 0.5 ? "faz-hata üst sınırı ≥ %50" : "tek-foton payı, EC ve sabit maliyetler örneklemi tüketti" };
     }
     // ── GİZLİLİK YÜKSELTME — Toeplitz matrisli 2-evrensel hash ──────
     // Leftover hash lemma'nın PRATİK uygulaması: n-bit sifted key'i,
