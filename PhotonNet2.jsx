@@ -92,7 +92,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v5.4";
+const PHOTONNET_CORE_VERSION = "v5.5";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -1097,6 +1097,15 @@ class QuantumKeyDistribution {
     // ÇEKİRDEK v3: dedektör profili — çağrı başına detectorCtx.detectorProfile, yoksa etkin profil.
     const det = detectorCtx ? activeDetectorProfile(detectorCtx.detectorProfile) : null;
     const ngForCall = det ? _noiseGateForProfile(det) : null;
+    // ÇEKİRDEK v5.5: isteğe bağlı gürültü terimleri (verilmezse RNG çekimleri ve sonuç v5.4 ile aynı)
+    const nz = QuantumKeyDistribution.noiseTerms(detectorCtx);
+    const fsEta = detectorCtx && Number.isFinite(detectorCtx.channelEta) ? detectorCtx.channelEta : null;
+    // ard-darbe: tıklamasız bir kapıda, önceki kapının tıklama olasılığıyla orantılı ek hayalet tıklama (Y_ap = p_ap · P_click)
+    const apP = nz.afterpulseProb > 0 && det
+      ? nz.afterpulseProb * Math.min(1, (fsEta != null ? fsEta : QuantumKeyDistribution.fiberEta(totalKm)) * det.efficiency
+          + ngForCall.effectivePhantomProbability(!!detectorCtx.isNight, !!detectorCtx.freeSpace))
+      : 0;
+    let afterpulseClickCount = 0;
     const aliceKeyBits = []; // Alice'in GERÇEKTEN ALGILANAN sifted bit'leri (kayıp olanlar hariç)
     const bobKeyBits = [];   // Bob'un ALDIĞI (yalnızca algılanan) sifted bit'ler
     siftedIndices.forEach((origIdx, k)=>{
@@ -1126,11 +1135,11 @@ class QuantumKeyDistribution {
       // gerçek kayıp/saçılma/soğurma/faz-kayması gürültüsü uygulanır;
       // Eve'in etkisi zaten yukarıda ayrı ve doğru şekilde ele alındı.
       // ÇEKİRDEK v5: serbest-uzay atlaması (detectorCtx.channelEta, SatelliteDownlinkChannel) fiber yayılım modeli
-      // yerine ölçülmüş kanal geçirgenliğini kullanır; hizalama hatası aynı e_d. Fiber yolu değişmedi.
-      const fsEta = detectorCtx && Number.isFinite(detectorCtx.channelEta) ? detectorCtx.channelEta : null;
+      // yerine ölçülmüş kanal geçirgenliğini kullanır; hizalama hatası aynı e_d. v5.5: bağlantı bazlı fiber zayıflaması
+      // da (opts.fiberDbPerKm, hopChannels lossDb/dbPerKm) aynı yoldan, channelEta = 10^(−dB/10) olarak gelir.
       const kr = fsEta != null
-        ? { ok: bitRng() < fsEta, flip: bitRng() < QKD_MISALIGNMENT_E_D }
-        : propPhoton(1550, totalKm, 0, false, bitRng, undefined, undefined, { fixedPhaseProb: QKD_MISALIGNMENT_E_D });
+        ? { ok: bitRng() < fsEta, flip: bitRng() < nz.misalignmentED }
+        : propPhoton(1550, totalKm, 0, false, bitRng, undefined, undefined, { fixedPhaseProb: nz.misalignmentED });
       // ÇEKİRDEK v3: dedektör modellendiğinde (detectorCtx) foton dedektöre ulaşsa bile profilin verimiyle
       // (efficiency) algılanır; algılanmazsa kayıptır ve aşağıdaki karanlık-sayım dalına düşer.
       // detectorCtx yoksa ideal dedektör (verim 1, karanlık sayım yok) — v2 ile aynı davranış.
@@ -1170,6 +1179,14 @@ class QuantumKeyDistribution {
         if (ng && rawP > gatedP && roll < rawP) {
           ng.stats.filteredDarkClicks++; // Gürültü Kapısı bu hayalet click'i başarıyla filtreledi
         }
+        if (apP > 0 && bitRng() < apP) { // v5.5 ard-darbe: Alice'in bitinden bağımsız rastgele bit
+          const apBit = bitRng() < 0.5 ? 0 : 1;
+          aliceKeyBits.push(aliceBit);
+          bobKeyBits.push(apBit);
+          afterpulseClickCount++;
+          if ((aliceBit ^ apBit) !== 0) keyErrors++;
+          return;
+        }
         // Ne anahtara ne de QBER'e katılır; yalnızca sayılır.
         lostCount++;
         return;
@@ -1188,7 +1205,9 @@ class QuantumKeyDistribution {
         }
       }
       // flip bildirirse bit ters çevrilmiş ulaşır, aksi hâlde olduğu gibi ulaşır.
-      const bobBit = kr.flip ? (bitInTransit ^ 1) : bitInTransit;
+      // v5.5 zaman takibi hatası: hizalama hatasından bağımsız ikinci bir ters çevirme (verilmezse çekim yok)
+      const flip = nz.timingErrorProb > 0 && bitRng() < nz.timingErrorProb ? !kr.flip : !!kr.flip;
+      const bobBit = flip ? (bitInTransit ^ 1) : bitInTransit;
       aliceKeyBits.push(aliceBit);
       bobKeyBits.push(bobBit);
       // GERÇEK QBER HESABI: Alice'in gönderdiği bit ile Bob'un aldığı bit
@@ -1203,7 +1222,113 @@ class QuantumKeyDistribution {
     const qber = siftedKeyBits.length ? (keyErrors/siftedKeyBits.length) : 0;
     const eavesdropDetected = qber > 0.11; // BB84 literatüründe tipik eşik ~%11
 
-    return { recon, siftedKeyBits, bobKeyBits, qber, eavesdropDetected, lostCount, detectedCount: siftedKeyBits.length, eveInducedErrors, darkClickCount };
+    return { recon, siftedKeyBits, bobKeyBits, qber, eavesdropDetected, lostCount, detectedCount: siftedKeyBits.length, eveInducedErrors, darkClickCount, afterpulseClickCount };
+  }
+
+  /**
+   * ÇEKİRDEK v5.5 — isteğe bağlı gürültü terimleri (detectorCtx alanları). Verilmeyen alan varsayılanını alır:
+   *   misalignmentED  hizalama hatası e_d (varsayılan QKD_MISALIGNMENT_E_D) · timingErrorProb  algılanan fotonda ek
+   *   ters çevirme (zaman takibi/jitter; varsayılan 0) · afterpulseProb  tıklama başına ard-darbe olasılığı (varsayılan 0).
+   */
+  static noiseTerms(ctx) {
+    const c = ctx || {};
+    const pick = (k, def, hi) => (c[k] == null ? def : _requireFiniteNumber("QuantumKeyDistribution.noiseTerms", k, c[k], 0, hi));
+    return { misalignmentED: pick("misalignmentED", QKD_MISALIGNMENT_E_D, 0.5), timingErrorProb: pick("timingErrorProb", 0, 0.5),
+      afterpulseProb: pick("afterpulseProb", 0, 0.5) };
+  }
+
+  /**
+   * ÇEKİRDEK v5.5 — varsayılan fiber modelinin (propPhoton, 1550 nm, tekrarlayıcısız, legaCtx'siz) foton başına hayatta
+   * kalma olasılığı, kapalı biçimde: saçılma ölümü × soğurma (fiberT) × uzun bölümde dekoherans. propPhoton bu üç olayı
+   * bağımsız çekimlerle uyguladığı için çarpım tam olasılıktır; olay düzeyi mod ve ard-darbe bunu kullanır.
+   */
+  static fiberEta(km) {
+    const w = WL[1550], th = LinkGradedEavesdropThresholdAlgorithm.defaultThresholds();
+    const scatter = 1 - Math.min(1, (w.r / 1200) * km) * th.scatterDeathProb;
+    const absorb = Math.min(1, fiberT(1550, km) / th.absorbBias);
+    const decohere = km > 40 ? 1 - Math.min(1, (km / 1400) * th.decohereBias) : 1;
+    return Math.max(0, scatter * absorb * decohere);
+  }
+
+  /** Binom(n, p) örneği, verilen RNG ile: n ≤ 2·10⁵ tam Bernoulli; büyük n'de np < 30 → Poisson, aksi hâlde normal yaklaşım. */
+  static _binomial(n, p, rng) {
+    if (!(n > 0) || !(p > 0)) return 0;
+    if (p >= 1) return n;
+    if (n <= 2e5) { let k = 0; for (let i = 0; i < n; i++) if (rng() < p) k++; return k; }
+    const m = n * p;
+    if (m < 30) { let k = 0, t = Math.exp(-m), s = t; const u = rng(); while (u > s && k < n) { k++; t *= m / k; s += t; } return k; }
+    const u1 = Math.max(1e-300, rng()), u2 = rng();
+    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    return Math.min(n, Math.max(0, Math.round(m + Math.sqrt(m * (1 - p)) * z)));
+  }
+
+  /**
+   * ÇEKİRDEK v5.5 — OLAY DÜZEYİNDE kanal (uzun mesafe): nPulses darbe tek tek simüle edilmez; sinyal, karanlık ve
+   * ard-darbe tıklama SAYILARI binomla örneklenir, yalnız tıklayan kapılar bit bit üretilir (bazlar, Alice biti, Eve,
+   * hizalama ve zaman hatası). Çıktı deriveSiftedKey ile aynı biçimdedir; bazlar yalnız tıklayan kapılar için duyurulur
+   * (gerçek protokolde Bob yalnız tıklamaları bildirir). Darbe darbe yolla dağılımda eşdeğerdir (core_v55_channel_test).
+   * @param {number} nPulses · @param {number} totalKm · @param {boolean} evesdrop · @param {() => number} rng kanal RNG'si
+   * @param {object} detectorCtx zorunlu · @param {(n:number)=>number[]} entropyBits Alice'in bitleri için
+   */
+  deriveSiftedKeyEvents(nPulses, totalKm, evesdrop, rng, detectorCtx, entropyBits) {
+    _requireFiniteNumber("deriveSiftedKeyEvents", "nPulses", nPulses, 1);
+    if (!detectorCtx || typeof rng !== "function" || typeof entropyBits !== "function")
+      throw new TypeError("deriveSiftedKeyEvents: detectorCtx, rng ve entropyBits zorunlu");
+    const B = QuantumKeyDistribution._binomial;
+    const det = activeDetectorProfile(detectorCtx.detectorProfile);
+    const ng = _noiseGateForProfile(det);
+    const nz = QuantumKeyDistribution.noiseTerms(detectorCtx);
+    const eta = Number.isFinite(detectorCtx.channelEta) ? detectorCtx.channelEta : QuantumKeyDistribution.fiberEta(totalKm);
+    const missP = ng.realClickMissProbability();
+    const isNight = !!detectorCtx.isNight, freeSpace = !!detectorCtx.freeSpace;
+    const gatedP = ng.effectivePhantomProbability(isNight, freeSpace), rawP = ng.rawPhantomProbability(isNight, freeSpace);
+    const pArrive = eta * det.efficiency;
+    const nArrive = B(nPulses, pArrive, rng);
+    const nMissed = B(nArrive, missP, rng);
+    const nSig = nArrive - nMissed;
+    const nIdle = nPulses - nSig;
+    const nDark = B(nIdle, gatedP, rng);
+    const nAp = nz.afterpulseProb > 0 ? B(nIdle - nDark, nz.afterpulseProb * Math.min(1, pArrive + gatedP), rng) : 0;
+    ng.stats.missedRealClicks += nMissed;
+    ng.stats.acceptedDarkClicks += nDark;
+    ng.stats.filteredDarkClicks += B(nIdle - nDark, Math.max(0, rawP - gatedP), rng);
+    // tıklama türleri karıştırılır (Fisher–Yates): hata konumları blok yapısına toplu düşmesin
+    const types = [];
+    for (let i = 0; i < nSig; i++) types.push(0);
+    for (let i = 0; i < nDark; i++) types.push(1);
+    for (let i = 0; i < nAp; i++) types.push(2);
+    for (let i = types.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = types[i]; types[i] = types[j]; types[j] = t; }
+    const recon = this.reconcileBases(types.length);
+    const aBits = _requireBits("deriveSiftedKeyEvents.entropyBits", entropyBits(types.length));
+    const aliceKeyBits = [], bobKeyBits = [];
+    let keyErrors = 0, eveInducedErrors = 0, darkClickCount = 0, afterpulseClickCount = 0;
+    for (let i = 0; i < types.length; i++) {
+      if (!recon.matched[i]) continue;
+      const aliceBit = aBits[i];
+      let bobBit;
+      let eveDisturbed = false;
+      if (types[i] === 0) {
+        let bitInTransit = aliceBit;
+        if (evesdrop) {
+          const eveBasis = rng() < 0.5 ? "REC" : "DIAG";
+          if (eveBasis !== recon.aliceBases[i]) { bitInTransit = rng() < 0.5 ? 0 : 1; eveDisturbed = true; }
+        }
+        let flip = rng() < nz.misalignmentED;
+        if (nz.timingErrorProb > 0 && rng() < nz.timingErrorProb) flip = !flip;
+        bobBit = flip ? (bitInTransit ^ 1) : bitInTransit;
+      } else {
+        bobBit = rng() < 0.5 ? 0 : 1;
+        if (types[i] === 1) darkClickCount++; else afterpulseClickCount++;
+      }
+      aliceKeyBits.push(aliceBit);
+      bobKeyBits.push(bobBit);
+      if ((aliceBit ^ bobBit) !== 0) { keyErrors++; if (eveDisturbed) eveInducedErrors++; }
+    }
+    const siftedKeyBits = aliceKeyBits;
+    const qber = siftedKeyBits.length ? keyErrors / siftedKeyBits.length : 0;
+    const lostCount = Math.max(0, Math.round(nPulses / 2) - siftedKeyBits.length); // tanı: elenmiş ama tıklamasız kapılar (yaklaşık)
+    return { recon, siftedKeyBits, bobKeyBits, qber, eavesdropDetected: qber > 0.11, lostCount, detectedCount: siftedKeyBits.length,
+      eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, pArrive, nSig, nDark, nAp, nMissed } };
   }
 
   // ══════════════════════════════════════════════════════════
@@ -1642,6 +1767,8 @@ class SecureMessageSession {
     theoreticalQberLimit: 0.11, epsPE: 1e-10, epsCor: 1e-15, epsPA: 1e-10, fEC: 1.16,
     pulseRateHz: SAT_PULSE_RATE_HZ, warnAlpha: 1e-3, epsSplitAcrossHops: true, maxPeEvaluations: 16,
     authPreSharedBits: 61 + 122 * 4, // v5.3: atlama başına önceden paylaşılmış kimlik doğrulama sırrı (r + 4 maske çifti)
+    // v5.5 (isteğe bağlı; null/0 → v5.4 davranışı): kanal modu, fiber zayıflaması ve gürültü terimleri
+    channelMode: "pulse", fiberDbPerKm: null, misalignmentED: null, timingErrorProb: 0, afterpulseProb: 0,
   });
   /** v5.3: kimlik doğrulama transkriptine giren açık kanal mesaj türleri. */
   static MSG = Object.freeze({ BASES_A: 1, BASES_B: 2, TEST_SUBSET: 3, TEST_BITS_A: 4, TEST_BITS_B: 5, PARITY_A: 6, PARITY_B: 7, PA_SEED: 8, TAG: 9,
@@ -1669,9 +1796,27 @@ class SecureMessageSession {
    *   alıcının gördüğü mesajdır (bits ya da {seq, tag}). Protokol hesabı göndericinin değerleriyle sürer; değişiklik alıcının
    *   transkriptine girer ve Wegman–Carter etiketi tutmadığı için oturum AUTH_FAIL ile iptal edilir. Yani kanca saldırının
    *   anahtar üzerindeki etkisini değil, TESPİT edildiğini modeller.
+   * ÇEKİRDEK v5.5 (isteğe bağlı; detectorCtx gerektirir, verilmezse davranış v5.4 ile bit bit aynı):
+   * @param p.opts.channelMode "pulse" (darbe darbe, varsayılan) | "event" (olay düzeyi: tıklama sayıları örneklenir, uzun
+   *   mesafe; roundPulses/maxPulses buna göre büyük verilir, oturum süresi = darbe / pulseRateHz)
+   * @param p.opts.fiberDbPerKm tüm fiber atlamalarında zayıflama (dB/km); hopChannels[i] = {kind:"fiber", km, lossDb?, dbPerKm?}
+   *   atlama bazında geçersiz kılar. Verilirse geçirgenlik tam 10^(−dB/10); varsayılan modelin saçılma/dekoherans ekleri uygulanmaz.
+   * @param p.opts.misalignmentED · p.opts.timingErrorProb · p.opts.afterpulseProb gürültü terimleri (QuantumKeyDistribution.noiseTerms)
    */
   constructor(p) {
     this.o = { ...SecureMessageSession.DEFAULTS, ...(p.opts || {}) };
+    if (this.o.channelMode !== "pulse" && this.o.channelMode !== "event")
+      throw new RangeError(`SecureMessageSession: opts.channelMode "pulse" ya da "event" olmalı (alınan: ${String(this.o.channelMode)})`);
+    if (this.o.fiberDbPerKm != null) _requireFiniteNumber("SecureMessageSession", "opts.fiberDbPerKm", this.o.fiberDbPerKm, 0, 10);
+    this.noise = {};
+    if (this.o.misalignmentED != null) this.noise.misalignmentED = this.o.misalignmentED;
+    if (this.o.timingErrorProb) this.noise.timingErrorProb = this.o.timingErrorProb;
+    if (this.o.afterpulseProb) this.noise.afterpulseProb = this.o.afterpulseProb;
+    QuantumKeyDistribution.noiseTerms(this.noise); // aralık denetimi (fail-closed)
+    const needsCtx = this.o.channelMode === "event" || this.o.fiberDbPerKm != null || Object.keys(this.noise).length > 0
+      || (Array.isArray(p.hopChannels) && p.hopChannels.some((c) => c && (c.lossDb != null || c.dbPerKm != null)));
+    if (needsCtx && !p.detectorCtx)
+      throw new TypeError("SecureMessageSession: v5.5 kanal/gürültü seçenekleri detectorCtx gerektirir (ideal dedektörle tanımsız)");
     this.msg = p.msg; this.msgBits = t2b(p.msg); this.needBits = this.msgBits.length;
     this.totalKm = _requireFiniteNumber("SecureMessageSession", "totalKm", p.totalKm, 0, MAX_LINK_KM);
     this.nHops = Math.max(1, Math.round(p.nHops || 1));
@@ -1727,7 +1872,10 @@ class SecureMessageSession {
   static _hopChannel(spec, defaultKm, h) {
     if (!spec || spec.kind === "fiber") {
       const km = spec && spec.km != null ? _requireFiniteNumber("SecureMessageSession.hopChannels", `[${h}].km`, spec.km, 0, MAX_LINK_KM) : defaultKm;
-      return { kind: "fiber", km, fs: null };
+      // v5.5: atlama bazında ölçülmüş toplam kayıp (lossDb) ya da zayıflama katsayısı (dbPerKm)
+      const lossDb = spec && spec.lossDb != null ? _requireFiniteNumber("SecureMessageSession.hopChannels", `[${h}].lossDb`, spec.lossDb, 0, 500) : null;
+      const dbPerKm = spec && spec.dbPerKm != null ? _requireFiniteNumber("SecureMessageSession.hopChannels", `[${h}].dbPerKm`, spec.dbPerKm, 0, 10) : null;
+      return { kind: "fiber", km, fs: null, lossDb, dbPerKm };
     }
     if (spec.kind !== "free-space") throw new TypeError(`SecureMessageSession: hopChannels[${h}].kind "fiber" ya da "free-space" olmalı`);
     if (!(spec.pass instanceof LeoPassGeometry)) throw new TypeError(`SecureMessageSession: hopChannels[${h}].pass bir LeoPassGeometry olmalı`);
@@ -1828,13 +1976,15 @@ class SecureMessageSession {
     return { pulses: this.pulses, totalPulsesAllHops: this.pulses * this.nHops, nHops: this.nHops, rounds: this.rounds, siftedTotal: this.siftedTotal, testedTotal: this.testedTotal,
       matchRate: this.rounds ? this.matchSum / (this.rounds * this.nHops) : 0, lost: this.lost, darkClicks: this.dark,
       worstHopQber: this.worstHopQber, lastCheck: this.lastCheck, needBits: this.needBits, ecDiscardedBlocks: this.ecDiscards,
+      channelMode: this.o.channelMode, acquisitionTimeS: this.pulses / this.o.pulseRateHz, // v5.5
       ...(() => { // v5.4: kimlik doğrulamanın sahtecilik olasılığı ε birleşimine girer (birleşim sınırı)
         const a = this._authSummary();
         return { auth: a, epsTotal: { ...this.epsTotal, authForge: a.epsForgeTotal, endToEndWithAuth: this.epsTotal.endToEnd + a.epsForgeTotal,
           ruleWithAuth: "ε_toplam ≤ Σ_atlama (ε_cor + ε_PE + ε_PA) + Σ_etiket L_etiket / (2⁶¹ − 1)" } };
       })(),
       hopChecks: this.hops.map((h) => ({ hop: h.hop, kind: h.kind, km: h.km, sat: h.fs ? h.fs.last : null, eve: this._eveOn(h.hop),
-        sifted: h.sifted, tested: h.tested, lost: h.lost, dark: h.dark, ...(h.lastCheck || {}), auth: h.authResult, done: !!h.result })) };
+        sifted: h.sifted, tested: h.tested, lost: h.lost, dark: h.dark, afterpulse: h.ap || 0, fiberLossDb: h.ctx && h.ctx.fiberLossDb != null ? h.ctx.fiberLossDb : null,
+        ...(h.lastCheck || {}), auth: h.authResult, done: !!h.result })) };
   }
   _eveOn(hop) { return this.eveHops ? this.eveHops.has(hop) : this.evesdrop; }
   /** Serbest-uzay atlamasının bu turdaki bağlamı: görünürlük kapısı + kanal geçirgenliği + AR(1) sönüm. null → görünmüyor. */
@@ -1851,7 +2001,14 @@ class SecureMessageSession {
     const fade = Math.exp(2 * f.logAmp - 2 * ln.chiVariance);
     f.last = { tS, elevationDeg: st.elevationDeg, visibility: st.visibility, visible: true, rangeKm: st.rangeKm, rangeRateKmS: st.rangeRateKmS,
       dopplerPpm: st.dopplerPpm, dopplerShiftPm: st.dopplerShiftPm, lossDb: ln.lossDb, eta: ln.eta, scintIndex: ln.scintIndex, fade };
-    return { ...(this.detectorCtx || {}), freeSpace: true, channelEta: Math.min(1, ln.eta * fade) };
+    return { ...(this.detectorCtx || {}), ...this.noise, freeSpace: true, channelEta: Math.min(1, ln.eta * fade) };
+  }
+  /** v5.5: fiber atlamasının bağlamı. Hiçbir v5.5 seçeneği yoksa detectorCtx'in kendisi (v5.4 ile aynı). */
+  _fiberContext(h) {
+    const alpha = h.dbPerKm != null ? h.dbPerKm : this.o.fiberDbPerKm;
+    const lossDb = h.lossDb != null ? h.lossDb : alpha != null ? alpha * h.km : null;
+    if (lossDb == null && Object.keys(this.noise).length === 0) return this.detectorCtx;
+    return { ...this.detectorCtx, ...this.noise, ...(lossDb != null ? { channelEta: Math.pow(10, -lossDb / 10), fiberLossDb: lossDb } : {}) };
   }
   /** Bir tur: anahtarı henüz yetmeyen her atlama 1 tur darbe gönderir. Bitmediyse {done:false, ...}. */
   step() {
@@ -1860,7 +2017,7 @@ class SecureMessageSession {
     this.rounds++; this.pulses += o.roundPulses; // darbe bütçesi LİNK başınadır: atlamalar paralel, kendi kaynaklarıyla çalışır
     for (const h of this.hops) {
       if (h.result) continue;
-      let ctx = this.detectorCtx;
+      let ctx = h.fs ? this.detectorCtx : this._fiberContext(h);
       if (h.fs) {
         ctx = this._fsContext(h);
         if (!ctx) {
@@ -1868,10 +2025,12 @@ class SecureMessageSession {
           return this._abort("SAT_NOT_VISIBLE", `hop #${h.hop} (uydu aşağı-bağlantısı): görünürlük ${L.visibility.toFixed(3)} < ${SAT_VISIBILITY_MIN} (yükselti ${L.elevationDeg.toFixed(1)}°, geçişte t = ${L.tS.toFixed(1)} s) — atlama anahtarı tamamlanmadı; anahtar kullanılmadı, mesaj gönderilmedi`);
         }
       }
-      const raw = _requireBits("SecureMessageSession.entropyBits", this.entropyBits(o.roundPulses));
-      const r = h.qkd.deriveSiftedKey(raw, h.km != null ? h.km : this.hopKm, this._eveOn(h.hop), h.chanRng, ctx);
+      const km = h.km != null ? h.km : this.hopKm;
+      const r = o.channelMode === "event"
+        ? h.qkd.deriveSiftedKeyEvents(o.roundPulses, km, this._eveOn(h.hop), h.chanRng, ctx, this.entropyBits)
+        : h.qkd.deriveSiftedKey(_requireBits("SecureMessageSession.entropyBits", this.entropyBits(o.roundPulses)), km, this._eveOn(h.hop), h.chanRng, ctx);
       this.matchSum += r.recon.matchRate; this.lost += r.lostCount; this.dark += r.darkClickCount || 0;
-      h.lost += r.lostCount; h.dark += r.darkClickCount || 0; h.ctx = ctx;
+      h.lost += r.lostCount; h.dark += r.darkClickCount || 0; h.ap = (h.ap || 0) + (r.afterpulseClickCount || 0); h.ctx = ctx;
       // v5.3: baz duyuruları açık kanaldan (kimlik doğrulama transkriptine girer)
       this._pub(h, "AB", SecureMessageSession.MSG.BASES_A, r.recon.aliceBases.map((x) => (x === "DIAG" ? 1 : 0)));
       this._pub(h, "BA", SecureMessageSession.MSG.BASES_B, r.recon.bobBases.map((x) => (x === "DIAG" ? 1 : 0)));

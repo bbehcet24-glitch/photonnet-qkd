@@ -22,7 +22,7 @@ const NET = require("./multinode_shielding_network.js");
 const TB = require("./multinode_shielding_testbed.js");
 const S = require("./shield_sensor_hal.js");
 
-const CORE_SHA = "13b8bd0ccae688b682e28399c212426636990ede04c1df7784a68a4aab75316c";
+const CORE_SHA = "00c03aecc4462c86ff3d5429bb47e585299a9d4a1baf43612100bc0339a4b8b1";
 const coreSha = () => crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
 const DT = TB.DT;
 const topo = TB.TOPOLOGY;
@@ -144,7 +144,7 @@ async function main() {
   }
   await server.stop();
 
-  chk("Çekirdek değişmedi (photonnet_core.js SHA-256 = 13b8bd0c…75316c)", sha0 === CORE_SHA && coreSha() === CORE_SHA, `${coreSha().slice(0, 16)}…`);
+  chk("Çekirdek değişmedi (photonnet_core.js SHA-256 = 00c03aec…a4b8b1)", sha0 === CORE_SHA && coreSha() === CORE_SHA, `${coreSha().slice(0, 16)}…`);
 
   out.passed = out.checks.filter((c) => c.ok).length; out.total = out.checks.length;
   fs.mkdirSync(path.join(__dirname, "reports"), { recursive: true });

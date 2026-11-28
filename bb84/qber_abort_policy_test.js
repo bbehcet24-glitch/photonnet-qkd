@@ -22,7 +22,7 @@ const crypto = require("crypto");
 const core = require("./photonnet_core.js");
 const QA = require("./qber_abort_policy.js");
 
-const CORE_SHA = "13b8bd0ccae688b682e28399c212426636990ede04c1df7784a68a4aab75316c";
+const CORE_SHA = "00c03aecc4462c86ff3d5429bb47e585299a9d4a1baf43612100bc0339a4b8b1";
 const coreSha = () => crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
 
 function session(seed, km, eve, nBits = 4096) {

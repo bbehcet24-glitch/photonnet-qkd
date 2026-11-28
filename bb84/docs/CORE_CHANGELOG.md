@@ -22,6 +22,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.3 | `f8c93cbba99124b5c35e0d0b01601b2bf5982689a9ebf08dc2b0c709cef0008f` | `f8c93cbb…f0008f` |
 | v5.4 | `4f664688da958752abb7ede77890f1d94640250aca988c6d2e7fadf46f492b39` | `4f664688…492b39` |
 | v5.4 (yalnız arayüz: başlık) | `13b8bd0ccae688b682e28399c212426636990ede04c1df7784a68a4aab75316c` | `13b8bd0c…75316c` |
+| v5.5 | `00c03aecc4462c86ff3d5429bb47e585299a9d4a1baf43612100bc0339a4b8b1` | `00c03aec…a4b8b1` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -47,11 +48,38 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v5.3 | 2325e7a | 2026-11-20 | `f8c93cbb…f0008f` | `b5b0a321…a8ed1d` | algoritma |
 | v5.4 | 7218829 | 2026-11-20 | `4f664688…492b39` | `6b874b6c…197cfc` | algoritma |
 | v5.4 | ee56074 | 2026-11-23 | `13b8bd0c…75316c` | `6b874b6c…197cfc` | yalnız arayüz (sürüm adı değişmedi) |
+| v5.5 | bu commit | 2026-11-29 | `00c03aec…a4b8b1` | `04f821c6…7b1974` | algoritma (isteğe bağlı kanal/gürültü seçenekleri; varsayılan davranış v5.4 ile aynı) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v5.5 (2026-11-29) — bağlantı bazlı fiber zayıflaması, olay düzeyinde uzun mesafe modu, zaman takibi ve ard-darbe gürültüsü
+
+**Algoritma değişti, varsayılan davranış değişmedi.** Boaron ve ark. 2018 yeniden üretimi (`docs/REPRODUCTION_BOARON2018.md`)
+üç eksik gösterdi: fiber kaybı sabit 0,20 dB/km'ydi (deneyin fiberi 0,17), darbe darbe oturum 250 km'nin ötesine ulaşamıyordu
+(251,7 km'de ≈ 31 algılama → `KEY_BUDGET`), QBER modelinde zaman takibi ve ard-darbe terimi yoktu. Yeni seçeneklerin hepsi
+isteğe bağlıdır ve `detectorCtx` gerektirir; hiçbiri verilmezse RNG çekimleri dahil oturum v5.4 ile bit bit aynıdır
+(`core_v55_channel_test` V1: v5.4 çekirdeğinde kaydedilen sekiz senaryo özeti).
+
+- **Fiber zayıflaması:** `opts.fiberDbPerKm` tüm fiber atlamalarına; `hopChannels[i] = {kind:"fiber", km, lossDb?, dbPerKm?}`
+  atlama bazında. Verilirse geçirgenlik tam 10^(−dB/10) ve `channelEta` yolundan uygulanır; varsayılan modelin saçılma ve
+  dekoherans ekleri (≈ 0,005 dB/km) uygulanmaz, çünkü ölçülmüş toplam kayıp onları zaten içerir.
+- **Olay düzeyi mod** (`opts.channelMode: "event"`, yeni `QuantumKeyDistribution.deriveSiftedKeyEvents`): darbeler tek tek
+  simüle edilmez; sinyal, karanlık ve ard-darbe tıklama sayıları binomla örneklenir (n ≤ 2·10⁵ tam, büyük n'de Poisson ya da
+  normal yaklaşım), yalnız tıklayan kapılar bit bit üretilir. Parametre kestirimi, Cascade, sonlu anahtar, Toeplitz ve teslim
+  aynı koddur. Bazlar yalnız tıklayan kapılar için duyurulur. Darbe darbe modla dağılımda eşdeğer (V3: tıklama sayısı ve QBER,
+  üç durumda |z| < 1,3). Varsayılan fiber modelinin kapalı biçimi `QuantumKeyDistribution.fiberEta(km)` (V2).
+- **Gürültü terimleri** (`QuantumKeyDistribution.noiseTerms`): `misalignmentED` (e_d; varsayılan 0,015), `timingErrorProb`
+  (algılanan fotonda e_d'den bağımsız ikinci ters çevirme), `afterpulseProb` (tıklamasız kapıda p_ap · P_click olasılıklı,
+  Alice'ten bağımsız tıklama). İki modda aynı model (V5).
+- **Oturum çıktısı:** `channelMode`, `acquisitionTimeS` (= darbe / `pulseRateHz`), atlama başına `afterpulse` ve `fiberLossDb`.
+- **Kalan sınır:** kaynak hâlâ ideal tek-foton kaynağıdır; zayıf koherent kaynak ve decoy durumları v5.6'da oturuma girer.
+  Bu yüzden v5.5'in uzun mesafe anahtar hızı gerçek bir lazer kaynaklı deneyden iyimserdir.
+- Test: `bb84/core_v55_channel_test.js` (V1–V7). `PHOTONNET_CORE_VERSION` "v5.5".
+- Dosya SHA-256 `00c03aecc4462c86ff3d5429bb47e585299a9d4a1baf43612100bc0339a4b8b1`, protokol parmak izi
+  `04f821c6994723d3bf26ceec5da8fd61f6d7c277b4bb12ee2cc2ce84047b1974`.
 
 ## v5.4, yalnız arayüz (2026-11-23) — uygulama başlığı ürün adıyla aynı
 
