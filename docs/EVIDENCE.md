@@ -7,6 +7,25 @@ records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
 
+## Core v5.5 (`be44dcd`: per-link fiber attenuation, event-level long-distance mode, timing-error and afterpulse terms)
+
+All new options are opt-in. `core_v55_channel_test` V1 checks that without them eight seeded sessions are bit-identical to
+the v5.4 core (`ee56074`).
+
+### Full suite (`npm test`)
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run (UTC) |
+|---|---|---|---|---|---|---|
+| `be44dcd` | core v5.5; new runner item `core_v55_channel_test.js` (8 checks) | clean | `00c03aec…a4b8b1` | `03c911a3…2414fb` (111 files) | **113/113** | 2026-11-28 23:06:51 → 23:23:08 |
+
+### UI scenarios and tools on the `be44dcd` build (Playwright, Chromium 153)
+
+| Scenario / tool | Result |
+|---|---|
+| `bb84/tools/ts_hybrid_qkd_04.js` | 17/17; S2 at t = −60 s delivered (ℓ 127); S1 spec band observation: outside (1.51 % / 1.57 %) |
+| `bb84/tools/ui_abort_drill.js` | 9/9 |
+| `ell_audit.js`, `test_inventory.js`, `capture_screenshots.js` | regenerated; 653/653 checks in 75 reports |
+
 ## Core v5.4, UI only (`ee56074`: the in-app header matches the product name)
 
 The header text changed from "QUANTUM OPTICAL NETWORK" to "QKD NETWORK SIMULATOR · ETSI-014 KEY MANAGEMENT". The core

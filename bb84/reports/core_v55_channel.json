@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-11-28T23:08:20.035Z",
+  "checks": [
+    {
+      "name": "V1 v5.5 seçenekleri verilmezse oturum v5.4 ile bit bit aynı (8 tohumlanmış senaryonun özeti v5.4 çekirdeğindekiyle eşleşiyor)",
+      "ok": true,
+      "detail": "8/8 eşleşti: s120x2, s60eve, s1842, s100ingaas, s147budget, sIdeal, sHybrid, sDerive"
+    },
+    {
+      "name": "V2 Varsayılan fiber modelinin kapalı biçimi propPhoton'ın ölçülen hayatta kalma oranına eşit (4σ)",
+      "ok": true,
+      "detail": "60 km: kapalı biçim 5.8731e-2, ölçülen 5.8447e-2 (z -0.76; 0.2052 dB/km) · 150 km: kapalı biçim 8.3147e-4, ölçülen 8.2250e-4 (z -0.20; 0.2053 dB/km)"
+    },
+    {
+      "name": "V3 Olay düzeyi mod darbe darbe modla dağılımda eşdeğer: 2²⁰ darbede elenmiş tıklama sayısı ve QBER (3 durum, 4σ)",
+      "ok": true,
+      "detail": "gürültüsüz 80 km: tıklama 9458 / 9636 (z -1.29), QBER %1.62 / %1.43 (z 1.05) · dinlemeli 30 km: tıklama 103679 / 103696 (z -0.04), QBER %25.77 / %25.84 (z -0.34) · gürültülü 80 km (e_d %1, e_t %2, p_ap %5): tıklama 10193 / 10163 (z 0.21), QBER %4.98 / %5.38 (z -1.28)"
+    },
+    {
+      "name": "V4 Fiber zayıflaması: opts.fiberDbPerKm = 0,17 ve hopChannels lossDb = 17 aynı geçirgenliği veriyor; elenmiş tıklama oranı beklenenle tutarlı (4σ)",
+      "ok": true,
+      "detail": "η = 1.9953e-2 (10^−1,7 = 1.9953e-2); 4576 elenmiş / 557056 darbe, beklenen 4446 (z 1.95); varsayılan model 100 km'de 20.5 dB verirdi"
+    },
+    {
+      "name": "V5 Gürültü terimleri: zaman hatası QBER'i e_d ⊕ e_t'ye taşıyor, ard-darbe tıklaması p_ap · P_click oranında (4σ)",
+      "ok": true,
+      "detail": "40 km, 2²¹ darbe: QBER e_d=%1 → %1.00, + e_t=%3 → %3.95 (beklenen %3.94, z 0.11); ard-darbe 22921 (beklenen 22843, z 0.51), QBER %8.31"
+    },
+    {
+      "name": "V6 Olay düzeyi mod uzun mesafede anahtar teslim ediyor: 251,7 km (42,7 dB) ve 421,1 km (71,9 dB), Boaron 2018 dedektör değerleriyle",
+      "ok": true,
+      "detail": "251.7 km (42.7 dB): DELIVERED; 3639 elenmiş, QBER_test %0.82, ℓ 402; 2.68e+8 darbe = 0.1 s @ 2,5 GHz; 19 ms · 421.1 km (71.9 dB): DELIVERED; 4581 elenmiş, QBER_test %0.36, ℓ 565; 2.75e+11 darbe = 110.0 s @ 2,5 GHz; 9 ms"
+    },
+    {
+      "name": "V7 Geçersiz v5.5 seçenekleri oturumu başlatmıyor (fail-closed)",
+      "ok": true,
+      "detail": "channelMode 'quantum': red · fiberDbPerKm 20: red · timingErrorProb 0,7: red · afterpulseProb −0,1: red · lossDb NaN: red · olay modu detectorCtx'siz: red · fiberDbPerKm detectorCtx'siz: red"
+    },
+    {
+      "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "00c03aecc4462c86…"
+    }
+  ],
+  "passed": 8,
+  "total": 8
+}

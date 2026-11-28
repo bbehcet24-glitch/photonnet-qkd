@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-23T20:15:42.844Z",
+  "generatedAt": "2026-11-28T23:21:23.434Z",
   "checks": [
     {
       "name": "SIZINTI YENİDEN ÜRETİLDİ: geçmiş kaydı doğrusal, SINIRSIZ büyüyor",
       "ok": true,
-      "detail": "düzeltmesiz: mevduat başına +1 kayıt (≈1, yani hiç temizlenmiyor), 120000 mevduatta 114001 canlı kayıt, heap +63.2 MB. Oysa envanter DÜZ: son levelBits 0 — sağlık göstergesi hiç kıpırdamıyor"
+      "detail": "düzeltmesiz: mevduat başına +1 kayıt (≈1, yani hiç temizlenmiyor), 120000 mevduatta 114001 canlı kayıt, heap +64.1 MB. Oysa envanter DÜZ: son levelBits 0 — sağlık göstergesi hiç kıpırdamıyor"
     },
     {
       "name": "SAĞLIK GÖSTERGESİ YANILTIYOR: levelBits düz ama geçmiş şişiyor",
@@ -14,7 +14,7 @@
     {
       "name": "DÜZELTME: geçmiş kaydı SINIRLI — eğim ≈ 0, kararlı çizgi",
       "ok": true,
-      "detail": "düzeltmeli: mevduat başına +0 kayıt (≈0), en yüksek canlı kayıt 1 (kapasite sınırı ≈ 667), heap +-1.1 MB. Aynı 120000 mevduat, aynı iş — durum yükü SIKIŞTIRILDI, kilitlenme yok"
+      "detail": "düzeltmeli: mevduat başına +0 kayıt (≈0), en yüksek canlı kayıt 1 (kapasite sınırı ≈ 667), heap +10.4 MB. Aynı 120000 mevduat, aynı iş — durum yükü SIKIŞTIRILDI, kilitlenme yok"
     },
     {
       "name": "DENETİM İZİ KORUNDU: monoton sayaç kalıyor, silinen bellek",
@@ -24,12 +24,12 @@
     {
       "name": "ESKİ KME dec maliyeti O(n): depo büyüdükçe GEÇERLİ istek yavaşlıyor",
       "ok": true,
-      "detail": "n=1000: 14.81 μs · n=5000: 78.71 μs · n=20000: 215.99 μs · n=60000: 770.88 μs — depo 60× büyüyünce dec 52.1× yavaşlıyor (doğrusal). Saldırgan O(1) enc gönderip sunucuya O(n) iş yaptırıyor"
+      "detail": "n=1000: 14.88 μs · n=5000: 70.51 μs · n=20000: 186.92 μs · n=60000: 658.43 μs — depo 60× büyüyünce dec 44.2× yavaşlıyor (doğrusal). Saldırgan O(1) enc gönderip sunucuya O(n) iş yaptırıyor"
     },
     {
       "name": "YENİ KME dec maliyeti O(1): depo boyutundan bağımsız (Map indeksi)",
       "ok": true,
-      "detail": "n=1000: 1.295 μs · n=5000: 2.197 μs · n=20000: 2.109 μs · n=60000: 2.077 μs — en büyük/en küçük oranı ×1.7 (düz). En büyük depoda 770.88 μs → 2.077 μs (×371 hızlanma)"
+      "detail": "n=1000: 1.242 μs · n=5000: 2.087 μs · n=20000: 2.055 μs · n=60000: 2.346 μs — en büyük/en küçük oranı ×1.9 (düz). En büyük depoda 658.43 μs → 2.346 μs (×281 hızlanma)"
     },
     {
       "name": "YARI-AÇIK EL SIKIŞMA SINIRLI: saldırgan kayıt üretemez, yalnız tüketir",
@@ -44,7 +44,7 @@
     "leak": {
       "slopePerDeposit": 1,
       "finalLiveEntries": 114001,
-      "heapGrowthMB": 63.2,
+      "heapGrowthMB": 64.1,
       "keyIdsIssued": 120000,
       "finalLevelBits": 0
     },
@@ -52,7 +52,7 @@
       "slopePerDeposit": 0,
       "finalLiveEntries": 0,
       "highWaterEntries": 1,
-      "heapGrowthMB": -1.1,
+      "heapGrowthMB": 10.4,
       "keyIdsIssued": 120000
     },
     "series": {
@@ -125,46 +125,46 @@
       "leakHeap": [
         8,
         11.3,
-        16.3,
-        21.9,
-        20.8,
-        23.3,
-        26.7,
-        32.1,
-        37,
-        42.5,
-        47.6,
-        41.5,
-        46.5,
-        52.3,
-        57.3,
-        62.3,
-        56.2,
-        61.2,
-        66.2,
-        71.2
+        16.4,
+        22,
+        20.9,
+        24.2,
+        27.6,
+        33,
+        37.9,
+        43.5,
+        37.4,
+        42.4,
+        47.4,
+        53.3,
+        58.3,
+        52.2,
+        57.2,
+        62.2,
+        67.2,
+        72.1
       ],
       "fixedHeap": [
-        77.5,
-        70.7,
+        67.4,
         72.2,
-        73.4,
-        74.6,
-        75.7,
-        76.9,
-        78.1,
-        79.2,
-        80.4,
-        81.6,
-        82.8,
-        68.2,
-        69.4,
-        70.5,
-        71.7,
-        72.9,
-        74.1,
-        75.2,
-        76.4
+        73.6,
+        74.8,
+        76,
+        77.1,
+        78.3,
+        79.5,
+        80.7,
+        81.8,
+        67.3,
+        68.4,
+        69.6,
+        70.8,
+        72,
+        73.1,
+        74.3,
+        75.5,
+        76.7,
+        77.8
       ]
     }
   },
@@ -179,23 +179,23 @@
     "rows": [
       {
         "n": 1000,
-        "oldUsPerDec": 14.81,
-        "newUsPerDec": 1.295
+        "oldUsPerDec": 14.88,
+        "newUsPerDec": 1.242
       },
       {
         "n": 5000,
-        "oldUsPerDec": 78.71,
-        "newUsPerDec": 2.197
+        "oldUsPerDec": 70.51,
+        "newUsPerDec": 2.087
       },
       {
         "n": 20000,
-        "oldUsPerDec": 215.99,
-        "newUsPerDec": 2.109
+        "oldUsPerDec": 186.92,
+        "newUsPerDec": 2.055
       },
       {
         "n": 60000,
-        "oldUsPerDec": 770.88,
-        "newUsPerDec": 2.077
+        "oldUsPerDec": 658.43,
+        "newUsPerDec": 2.346
       }
     ]
   },
