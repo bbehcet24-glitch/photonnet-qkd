@@ -29,12 +29,12 @@ read). Workflow: `production-pipeline.yml`. Pushes that arrive while a run is in
 | 46207356658 | 107 | push | `2dac625` (Boaron reproduction wording) | **success** | 22 m 44 s |
 | 45172596537 | 98 | push | `236a267` (product title) | **success** | 16 m 32 s |
 | 45169091528 | 97 | push | `1054d48` (checkout, setup-node, upload-artifact → Node 24) | **success** | 21 m 50 s |
-| 44897487726 | 94 | schedule (2026-11-21) | — | **failure**; cause not read (logs need sign-in) | 17 m 57 s |
+| 44897487726 | 94 | schedule (2026-11-21) | — | **failure**: `core_v4_session_test.js` (exit 1); fixed by `2ac75d4` (see below) | 17 m 57 s |
 
 Run 110 (`44c6573`): gates 1, 2, 3a (3 m 57 s), 3b ephemeral, 3c, 3d and 5 (`npm test`, 16 m 8 s) green; gate 3b (external) and gate 4
 skipped (`gh run watch` on the user's machine). The public run page shows no annotations, in particular no Node.js 20 deprecation
 notice, after `44c6573` moved `action-junit-report` and `setup-python` to their Node 24 releases. `download-artifact@v4`, used only by
-gate 4, was not exercised in this run. Scheduled runs #95–#106 (22–28 Nov) succeeded; #94 is the only failure on the first page of runs.
+gate 4, was not exercised in this run. Scheduled runs #95–#106 (22–28 Nov) succeeded; #94 is the only failure on the first page of runs. Its failed-step log (`gh run view 44897487726 --log-failed`, read on the user's machine) shows `✗ core_v4_session_test.js (çıkış 1)` after 222 s. That run is one of the two named in `2ac75d4` (2026-11-23): T1–T5 drew session entropy from `crypto.randomBytes` and compared random outcomes with fixed thresholds (9 of 120 local runs failed); they now use a fixed-seed generator, pass conditions and core unchanged. The same log shows the Node.js 20 deprecation notice for `checkout@v4`, `setup-node@v4`, `setup-python@v5` and `upload-artifact@v4`, which `1054d48` and `44c6573` later moved to Node 24 releases.
 
 ## Core v5.9 (`db8d79a`: satellite downlink options; `b16a0b0`: Micius rerun; `bb41078`: planner certificate)
 
