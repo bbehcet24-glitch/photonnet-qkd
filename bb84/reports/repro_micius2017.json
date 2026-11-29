@@ -1,8 +1,12 @@
 {
-  "generatedAt": "2026-11-29T16:20:26.710Z",
+  "generatedAt": "2026-11-29T16:33:24.284Z",
   "source": {
     "cite": "Liao et al., Nature 549, 43 (2017); arXiv:1707.00542",
     "url": "https://arxiv.org/abs/1707.00542"
+  },
+  "review": {
+    "cite": "Lu et al., Micius quantum experiments in space, arXiv:2208.10236 (Sec. V.B, Table I)",
+    "url": "https://arxiv.org/abs/2208.10236"
   },
   "experiment": {
     "altitudeKm": 500,
@@ -94,8 +98,8 @@
   },
   "variants": [
     {
-      "id": "blind",
-      "label": "blind: model defaults (T_zenith 0.8, turbulence 0.4, tracking 0.7), θ = 5 µrad half-angle",
+      "id": "v58",
+      "label": "core v5.8 model, blind: θ = 5 µrad (\"~10 µrad\" read as a full angle), model defaults (T_zenith 0.8, turbulence 0.4, tracking slider 0.7)",
       "theta": 0.000005,
       "env": {
         "turbulenceStrength": 0.4,
@@ -103,31 +107,48 @@
       }
     },
     {
-      "id": "theta10",
-      "label": "θ = 10 µrad half-angle (if the paper's ~10 µrad were a half-angle)",
-      "theta": 0.00001,
+      "id": "sourced",
+      "label": "core v5.9, published parameters only: θ = 7.5 µrad (15 µrad effective), angular tracking σ = 1.2 µrad; model defaults for atmosphere and turbulence",
+      "theta": 0.0000075,
       "env": {
         "turbulenceStrength": 0.4,
         "pointingPrecision": 0.7
-      }
+      },
+      "sigma": 0.0000012
     },
     {
-      "id": "tracking",
-      "label": "tracking from the paper: σ = 1.2 µrad on a 5 µrad beam → precision 0.31",
-      "theta": 0.000005,
+      "id": "fov50",
+      "label": "sourced + seeing-limited coupling into a 50 µm fiber core at f = 10 m (FOV 5 µrad; core size assumed)",
+      "theta": 0.0000075,
       "env": {
         "turbulenceStrength": 0.4,
-        "pointingPrecision": 0.3142857142857144
-      }
+        "pointingPrecision": 0.7
+      },
+      "sigma": 0.0000012,
+      "fov": 0.000005
+    },
+    {
+      "id": "fov105",
+      "label": "sourced + seeing-limited coupling into a 105 µm fiber core at f = 10 m (FOV 10.5 µrad; core size assumed)",
+      "theta": 0.0000075,
+      "env": {
+        "turbulenceStrength": 0.4,
+        "pointingPrecision": 0.7
+      },
+      "sigma": 0.0000012,
+      "fov": 0.000010500000000000001
     },
     {
       "id": "calibrated",
-      "label": "calibrated on A1 and A2 of the 19 Dec 2016 pass (model fit): T_zenith 0.486, extra loss 3.5 dB",
-      "theta": 0.000005,
+      "label": "sourced, calibrated on A1 and A2 of the 19 Dec 2016 pass (model fit): T_zenith 0.487, extra loss -0.2 dB",
+      "theta": 0.0000075,
       "env": {
         "turbulenceStrength": 0.4,
         "pointingPrecision": 0.7
-      }
+      },
+      "sigma": 0.0000012,
+      "zenith": 0.48697107690315344,
+      "extraDb": -0.20955724901691752
     }
   ],
   "geometry": {
@@ -151,24 +172,29 @@
       "inferredEta": 0.0005996840827704874,
       "inferredDb": 32.22077478353625,
       "per": {
-        "blind": {
+        "v58": {
           "etaTot": 0.002566016549793741,
           "devDb": -6.313369314295262,
           "siftedBps": 51278.2528504632
         },
-        "theta10": {
-          "etaTot": 0.0006531149323443528,
-          "devDb": -0.37067091620765424,
-          "siftedBps": 13068.076691575678
+        "sourced": {
+          "etaTot": 0.0010970929823426385,
+          "devDb": -2.6232091541514606,
+          "siftedBps": 21941.473444130297
         },
-        "tracking": {
-          "etaTot": 0.0021918848006199166,
-          "devDb": -5.628952034534578,
-          "siftedBps": 43809.339920557635
+        "fov50": {
+          "etaTot": 0.0005945626464276903,
+          "devDb": 0.03724900598365366,
+          "siftedBps": 11897.620787479871
+        },
+        "fov105": {
+          "etaTot": 0.0010620262296495975,
+          "devDb": -2.4821272132450893,
+          "siftedBps": 21240.733986332983
         },
         "calibrated": {
-          "etaTot": 0.0005996840827704884,
-          "devDb": -7.105427357601002e-15,
+          "etaTot": 0.0005996840827704879,
+          "devDb": 0,
           "siftedBps": 12000.000000002477
         }
       }
@@ -183,20 +209,25 @@
       "inferredEta": 0.00004953186328981226,
       "inferredDb": 43.05115334418858,
       "per": {
-        "blind": {
+        "v58": {
           "etaTot": 0.00047314631458251577,
           "devDb": -9.801107960652551,
           "siftedBps": 9470.35148175115
         },
-        "theta10": {
-          "etaTot": 0.00011890336576644404,
-          "devDb": -3.8030948267174054,
-          "siftedBps": 2387.299194196221
+        "sourced": {
+          "etaTot": 0.0002014309059392605,
+          "devDb": -6.092414404037008,
+          "siftedBps": 4037.5992133034556
         },
-        "tracking": {
-          "etaTot": 0.00041022849740192445,
-          "devDb": -9.181411606962627,
-          "siftedBps": 8212.455075566684
+        "fov50": {
+          "etaTot": 0.00005303732710682844,
+          "devDb": -0.29696963465549686,
+          "siftedBps": 1070.1044158897632
+        },
+        "fov105": {
+          "etaTot": 0.00014908645979807412,
+          "devDb": -4.7855353654384345,
+          "siftedBps": 2990.881341495987
         },
         "calibrated": {
           "etaTot": 0.0000495318632898123,
@@ -215,25 +246,30 @@
       "inferredEta": 0.002011124303052535,
       "inferredDb": 26.96561085812285,
       "per": {
-        "blind": {
+        "v58": {
           "etaTot": 0.004038985357446843,
           "devDb": -3.0283336453524115,
           "siftedBps": 80663.00803093339
         },
-        "theta10": {
-          "etaTot": 0.001036864265156795,
-          "devDb": 2.877170071252962,
-          "siftedBps": 20737.910573626225
+        "sourced": {
+          "etaTot": 0.00173649708566108,
+          "devDb": 0.6376485541071375,
+          "siftedBps": 34715.42643999446
         },
-        "tracking": {
-          "etaTot": 0.0034425215429772925,
-          "devDb": -2.3343775252392973,
-          "siftedBps": 68767.90524204473
+        "fov50": {
+          "etaTot": 0.0010999665831597726,
+          "devDb": 2.6205942263836164,
+          "siftedBps": 21998.895826834396
+        },
+        "fov105": {
+          "etaTot": 0.0017157214548515765,
+          "devDb": 0.6899213209699901,
+          "siftedBps": 34300.47031466223
         },
         "calibrated": {
-          "etaTot": 0.0010731501470282558,
-          "devDb": 2.7277842478101206,
-          "siftedBps": 21463.02541745521
+          "etaTot": 0.0010784056863708481,
+          "devDb": 2.706567449807334,
+          "siftedBps": 21568.047242238175
         }
       }
     },
@@ -247,31 +283,36 @@
       "inferredEta": 0.00005953258125114006,
       "inferredDb": 42.252452866264235,
       "per": {
-        "blind": {
+        "v58": {
           "etaTot": 0.0007396622034625453,
           "devDb": -10.942787135653994,
           "siftedBps": 14798.05505826111
         },
-        "theta10": {
-          "etaTot": 0.00018621296610254922,
-          "devDb": -4.952552044679663,
-          "siftedBps": 3733.2944322348367
+        "sourced": {
+          "etaTot": 0.00031489503413190806,
+          "devDb": -7.234110985296709,
+          "siftedBps": 6306.36826899398
         },
-        "tracking": {
-          "etaTot": 0.0006388500326507104,
-          "devDb": -10.306442079520231,
-          "siftedBps": 12782.927183557542
+        "fov50": {
+          "etaTot": 0.00010217937397092665,
+          "devDb": -2.3460852416032765,
+          "siftedBps": 2052.857585300152
+        },
+        "fov105": {
+          "etaTot": 0.0002590672722777839,
+          "devDb": -6.38657839068393,
+          "siftedBps": 5190.090104343478
         },
         "calibrated": {
-          "etaTot": 0.0001022443683194184,
-          "devDb": -2.3488468276636567,
-          "siftedBps": 2054.15733192323
+          "etaTot": 0.00010209386922783428,
+          "devDb": -2.3424494996246565,
+          "siftedBps": 2051.14767497761
         }
       }
     }
   ],
   "pass": {
-    "blind": {
+    "v58": {
       "detections": 17459356.500537153,
       "sifted": 8729678.250268577,
       "qber": 0.015153658697495105,
@@ -291,98 +332,142 @@
         172.96875
       ]
     },
-    "theta10": {
-      "detections": 4430406.438038508,
-      "sifted": 2215203.219019254,
-      "qber": 0.015605823827886273,
+    "sourced": {
+      "detections": 7454961.113532782,
+      "sifted": 3727480.556766391,
+      "qber": 0.015359995493558114,
       "nZ": [
-        1041828.2258955209,
-        65427.4461141055,
+        1753470.087817732,
+        109924.25306546394,
         345.9375
       ],
       "nX": [
-        1041828.2258955209,
-        65427.4461141055,
+        1753470.087817732,
+        109924.25306546394,
         345.9375
       ],
       "mX": [
-        15962.881773186571,
-        1149.1850663039866,
+        26637.440672745386,
+        1816.6328543832228,
         172.96875
       ]
     },
-    "tracking": {
-      "detections": 14967351.218981806,
-      "sifted": 7483675.609490903,
-      "qber": 0.015179258418158415,
+    "fov50": {
+      "detections": 3460795.054578598,
+      "sifted": 1730397.527289299,
+      "qber": 0.01577558474205419,
       "nZ": [
-        3521006.9370145067,
-        220484.93023094695,
+        813687.4118106279,
+        51165.41433402192,
         345.9375
       ],
       "nX": [
-        3521006.9370145067,
-        220484.93023094695,
+        813687.4118106279,
+        51165.41433402192,
         345.9375
       ],
       "mX": [
-        53150.32195958818,
-        3475.0322874776352,
+        12540.791691576595,
+        935.2559730200903,
+        172.96875
+      ]
+    },
+    "fov105": {
+      "detections": 6895294.2103832755,
+      "sifted": 3447647.1051916378,
+      "qber": 0.015389222941231658,
+      "nZ": [
+        1621786.8183574865,
+        101690.79673833089,
+        345.9375
+      ],
+      "nX": [
+        1621786.8183574865,
+        101690.79673833089,
+        345.9375
+      ],
+      "mX": [
+        24662.204404121363,
+        1693.131808121651,
         172.96875
       ]
     },
     "calibrated": {
-      "detections": 3516074.4246368073,
-      "sifted": 1758037.2123184036,
-      "qber": 0.015763389551370174,
+      "detections": 3511989.1917020995,
+      "sifted": 1755994.5958510498,
+      "qber": 0.015764277657863295,
       "nZ": [
-        826694.1033549575,
-        51978.565304243224,
+        825732.8847691036,
+        51918.47565642172,
         345.9375
       ],
       "nX": [
-        826694.1033549575,
-        51978.565304243224,
+        825732.8847691036,
+        51918.47565642172,
         345.9375
       ],
       "mX": [
-        12735.890803092201,
-        947.4531586977489,
+        12721.472617542588,
+        946.5518198091252,
         172.96875
       ]
     }
   },
-  "eDfit": 0.010845024914752855,
+  "eDfit": 0.010636765857723225,
   "passFit": {
-    "detections": 17459356.500537153,
-    "sifted": 8729678.250268577,
-    "qber": 0.011,
+    "detections": 7454961.113532782,
+    "sifted": 3727480.556766391,
+    "qber": 0.010999999999999998,
     "nZ": [
-      4107320.173846036,
-      257173.01378825374,
+      1753470.087817732,
+      109924.25306546394,
       345.9375
     ],
     "nX": [
-      4107320.173846036,
-      257173.01378825374,
+      1753470.087817732,
+      109924.25306546394,
       345.9375
     ],
     "mX": [
-      44882.021961001396,
-      2958.239665475801,
+      18989.657401183507,
+      1338.516911031624,
       172.96875
     ]
   },
   "keyFit": {
-    "ell": 1101594,
-    "phiZ": 0.022162238380542647,
-    "nZ": 4364839.12513429
+    "ell": 420165,
+    "phiZ": 0.027847982811593616,
+    "nZ": 1863740.2783831959
   },
   "budget1200": {
-    "diffractionDb": 18.603449396747482,
-    "atmosphereDb": 2.832845516513826,
-    "pointingDb": 0.8446503401941491,
-    "elevationDeg": 20.004517869021974
+    "sourced": {
+      "diffractionDb": 22.108547400965314,
+      "atmosphereDb": 2.832845516513826,
+      "pointingDb": 1.0482458925918643,
+      "couplingDb": 0,
+      "r0Cm": null,
+      "elevationDeg": 20.004517869021974
+    },
+    "v58": {
+      "diffractionDb": 18.603449396747482,
+      "atmosphereDb": 2.832845516513826,
+      "pointingDb": 0.8446503401941491,
+      "couplingDb": 0,
+      "r0Cm": null,
+      "elevationDeg": 20.004517869021974
+    },
+    "fov50": {
+      "diffractionDb": 22.108547400965314,
+      "atmosphereDb": 2.832845516513826,
+      "pointingDb": 1.0482458925918643,
+      "couplingDb": 5.79544476938151,
+      "r0Cm": 11.118769983275321,
+      "elevationDeg": 20.004517869021974
+    }
+  },
+  "divergenceConsistency": {
+    "etaG1000": 0.012718428409709492,
+    "diff1200": 22.108547400965314
   },
   "checks": [
     {
@@ -396,11 +481,16 @@
       "detail": "507.0 km @ 85.7° → 505.7 km; 1034.7 km @ 25.0° → 501.6 km"
     },
     {
+      "name": "M4 The sourced divergence (15 µrad effective, full angle) reproduces both published geometric losses: η_G = 0.0128 at 1000 km / 1.2 m (Lu et al.) and ~22 dB at 1200 km / 1 m (Liao et al.), within 0.5 dB",
+      "ok": true,
+      "detail": "η_G(1000 km) 0.0127; 1200 km: 22.1 dB"
+    },
+    {
       "name": "M3 Every prediction is finite and positive",
       "ok": true,
       "detail": ""
     }
   ],
-  "passed": 3,
-  "total": 3
+  "passed": 4,
+  "total": 4
 }
