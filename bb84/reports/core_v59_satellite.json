@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-11-29T16:37:22.608Z",
+  "checks": [
+    {
+      "name": "T1 Yeni seçenekler verilmezse v5.8 ile bit bit aynı (link() ızgarası, uydu + fiber hibrit oturum)",
+      "ok": true,
+      "detail": "link 38749401d9…, oturum fa81c4f551… (DELIVERED)"
+    },
+    {
+      "name": "T2 Fried parametresi Kolmogorov ölçeklemesine uyuyor (λ^(6/5), (sin el)^(3/5)); varsayılan türbülansta 500 nm tepe r0 5–20 cm",
+      "ok": true,
+      "detail": "λ oranı 2.297397 (beklenen 2.297397), yükselti oranı 0.659754 (beklenen 0.659754), r0(500 nm, tepe) 11.2 cm"
+    },
+    {
+      "name": "T3 Görüş-sınırlı bağlama: geniş görüş alanında η_c → 1; görüş alanıyla artar; ufka doğru ve türbülansla azalır",
+      "ok": true,
+      "detail": "10 mrad, 20°: 1.000000 · görüş alanı 2–50 µrad (30°): 0.074 → 0.380 → 0.852 → 1.000 → 1.000 · 5 µrad, yükselti 80→15°: 0.650 → 0.545 → 0.380 → 0.197 · türbülans 0,2→0,6: 0.401 → 0.380 → 0.281"
+    },
+    {
+      "name": "T4 Açısal işaretleme: σ = 0'da η_point = 1/(1 + σ_χ²), σ = θ/2'de 1/(2 + σ_χ²), mesafeden bağımsız",
+      "ok": true,
+      "detail": "σ_χ² 0.0178 · σ = 0: 0.98255 · σ = θ/2 @ 500/900/1300 km: 0.49560 / 0.49560 / 0.49560"
+    },
+    {
+      "name": "T5 Geçersiz seçenekler fail-closed (istisna)",
+      "ok": true,
+      "detail": "σ −1 µrad: red · görüş alanı 0: red · görüş alanı NaN: red · görüş alanı ∞: red"
+    },
+    {
+      "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "66d3fc031e6eb79f…"
+    }
+  ],
+  "passed": 6,
+  "total": 6
+}

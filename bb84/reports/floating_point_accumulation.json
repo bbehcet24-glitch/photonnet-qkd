@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T13:19:14.388Z",
+  "generatedAt": "2026-11-29T16:37:44.741Z",
   "checks": [
     {
       "name": "(A) TAMSAYI TEMSİL TAVANI: 2^53'ün ÜZERİNDE n ayırt edilemiyor (somut çarpışma) — TEK bir sonlu-anahtar çağrısı tavandan ÇOK UZAK, ama 10-YILLIK ÖMÜR BOYU KÜMÜLATİF sayaç tavanı GERÇEKTEN AŞIYOR",
@@ -9,7 +9,7 @@
     {
       "name": "(B) NAİF TOPLAMA: hata N arttıkça BÜYÜYOR (ampirik, N=1e6..1e9 GERÇEKTEN koşuldu) — Kahan-telafili toplama N'DEN BAĞIMSIZ makine-epsilon'da kalıyor",
       "ok": true,
-      "detail": "N=1e+6: naif=0.001000000000 (bağıl hata 8.16e-12) · kahan=0.001000000000 (hata 0.00e+0) [6ms/4ms] | N=1e+7: naif=0.01000000000 (bağıl hata -8.05e-12) · kahan=0.01000000000 (hata 0.00e+0) [6ms/29ms] | N=1e+8: naif=0.09999999995 (bağıl hata -4.75e-10) · kahan=0.1000000000 (hata 0.00e+0) [76ms/285ms] | N=1e+9: naif=0.9999999925 (bağıl hata -7.46e-9) · kahan=1.000000000 (hata 0.00e+0) [787ms/2709ms]"
+      "detail": "N=1e+6: naif=0.001000000000 (bağıl hata 8.16e-12) · kahan=0.001000000000 (hata 0.00e+0) [6ms/4ms] | N=1e+7: naif=0.01000000000 (bağıl hata -8.05e-12) · kahan=0.01000000000 (hata 0.00e+0) [7ms/27ms] | N=1e+8: naif=0.09999999995 (bağıl hata -4.75e-10) · kahan=0.1000000000 (hata 0.00e+0) [64ms/250ms] | N=1e+9: naif=0.9999999925 (bağıl hata -7.46e-9) · kahan=1.000000000 (hata 0.00e+0) [643ms/2554ms]"
     },
     {
       "name": "(C) DURAKLAMA EŞİĞİ: 1 GHz saatini NAİF biriktirseydik, ~194 gün (2^24 sn) SÜREKLİ çalışmadan sonra biriktirici TAMAMEN DONARDI (bir artış daha eklemenin HİÇBİR etkisi kalmaz)",
@@ -24,12 +24,12 @@
     {
       "name": "(E) NoiseGateMiddleware UZUN-VADELİ KARARLILIK: 3.17 yıllık sürekli-çalışma benzetiminde (GERÇEK çekirdek sınıfı, salt-okunur) sistematik sürüklenme YOK, NaN/sınır-dışı YOK",
       "ok": true,
-      "detail": "200.000.000 kalibrasyon turu (3.17 yıl) 93642ms'de koşuldu · ilk-%10 ortalama=48.46Hz (σ=8.61) · son-%10 ortalama=49.00Hz (σ=13.02) · fark=0.05σ (istatistiksel olarak anlamlı sürüklenme için tipik eşik ~3σ) · hiçbir noktada NaN/Infinity görülmedi, gateRatio her zaman [0.2,1] aralığında kaldı — DAHA ÖNCE DÜZELTİLEN asimetrik-kırpma sürüklenme hatası (bkz. dosya-üstü not) aşırı-uzun-vadede GERİ GELMEDİ."
+      "detail": "200.000.000 kalibrasyon turu (3.17 yıl) 84908ms'de koşuldu · ilk-%10 ortalama=47.88Hz (σ=7.87) · son-%10 ortalama=55.17Hz (σ=8.75) · fark=0.88σ (istatistiksel olarak anlamlı sürüklenme için tipik eşik ~3σ) · hiçbir noktada NaN/Infinity görülmedi, gateRatio her zaman [0.2,1] aralığında kaldı — DAHA ÖNCE DÜZELTİLEN asimetrik-kırpma sürüklenme hatası (bkz. dosya-üstü not) aşırı-uzun-vadede GERİ GELMEDİ."
     },
     {
       "name": "(F) İZOLE DETERMİNİSTİK EMA: 5e+8 tekrarlık SAF aritmetik yuvarlama (RNG yok, sabit hedef) — sonuç hedefe MAKİNE-EPSİLON düzeyinde yakın kalıyor, SÜRÜKLENMİYOR",
       "ok": true,
-      "detail": "hedef=50, 5e+8 yinelemeden sonra sonuç=50 (mutlak hata=0.00e+0, 1259ms) — EMA'nın (1-α) sönümleme terimi geçmiş yuvarlama hatasını HER ADIMDA GEOMETRİK olarak siliyor (kendi kendini düzelten bir süzgeç), bu yüzden (C)'deki BİRİKTİRİCİ (running sum) donma riskine KARŞI YAPISAL OLARAK BAĞIŞIK — matematiksel sınıf farkı budur."
+      "detail": "hedef=50, 5e+8 yinelemeden sonra sonuç=50 (mutlak hata=0.00e+0, 1177ms) — EMA'nın (1-α) sönümleme terimi geçmiş yuvarlama hatasını HER ADIMDA GEOMETRİK olarak siliyor (kendi kendini düzelten bir süzgeç), bu yüzden (C)'deki BİRİKTİRİCİ (running sum) donma riskine KARŞI YAPISAL OLARAK BAĞIŞIK — matematiksel sınıf farkı budur."
     },
     {
       "name": "(G) TOEPLITZ ANAHTAR BİTLERİ TAMSAYI-DÜZEYİNDE: paketli (Uint32Array/bit-XOR) motor ile naif tamsayı referansı BİREBİR aynı bit dizisini üretiyor — kayan-nokta yuvarlama kanalı YOK",
@@ -39,7 +39,7 @@
     {
       "name": "ÇEKİRDEĞE DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 4970cfde2b082a65… öncesi = sonrası"
+      "detail": "SHA-256 66d3fc031e6eb79f… öncesi = sonrası"
     }
   ],
   "integerCeiling": {
@@ -73,8 +73,8 @@
       "naiveAbsErr": -8.052759847831936e-14,
       "kahanAbsErr": 0,
       "naiveRelErr": -8.052759847831936e-12,
-      "tNaiveMs": 6,
-      "tKahanMs": 29
+      "tNaiveMs": 7,
+      "tKahanMs": 27
     },
     {
       "N": 100000000,
@@ -84,8 +84,8 @@
       "naiveAbsErr": -4.7452555773652705e-11,
       "kahanAbsErr": 0,
       "naiveRelErr": -4.74525557736527e-10,
-      "tNaiveMs": 76,
-      "tKahanMs": 285
+      "tNaiveMs": 64,
+      "tKahanMs": 250
     },
     {
       "N": 1000000000,
@@ -95,8 +95,8 @@
       "naiveAbsErr": -7.460067119602343e-9,
       "kahanAbsErr": 0,
       "naiveRelErr": -7.460067119602343e-9,
-      "tNaiveMs": 787,
-      "tKahanMs": 2709
+      "tNaiveMs": 643,
+      "tKahanMs": 2554
     }
   ],
   "stagnation": {
@@ -117,1013 +117,1013 @@
   "longRunStability": {
     "cycles": 200000000,
     "elapsedYearsSimulated": 3.17,
-    "wallClockMs": 93642,
+    "wallClockMs": 84908,
     "sawNonFinite": false,
     "gateOutOfBounds": false,
-    "meanFirst": 48.46,
-    "meanLast": 49,
-    "stdFirst": 8.61,
-    "stdLast": 13.02,
-    "driftSigmas": 0.049,
+    "meanFirst": 47.88,
+    "meanLast": 55.17,
+    "stdFirst": 7.87,
+    "stdLast": 8.75,
+    "driftSigmas": 0.876,
     "checkpoints": [
       {
         "cycle": 0,
-        "calibratedDarkRateHz": 42.3,
+        "calibratedDarkRateHz": 50,
         "gateRatio": 1
       },
       {
         "cycle": 1000000,
-        "calibratedDarkRateHz": 69.5616513747999,
+        "calibratedDarkRateHz": 50.043985914537835,
         "gateRatio": 1
       },
       {
         "cycle": 2000000,
-        "calibratedDarkRateHz": 56.01353588319191,
+        "calibratedDarkRateHz": 59.68119356305712,
         "gateRatio": 1
       },
       {
         "cycle": 3000000,
-        "calibratedDarkRateHz": 32.521767182016134,
+        "calibratedDarkRateHz": 41.24439812238383,
         "gateRatio": 1
       },
       {
         "cycle": 4000000,
-        "calibratedDarkRateHz": 43.781184504773634,
+        "calibratedDarkRateHz": 46.867899242687805,
         "gateRatio": 1
       },
       {
         "cycle": 5000000,
-        "calibratedDarkRateHz": 51.35423290025399,
+        "calibratedDarkRateHz": 57.72183760674092,
         "gateRatio": 1
       },
       {
         "cycle": 6000000,
-        "calibratedDarkRateHz": 34.258621922261604,
+        "calibratedDarkRateHz": 28.57649431906558,
         "gateRatio": 1
       },
       {
         "cycle": 7000000,
-        "calibratedDarkRateHz": 53.097024537115445,
+        "calibratedDarkRateHz": 52.91662740055362,
         "gateRatio": 1
       },
       {
         "cycle": 8000000,
-        "calibratedDarkRateHz": 55.35998072683325,
+        "calibratedDarkRateHz": 52.667816296038936,
         "gateRatio": 1
       },
       {
         "cycle": 9000000,
-        "calibratedDarkRateHz": 40.588730900769875,
+        "calibratedDarkRateHz": 40.24197493930942,
         "gateRatio": 1
       },
       {
         "cycle": 10000000,
-        "calibratedDarkRateHz": 41.072280646921826,
+        "calibratedDarkRateHz": 41.20630405553296,
         "gateRatio": 1
       },
       {
         "cycle": 11000000,
-        "calibratedDarkRateHz": 54.18869555575344,
+        "calibratedDarkRateHz": 55.67717686620597,
         "gateRatio": 1
       },
       {
         "cycle": 12000000,
-        "calibratedDarkRateHz": 49.171310512038055,
+        "calibratedDarkRateHz": 39.204828018021175,
         "gateRatio": 1
       },
       {
         "cycle": 13000000,
-        "calibratedDarkRateHz": 48.855515602195425,
+        "calibratedDarkRateHz": 56.269743783796784,
         "gateRatio": 1
       },
       {
         "cycle": 14000000,
-        "calibratedDarkRateHz": 40.433132203681424,
+        "calibratedDarkRateHz": 55.32311440743848,
         "gateRatio": 1
       },
       {
         "cycle": 15000000,
-        "calibratedDarkRateHz": 54.04051802744882,
+        "calibratedDarkRateHz": 41.191326103746114,
         "gateRatio": 1
       },
       {
         "cycle": 16000000,
-        "calibratedDarkRateHz": 44.25768349812011,
+        "calibratedDarkRateHz": 44.173692870374516,
         "gateRatio": 1
       },
       {
         "cycle": 17000000,
-        "calibratedDarkRateHz": 55.69199612199218,
+        "calibratedDarkRateHz": 56.568613869356724,
         "gateRatio": 1
       },
       {
         "cycle": 18000000,
-        "calibratedDarkRateHz": 56.52314660503312,
+        "calibratedDarkRateHz": 44.00869131408197,
         "gateRatio": 1
       },
       {
         "cycle": 19000000,
-        "calibratedDarkRateHz": 46.0714543652097,
+        "calibratedDarkRateHz": 43.9840776716605,
         "gateRatio": 1
       },
       {
         "cycle": 20000000,
-        "calibratedDarkRateHz": 28.050848480348698,
+        "calibratedDarkRateHz": 55.4217531066303,
         "gateRatio": 1
       },
       {
         "cycle": 21000000,
-        "calibratedDarkRateHz": 38.83395143841546,
+        "calibratedDarkRateHz": 33.22694997709692,
         "gateRatio": 1
       },
       {
         "cycle": 22000000,
-        "calibratedDarkRateHz": 70.89287395272976,
+        "calibratedDarkRateHz": 64.66794136318885,
         "gateRatio": 1
       },
       {
         "cycle": 23000000,
-        "calibratedDarkRateHz": 50.93802230555282,
+        "calibratedDarkRateHz": 52.76020036875895,
         "gateRatio": 1
       },
       {
         "cycle": 24000000,
-        "calibratedDarkRateHz": 59.951661172864604,
+        "calibratedDarkRateHz": 44.49323207174733,
         "gateRatio": 1
       },
       {
         "cycle": 25000000,
-        "calibratedDarkRateHz": 30.319361806838174,
+        "calibratedDarkRateHz": 60.363227550374205,
         "gateRatio": 1
       },
       {
         "cycle": 26000000,
-        "calibratedDarkRateHz": 45.194585528562136,
+        "calibratedDarkRateHz": 65.72243335564922,
         "gateRatio": 1
       },
       {
         "cycle": 27000000,
-        "calibratedDarkRateHz": 47.59509911136801,
+        "calibratedDarkRateHz": 43.42866260540495,
         "gateRatio": 1
       },
       {
         "cycle": 28000000,
-        "calibratedDarkRateHz": 58.310633271946756,
+        "calibratedDarkRateHz": 30.880506645430465,
         "gateRatio": 1
       },
       {
         "cycle": 29000000,
-        "calibratedDarkRateHz": 56.62979989328745,
+        "calibratedDarkRateHz": 61.97053983702853,
         "gateRatio": 1
       },
       {
         "cycle": 30000000,
-        "calibratedDarkRateHz": 43.286342894569884,
+        "calibratedDarkRateHz": 58.47774357178305,
         "gateRatio": 1
       },
       {
         "cycle": 31000000,
-        "calibratedDarkRateHz": 51.38454359529865,
+        "calibratedDarkRateHz": 31.33872502717233,
         "gateRatio": 1
       },
       {
         "cycle": 32000000,
-        "calibratedDarkRateHz": 57.33073823370006,
+        "calibratedDarkRateHz": 43.26091585743777,
         "gateRatio": 1
       },
       {
         "cycle": 33000000,
-        "calibratedDarkRateHz": 48.024676122445875,
+        "calibratedDarkRateHz": 58.46557383887115,
         "gateRatio": 1
       },
       {
         "cycle": 34000000,
-        "calibratedDarkRateHz": 62.6411780493481,
+        "calibratedDarkRateHz": 71.2503574073372,
         "gateRatio": 1
       },
       {
         "cycle": 35000000,
-        "calibratedDarkRateHz": 42.29866017817656,
+        "calibratedDarkRateHz": 42.86456297912504,
         "gateRatio": 1
       },
       {
         "cycle": 36000000,
-        "calibratedDarkRateHz": 53.5060759604047,
+        "calibratedDarkRateHz": 51.55563445249557,
         "gateRatio": 1
       },
       {
         "cycle": 37000000,
-        "calibratedDarkRateHz": 55.900755263615984,
+        "calibratedDarkRateHz": 45.45065648597354,
         "gateRatio": 1
       },
       {
         "cycle": 38000000,
-        "calibratedDarkRateHz": 37.68525896885437,
+        "calibratedDarkRateHz": 48.6932360327125,
         "gateRatio": 1
       },
       {
         "cycle": 39000000,
-        "calibratedDarkRateHz": 54.149990009325634,
+        "calibratedDarkRateHz": 40.61260714495339,
         "gateRatio": 1
       },
       {
         "cycle": 40000000,
-        "calibratedDarkRateHz": 33.484223437902045,
+        "calibratedDarkRateHz": 52.299342733361726,
         "gateRatio": 1
       },
       {
         "cycle": 41000000,
-        "calibratedDarkRateHz": 39.05817126872208,
+        "calibratedDarkRateHz": 53.072616185166595,
         "gateRatio": 1
       },
       {
         "cycle": 42000000,
-        "calibratedDarkRateHz": 50.418842824915565,
+        "calibratedDarkRateHz": 50.43868813616291,
         "gateRatio": 1
       },
       {
         "cycle": 43000000,
-        "calibratedDarkRateHz": 44.91103577663383,
+        "calibratedDarkRateHz": 56.63304407449189,
         "gateRatio": 1
       },
       {
         "cycle": 44000000,
-        "calibratedDarkRateHz": 56.24835032297071,
+        "calibratedDarkRateHz": 52.80256743307514,
         "gateRatio": 1
       },
       {
         "cycle": 45000000,
-        "calibratedDarkRateHz": 38.96103404307512,
+        "calibratedDarkRateHz": 51.07835783449289,
         "gateRatio": 1
       },
       {
         "cycle": 46000000,
-        "calibratedDarkRateHz": 56.964371679962106,
+        "calibratedDarkRateHz": 37.25174112259073,
         "gateRatio": 1
       },
       {
         "cycle": 47000000,
-        "calibratedDarkRateHz": 31.56936511225234,
+        "calibratedDarkRateHz": 48.499177010765344,
         "gateRatio": 1
       },
       {
         "cycle": 48000000,
-        "calibratedDarkRateHz": 43.754523339966795,
+        "calibratedDarkRateHz": 51.57617261561007,
         "gateRatio": 1
       },
       {
         "cycle": 49000000,
-        "calibratedDarkRateHz": 50.84494514018609,
+        "calibratedDarkRateHz": 43.58667573855513,
         "gateRatio": 1
       },
       {
         "cycle": 50000000,
-        "calibratedDarkRateHz": 58.94315521950145,
+        "calibratedDarkRateHz": 55.63968476873793,
         "gateRatio": 1
       },
       {
         "cycle": 51000000,
-        "calibratedDarkRateHz": 56.203936738942865,
+        "calibratedDarkRateHz": 58.92892285590384,
         "gateRatio": 1
       },
       {
         "cycle": 52000000,
-        "calibratedDarkRateHz": 36.50942110865002,
+        "calibratedDarkRateHz": 58.96638306570388,
         "gateRatio": 1
       },
       {
         "cycle": 53000000,
-        "calibratedDarkRateHz": 50.23246677744366,
+        "calibratedDarkRateHz": 43.148167590033495,
         "gateRatio": 1
       },
       {
         "cycle": 54000000,
-        "calibratedDarkRateHz": 45.442258441195925,
+        "calibratedDarkRateHz": 77.14142151009762,
         "gateRatio": 1
       },
       {
         "cycle": 55000000,
-        "calibratedDarkRateHz": 42.145558071538915,
+        "calibratedDarkRateHz": 39.74766634584973,
         "gateRatio": 1
       },
       {
         "cycle": 56000000,
-        "calibratedDarkRateHz": 46.450305464098186,
+        "calibratedDarkRateHz": 65.65141698142563,
         "gateRatio": 1
       },
       {
         "cycle": 57000000,
-        "calibratedDarkRateHz": 40.66365757129281,
+        "calibratedDarkRateHz": 57.88049923855566,
         "gateRatio": 1
       },
       {
         "cycle": 58000000,
-        "calibratedDarkRateHz": 48.56524455761929,
+        "calibratedDarkRateHz": 41.5737437051473,
         "gateRatio": 1
       },
       {
         "cycle": 59000000,
-        "calibratedDarkRateHz": 46.33640030436179,
+        "calibratedDarkRateHz": 48.58348592195462,
         "gateRatio": 1
       },
       {
         "cycle": 60000000,
-        "calibratedDarkRateHz": 58.44135456005387,
+        "calibratedDarkRateHz": 58.528574745216034,
         "gateRatio": 1
       },
       {
         "cycle": 61000000,
-        "calibratedDarkRateHz": 57.253708590068534,
+        "calibratedDarkRateHz": 38.12409857559717,
         "gateRatio": 1
       },
       {
         "cycle": 62000000,
-        "calibratedDarkRateHz": 69.46888370010596,
+        "calibratedDarkRateHz": 37.970687749454505,
         "gateRatio": 1
       },
       {
         "cycle": 63000000,
-        "calibratedDarkRateHz": 56.30511195791152,
+        "calibratedDarkRateHz": 46.371957745051375,
         "gateRatio": 1
       },
       {
         "cycle": 64000000,
-        "calibratedDarkRateHz": 52.986066588655675,
+        "calibratedDarkRateHz": 45.83766576107748,
         "gateRatio": 1
       },
       {
         "cycle": 65000000,
-        "calibratedDarkRateHz": 41.886230549946006,
+        "calibratedDarkRateHz": 36.809531792379104,
         "gateRatio": 1
       },
       {
         "cycle": 66000000,
-        "calibratedDarkRateHz": 46.1333759445417,
+        "calibratedDarkRateHz": 52.85887659031164,
         "gateRatio": 1
       },
       {
         "cycle": 67000000,
-        "calibratedDarkRateHz": 48.333047115221966,
+        "calibratedDarkRateHz": 46.286782768794474,
         "gateRatio": 1
       },
       {
         "cycle": 68000000,
-        "calibratedDarkRateHz": 66.09425928399908,
+        "calibratedDarkRateHz": 37.151677991816626,
         "gateRatio": 1
       },
       {
         "cycle": 69000000,
-        "calibratedDarkRateHz": 36.17768558332595,
+        "calibratedDarkRateHz": 55.164371292080915,
         "gateRatio": 1
       },
       {
         "cycle": 70000000,
-        "calibratedDarkRateHz": 67.8151572952165,
+        "calibratedDarkRateHz": 54.305431968237784,
         "gateRatio": 1
       },
       {
         "cycle": 71000000,
-        "calibratedDarkRateHz": 36.637785268432715,
+        "calibratedDarkRateHz": 58.383009500531415,
         "gateRatio": 1
       },
       {
         "cycle": 72000000,
-        "calibratedDarkRateHz": 49.71528465439175,
+        "calibratedDarkRateHz": 46.59985510345457,
         "gateRatio": 1
       },
       {
         "cycle": 73000000,
-        "calibratedDarkRateHz": 45.47081591639825,
+        "calibratedDarkRateHz": 54.490219690884324,
         "gateRatio": 1
       },
       {
         "cycle": 74000000,
-        "calibratedDarkRateHz": 39.67264278297006,
+        "calibratedDarkRateHz": 50.876352327310975,
         "gateRatio": 1
       },
       {
         "cycle": 75000000,
-        "calibratedDarkRateHz": 53.79130063690346,
+        "calibratedDarkRateHz": 46.07950983112402,
         "gateRatio": 1
       },
       {
         "cycle": 76000000,
-        "calibratedDarkRateHz": 46.080866558421555,
+        "calibratedDarkRateHz": 39.50719953862713,
         "gateRatio": 1
       },
       {
         "cycle": 77000000,
-        "calibratedDarkRateHz": 58.791795436398466,
+        "calibratedDarkRateHz": 44.62206421133494,
         "gateRatio": 1
       },
       {
         "cycle": 78000000,
-        "calibratedDarkRateHz": 42.980836761987646,
+        "calibratedDarkRateHz": 45.65509609659412,
         "gateRatio": 1
       },
       {
         "cycle": 79000000,
-        "calibratedDarkRateHz": 53.50350731692316,
+        "calibratedDarkRateHz": 39.025739795917396,
         "gateRatio": 1
       },
       {
         "cycle": 80000000,
-        "calibratedDarkRateHz": 49.160756100983676,
+        "calibratedDarkRateHz": 61.435909169407225,
         "gateRatio": 1
       },
       {
         "cycle": 81000000,
-        "calibratedDarkRateHz": 34.03371587263746,
+        "calibratedDarkRateHz": 53.853801040055295,
         "gateRatio": 1
       },
       {
         "cycle": 82000000,
-        "calibratedDarkRateHz": 56.83782550392348,
+        "calibratedDarkRateHz": 58.951841940303055,
         "gateRatio": 1
       },
       {
         "cycle": 83000000,
-        "calibratedDarkRateHz": 49.23847671506404,
+        "calibratedDarkRateHz": 58.73119651071475,
         "gateRatio": 1
       },
       {
         "cycle": 84000000,
-        "calibratedDarkRateHz": 46.29526998130971,
+        "calibratedDarkRateHz": 54.76088825970437,
         "gateRatio": 1
       },
       {
         "cycle": 85000000,
-        "calibratedDarkRateHz": 61.465262474162174,
+        "calibratedDarkRateHz": 38.55170968507278,
         "gateRatio": 1
       },
       {
         "cycle": 86000000,
-        "calibratedDarkRateHz": 47.43925572569504,
+        "calibratedDarkRateHz": 39.63182282686873,
         "gateRatio": 1
       },
       {
         "cycle": 87000000,
-        "calibratedDarkRateHz": 40.74967725055719,
+        "calibratedDarkRateHz": 51.254636668851944,
         "gateRatio": 1
       },
       {
         "cycle": 88000000,
-        "calibratedDarkRateHz": 35.290010582939104,
+        "calibratedDarkRateHz": 44.431484483870776,
         "gateRatio": 1
       },
       {
         "cycle": 89000000,
-        "calibratedDarkRateHz": 41.6200234175263,
+        "calibratedDarkRateHz": 65.77008249707751,
         "gateRatio": 1
       },
       {
         "cycle": 90000000,
-        "calibratedDarkRateHz": 65.4048122007058,
+        "calibratedDarkRateHz": 55.24734275455022,
         "gateRatio": 1
       },
       {
         "cycle": 91000000,
-        "calibratedDarkRateHz": 49.41356138692694,
+        "calibratedDarkRateHz": 67.76650114484302,
         "gateRatio": 1
       },
       {
         "cycle": 92000000,
-        "calibratedDarkRateHz": 48.67241559228076,
+        "calibratedDarkRateHz": 40.137290089189904,
         "gateRatio": 1
       },
       {
         "cycle": 93000000,
-        "calibratedDarkRateHz": 35.92724054253087,
+        "calibratedDarkRateHz": 49.470930497895864,
         "gateRatio": 1
       },
       {
         "cycle": 94000000,
-        "calibratedDarkRateHz": 41.844808592047016,
+        "calibratedDarkRateHz": 48.05674089298439,
         "gateRatio": 1
       },
       {
         "cycle": 95000000,
-        "calibratedDarkRateHz": 71.27788482311928,
+        "calibratedDarkRateHz": 55.893929488714704,
         "gateRatio": 1
       },
       {
         "cycle": 96000000,
-        "calibratedDarkRateHz": 50.292392011381104,
+        "calibratedDarkRateHz": 44.12799466794179,
         "gateRatio": 1
       },
       {
         "cycle": 97000000,
-        "calibratedDarkRateHz": 49.57401822455166,
+        "calibratedDarkRateHz": 51.45453729686605,
         "gateRatio": 1
       },
       {
         "cycle": 98000000,
-        "calibratedDarkRateHz": 60.59003481763456,
+        "calibratedDarkRateHz": 60.62100523768365,
         "gateRatio": 1
       },
       {
         "cycle": 99000000,
-        "calibratedDarkRateHz": 28.67449564013336,
+        "calibratedDarkRateHz": 58.292277745749104,
         "gateRatio": 1
       },
       {
         "cycle": 100000000,
-        "calibratedDarkRateHz": 58.50845093657197,
+        "calibratedDarkRateHz": 42.13108271770726,
         "gateRatio": 1
       },
       {
         "cycle": 101000000,
-        "calibratedDarkRateHz": 55.47070476816814,
+        "calibratedDarkRateHz": 43.553510861311125,
         "gateRatio": 1
       },
       {
         "cycle": 102000000,
-        "calibratedDarkRateHz": 39.80225640654503,
+        "calibratedDarkRateHz": 53.45514224371476,
         "gateRatio": 1
       },
       {
         "cycle": 103000000,
-        "calibratedDarkRateHz": 61.129717590011865,
+        "calibratedDarkRateHz": 51.125178175302956,
         "gateRatio": 1
       },
       {
         "cycle": 104000000,
-        "calibratedDarkRateHz": 42.69688556756584,
+        "calibratedDarkRateHz": 56.11573902350801,
         "gateRatio": 1
       },
       {
         "cycle": 105000000,
-        "calibratedDarkRateHz": 47.75759740079717,
+        "calibratedDarkRateHz": 38.129187623451095,
         "gateRatio": 1
       },
       {
         "cycle": 106000000,
-        "calibratedDarkRateHz": 44.00321949233431,
+        "calibratedDarkRateHz": 32.453128756253506,
         "gateRatio": 1
       },
       {
         "cycle": 107000000,
-        "calibratedDarkRateHz": 55.329446116924814,
+        "calibratedDarkRateHz": 53.09993602757281,
         "gateRatio": 1
       },
       {
         "cycle": 108000000,
-        "calibratedDarkRateHz": 59.24106433999043,
+        "calibratedDarkRateHz": 46.7409457827372,
         "gateRatio": 1
       },
       {
         "cycle": 109000000,
-        "calibratedDarkRateHz": 52.71161640765339,
+        "calibratedDarkRateHz": 45.52065406380106,
         "gateRatio": 1
       },
       {
         "cycle": 110000000,
-        "calibratedDarkRateHz": 58.78649434555983,
+        "calibratedDarkRateHz": 25.80449475290941,
         "gateRatio": 1
       },
       {
         "cycle": 111000000,
-        "calibratedDarkRateHz": 53.0083026815139,
+        "calibratedDarkRateHz": 40.62471286347976,
         "gateRatio": 1
       },
       {
         "cycle": 112000000,
-        "calibratedDarkRateHz": 38.503437928677315,
+        "calibratedDarkRateHz": 46.407160076696286,
         "gateRatio": 1
       },
       {
         "cycle": 113000000,
-        "calibratedDarkRateHz": 42.357260559870824,
+        "calibratedDarkRateHz": 37.45041192139095,
         "gateRatio": 1
       },
       {
         "cycle": 114000000,
-        "calibratedDarkRateHz": 62.189841597320225,
+        "calibratedDarkRateHz": 61.871061194026666,
         "gateRatio": 1
       },
       {
         "cycle": 115000000,
-        "calibratedDarkRateHz": 34.82594100168245,
+        "calibratedDarkRateHz": 69.7993761362498,
         "gateRatio": 1
       },
       {
         "cycle": 116000000,
-        "calibratedDarkRateHz": 36.61583791170893,
+        "calibratedDarkRateHz": 55.4730220016138,
         "gateRatio": 1
       },
       {
         "cycle": 117000000,
-        "calibratedDarkRateHz": 49.743240353246215,
+        "calibratedDarkRateHz": 59.179870672547224,
         "gateRatio": 1
       },
       {
         "cycle": 118000000,
-        "calibratedDarkRateHz": 56.28945678348295,
+        "calibratedDarkRateHz": 53.07339864755117,
         "gateRatio": 1
       },
       {
         "cycle": 119000000,
-        "calibratedDarkRateHz": 23.754376492392346,
+        "calibratedDarkRateHz": 57.13014025204238,
         "gateRatio": 1
       },
       {
         "cycle": 120000000,
-        "calibratedDarkRateHz": 52.10138042231025,
+        "calibratedDarkRateHz": 47.90352749583099,
         "gateRatio": 1
       },
       {
         "cycle": 121000000,
-        "calibratedDarkRateHz": 35.08345376850699,
+        "calibratedDarkRateHz": 20.31128015177305,
         "gateRatio": 1
       },
       {
         "cycle": 122000000,
-        "calibratedDarkRateHz": 28.544135484706366,
+        "calibratedDarkRateHz": 62.665057903682325,
         "gateRatio": 1
       },
       {
         "cycle": 123000000,
-        "calibratedDarkRateHz": 54.32444185837495,
+        "calibratedDarkRateHz": 34.286830917881495,
         "gateRatio": 1
       },
       {
         "cycle": 124000000,
-        "calibratedDarkRateHz": 64.81092418752537,
+        "calibratedDarkRateHz": 44.72062394402076,
         "gateRatio": 1
       },
       {
         "cycle": 125000000,
-        "calibratedDarkRateHz": 48.46295271904195,
+        "calibratedDarkRateHz": 43.91931263943219,
         "gateRatio": 1
       },
       {
         "cycle": 126000000,
-        "calibratedDarkRateHz": 35.697023409193136,
+        "calibratedDarkRateHz": 32.52469051013883,
         "gateRatio": 1
       },
       {
         "cycle": 127000000,
-        "calibratedDarkRateHz": 59.419868681017014,
+        "calibratedDarkRateHz": 55.95254505417654,
         "gateRatio": 1
       },
       {
         "cycle": 128000000,
-        "calibratedDarkRateHz": 41.381676175615524,
+        "calibratedDarkRateHz": 52.599014480322225,
         "gateRatio": 1
       },
       {
         "cycle": 129000000,
-        "calibratedDarkRateHz": 58.76680601111363,
+        "calibratedDarkRateHz": 43.20491716497263,
         "gateRatio": 1
       },
       {
         "cycle": 130000000,
-        "calibratedDarkRateHz": 39.76550890067257,
+        "calibratedDarkRateHz": 43.45803690348214,
         "gateRatio": 1
       },
       {
         "cycle": 131000000,
-        "calibratedDarkRateHz": 54.82521876003373,
+        "calibratedDarkRateHz": 46.63676177190439,
         "gateRatio": 1
       },
       {
         "cycle": 132000000,
-        "calibratedDarkRateHz": 39.96759818514008,
+        "calibratedDarkRateHz": 60.19026429977984,
         "gateRatio": 1
       },
       {
         "cycle": 133000000,
-        "calibratedDarkRateHz": 44.99441627251938,
+        "calibratedDarkRateHz": 56.78726038451414,
         "gateRatio": 1
       },
       {
         "cycle": 134000000,
-        "calibratedDarkRateHz": 60.368618230708236,
+        "calibratedDarkRateHz": 43.988655947016426,
         "gateRatio": 1
       },
       {
         "cycle": 135000000,
-        "calibratedDarkRateHz": 45.800366916992665,
+        "calibratedDarkRateHz": 65.1922866356221,
         "gateRatio": 1
       },
       {
         "cycle": 136000000,
-        "calibratedDarkRateHz": 66.76989812988816,
+        "calibratedDarkRateHz": 47.67055404652292,
         "gateRatio": 1
       },
       {
         "cycle": 137000000,
-        "calibratedDarkRateHz": 44.56249881849593,
+        "calibratedDarkRateHz": 53.91504528375374,
         "gateRatio": 1
       },
       {
         "cycle": 138000000,
-        "calibratedDarkRateHz": 48.18284197224486,
+        "calibratedDarkRateHz": 39.1353080843515,
         "gateRatio": 1
       },
       {
         "cycle": 139000000,
-        "calibratedDarkRateHz": 66.12993016633555,
+        "calibratedDarkRateHz": 41.499516987452374,
         "gateRatio": 1
       },
       {
         "cycle": 140000000,
-        "calibratedDarkRateHz": 45.17684256464929,
+        "calibratedDarkRateHz": 49.360359608210125,
         "gateRatio": 1
       },
       {
         "cycle": 141000000,
-        "calibratedDarkRateHz": 73.58975141637947,
+        "calibratedDarkRateHz": 46.91992064627506,
         "gateRatio": 1
       },
       {
         "cycle": 142000000,
-        "calibratedDarkRateHz": 40.83400609621892,
+        "calibratedDarkRateHz": 46.48997611087246,
         "gateRatio": 1
       },
       {
         "cycle": 143000000,
-        "calibratedDarkRateHz": 60.612769989533206,
+        "calibratedDarkRateHz": 54.419979155694534,
         "gateRatio": 1
       },
       {
         "cycle": 144000000,
-        "calibratedDarkRateHz": 64.2518816158845,
+        "calibratedDarkRateHz": 57.52404702086719,
         "gateRatio": 1
       },
       {
         "cycle": 145000000,
-        "calibratedDarkRateHz": 50.92408471627253,
+        "calibratedDarkRateHz": 44.84685271155821,
         "gateRatio": 1
       },
       {
         "cycle": 146000000,
-        "calibratedDarkRateHz": 41.59923099171121,
+        "calibratedDarkRateHz": 58.76308531584563,
         "gateRatio": 1
       },
       {
         "cycle": 147000000,
-        "calibratedDarkRateHz": 47.87459502335089,
+        "calibratedDarkRateHz": 54.239657984984504,
         "gateRatio": 1
       },
       {
         "cycle": 148000000,
-        "calibratedDarkRateHz": 59.60907529241369,
+        "calibratedDarkRateHz": 35.27312462721808,
         "gateRatio": 1
       },
       {
         "cycle": 149000000,
-        "calibratedDarkRateHz": 51.02766422035569,
+        "calibratedDarkRateHz": 44.258878176215234,
         "gateRatio": 1
       },
       {
         "cycle": 150000000,
-        "calibratedDarkRateHz": 47.99763112237925,
+        "calibratedDarkRateHz": 46.61406809247753,
         "gateRatio": 1
       },
       {
         "cycle": 151000000,
-        "calibratedDarkRateHz": 45.946019663210166,
+        "calibratedDarkRateHz": 28.068321992626814,
         "gateRatio": 1
       },
       {
         "cycle": 152000000,
-        "calibratedDarkRateHz": 62.15542504280066,
+        "calibratedDarkRateHz": 42.69120650571664,
         "gateRatio": 1
       },
       {
         "cycle": 153000000,
-        "calibratedDarkRateHz": 42.0847751182532,
+        "calibratedDarkRateHz": 53.65485220843879,
         "gateRatio": 1
       },
       {
         "cycle": 154000000,
-        "calibratedDarkRateHz": 61.92993217825425,
+        "calibratedDarkRateHz": 48.621508074865204,
         "gateRatio": 1
       },
       {
         "cycle": 155000000,
-        "calibratedDarkRateHz": 68.95921461270142,
+        "calibratedDarkRateHz": 61.509095690320535,
         "gateRatio": 1
       },
       {
         "cycle": 156000000,
-        "calibratedDarkRateHz": 51.38981314068403,
+        "calibratedDarkRateHz": 48.09810853030898,
         "gateRatio": 1
       },
       {
         "cycle": 157000000,
-        "calibratedDarkRateHz": 34.021683113266285,
+        "calibratedDarkRateHz": 48.60553445869017,
         "gateRatio": 1
       },
       {
         "cycle": 158000000,
-        "calibratedDarkRateHz": 56.54913700153895,
+        "calibratedDarkRateHz": 56.44542593276668,
         "gateRatio": 1
       },
       {
         "cycle": 159000000,
-        "calibratedDarkRateHz": 45.39010761930449,
+        "calibratedDarkRateHz": 54.8227469740024,
         "gateRatio": 1
       },
       {
         "cycle": 160000000,
-        "calibratedDarkRateHz": 66.11414026494697,
+        "calibratedDarkRateHz": 65.3254875309033,
         "gateRatio": 1
       },
       {
         "cycle": 161000000,
-        "calibratedDarkRateHz": 27.252749664031587,
+        "calibratedDarkRateHz": 48.097645597089965,
         "gateRatio": 1
       },
       {
         "cycle": 162000000,
-        "calibratedDarkRateHz": 59.34827619811431,
+        "calibratedDarkRateHz": 55.78669574999516,
         "gateRatio": 1
       },
       {
         "cycle": 163000000,
-        "calibratedDarkRateHz": 55.29457899324096,
+        "calibratedDarkRateHz": 61.91886289577623,
         "gateRatio": 1
       },
       {
         "cycle": 164000000,
-        "calibratedDarkRateHz": 69.68186714723576,
+        "calibratedDarkRateHz": 34.23454010729612,
         "gateRatio": 1
       },
       {
         "cycle": 165000000,
-        "calibratedDarkRateHz": 57.779449835102255,
+        "calibratedDarkRateHz": 35.73416222343857,
         "gateRatio": 1
       },
       {
         "cycle": 166000000,
-        "calibratedDarkRateHz": 48.28792411039286,
+        "calibratedDarkRateHz": 48.53268590218203,
         "gateRatio": 1
       },
       {
         "cycle": 167000000,
-        "calibratedDarkRateHz": 69.85132462028193,
+        "calibratedDarkRateHz": 74.03714339762946,
         "gateRatio": 1
       },
       {
         "cycle": 168000000,
-        "calibratedDarkRateHz": 67.84937582360034,
+        "calibratedDarkRateHz": 43.96745119369193,
         "gateRatio": 1
       },
       {
         "cycle": 169000000,
-        "calibratedDarkRateHz": 48.641381832083496,
+        "calibratedDarkRateHz": 56.24090829560861,
         "gateRatio": 1
       },
       {
         "cycle": 170000000,
-        "calibratedDarkRateHz": 52.56549306269717,
+        "calibratedDarkRateHz": 40.83203886835963,
         "gateRatio": 1
       },
       {
         "cycle": 171000000,
-        "calibratedDarkRateHz": 35.27186438993063,
+        "calibratedDarkRateHz": 42.64124172398758,
         "gateRatio": 1
       },
       {
         "cycle": 172000000,
-        "calibratedDarkRateHz": 52.20509868485053,
+        "calibratedDarkRateHz": 43.589282796135805,
         "gateRatio": 1
       },
       {
         "cycle": 173000000,
-        "calibratedDarkRateHz": 47.80343509865135,
+        "calibratedDarkRateHz": 43.83522967755972,
         "gateRatio": 1
       },
       {
         "cycle": 174000000,
-        "calibratedDarkRateHz": 43.12197055233008,
+        "calibratedDarkRateHz": 55.118451838226235,
         "gateRatio": 1
       },
       {
         "cycle": 175000000,
-        "calibratedDarkRateHz": 48.30397490225991,
+        "calibratedDarkRateHz": 55.55853404482678,
         "gateRatio": 1
       },
       {
         "cycle": 176000000,
-        "calibratedDarkRateHz": 46.381879331866685,
+        "calibratedDarkRateHz": 48.21865535501522,
         "gateRatio": 1
       },
       {
         "cycle": 177000000,
-        "calibratedDarkRateHz": 63.424985042459745,
+        "calibratedDarkRateHz": 57.79055539481185,
         "gateRatio": 1
       },
       {
         "cycle": 178000000,
-        "calibratedDarkRateHz": 41.356969442255135,
+        "calibratedDarkRateHz": 57.396921104980756,
         "gateRatio": 1
       },
       {
         "cycle": 179000000,
-        "calibratedDarkRateHz": 40.19918986894211,
+        "calibratedDarkRateHz": 40.725780569292205,
         "gateRatio": 1
       },
       {
         "cycle": 180000000,
-        "calibratedDarkRateHz": 59.66489796566042,
+        "calibratedDarkRateHz": 67.80000320056968,
         "gateRatio": 1
       },
       {
         "cycle": 181000000,
-        "calibratedDarkRateHz": 55.290624784999196,
+        "calibratedDarkRateHz": 42.034739977006765,
         "gateRatio": 1
       },
       {
         "cycle": 182000000,
-        "calibratedDarkRateHz": 39.47435512700486,
+        "calibratedDarkRateHz": 59.82035136962233,
         "gateRatio": 1
       },
       {
         "cycle": 183000000,
-        "calibratedDarkRateHz": 49.48560021606375,
+        "calibratedDarkRateHz": 46.72283455535546,
         "gateRatio": 1
       },
       {
         "cycle": 184000000,
-        "calibratedDarkRateHz": 38.80712142797211,
+        "calibratedDarkRateHz": 59.72440364600833,
         "gateRatio": 1
       },
       {
         "cycle": 185000000,
-        "calibratedDarkRateHz": 28.85138146400641,
+        "calibratedDarkRateHz": 49.64722027982094,
         "gateRatio": 1
       },
       {
         "cycle": 186000000,
-        "calibratedDarkRateHz": 56.883529035014064,
+        "calibratedDarkRateHz": 54.557224157424386,
         "gateRatio": 1
       },
       {
         "cycle": 187000000,
-        "calibratedDarkRateHz": 34.11766329240713,
+        "calibratedDarkRateHz": 58.168628489565165,
         "gateRatio": 1
       },
       {
         "cycle": 188000000,
-        "calibratedDarkRateHz": 78.43217334048829,
+        "calibratedDarkRateHz": 61.60624645192422,
         "gateRatio": 1
       },
       {
         "cycle": 189000000,
-        "calibratedDarkRateHz": 46.51615698517103,
+        "calibratedDarkRateHz": 64.72805150018155,
         "gateRatio": 1
       },
       {
         "cycle": 190000000,
-        "calibratedDarkRateHz": 45.63759450020871,
+        "calibratedDarkRateHz": 53.18076221910537,
         "gateRatio": 1
       },
       {
         "cycle": 191000000,
-        "calibratedDarkRateHz": 63.508621339171086,
+        "calibratedDarkRateHz": 72.26471946585046,
         "gateRatio": 1
       },
       {
         "cycle": 192000000,
-        "calibratedDarkRateHz": 69.58833268231794,
+        "calibratedDarkRateHz": 54.18110859956681,
         "gateRatio": 1
       },
       {
         "cycle": 193000000,
-        "calibratedDarkRateHz": 28.151132680310248,
+        "calibratedDarkRateHz": 58.57223143178366,
         "gateRatio": 1
       },
       {
         "cycle": 194000000,
-        "calibratedDarkRateHz": 52.2544891421098,
+        "calibratedDarkRateHz": 35.966197509674906,
         "gateRatio": 1
       },
       {
         "cycle": 195000000,
-        "calibratedDarkRateHz": 63.63740880185763,
+        "calibratedDarkRateHz": 58.08660312540901,
         "gateRatio": 1
       },
       {
         "cycle": 196000000,
-        "calibratedDarkRateHz": 41.254120479598456,
+        "calibratedDarkRateHz": 50.703850200864636,
         "gateRatio": 1
       },
       {
         "cycle": 197000000,
-        "calibratedDarkRateHz": 42.13567370238334,
+        "calibratedDarkRateHz": 43.01378431573521,
         "gateRatio": 1
       },
       {
         "cycle": 198000000,
-        "calibratedDarkRateHz": 42.61469977398022,
+        "calibratedDarkRateHz": 51.00673970352807,
         "gateRatio": 1
       },
       {
         "cycle": 199000000,
-        "calibratedDarkRateHz": 43.73851022065836,
+        "calibratedDarkRateHz": 61.6945665201353,
         "gateRatio": 1
       }
     ]
@@ -1134,7 +1134,7 @@
     "target": 50,
     "result": 50,
     "absErr": 0,
-    "wallClockMs": 1259
+    "wallClockMs": 1177
   },
   "bitIntegrity": {
     "selfTestOk": true,
@@ -1143,7 +1143,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "4970cfde2b082a65"
+    "sha256": "66d3fc031e6eb79f"
   },
   "allChecksPassed": true
 }

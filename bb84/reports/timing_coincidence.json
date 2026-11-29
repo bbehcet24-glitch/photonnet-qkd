@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T13:25:40.074Z",
+  "generatedAt": "2026-11-29T16:43:38.056Z",
   "checks": [
     {
       "name": "(A) MÜKEMMEL SAAT: taban QBER fizik zemininde, verim tam (Faz 1 birebir)",
@@ -29,7 +29,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 4970cfde2b082a65… öncesi = sonrası — L5.5+L5.6 acquisition'a bağlandı, çekirdek sabit"
+      "detail": "SHA-256 66d3fc031e6eb79f… öncesi = sonrası — L5.5+L5.6 acquisition'a bağlandı, çekirdek sabit"
     }
   ],
   "clean": {
@@ -301,7 +301,7 @@
   ],
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "4970cfde2b082a65"
+    "sha256": "66d3fc031e6eb79f"
   },
   "params": {
     "pulses": 120000,

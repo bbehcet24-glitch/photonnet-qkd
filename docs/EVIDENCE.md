@@ -2,10 +2,32 @@
 
 Every full `npm test` run since core v5.1 records, at the start of the run, the git commit, whether the working
 tree was clean and the SHA-256 of `bb84/photonnet_core.js` (`ci-reports/npm_test_summary.json`; the 📈 SONUÇLAR tab
-shows the commit). This file lists the runs behind the v5.1–v5.8 revisions, newest first. Since core v5.3 every run also
+shows the commit). This file lists the runs behind the v5.1–v5.9 revisions, newest first. Since core v5.3 every run also
 records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "only the tests changed" can be
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
+
+## Core v5.9 (`db8d79a`: satellite downlink options; `b16a0b0`: Micius rerun; `bb41078`: planner certificate)
+
+`db8d79a` adds opt-in angular pointing and seeing-limited receiver coupling to `SatelliteDownlinkChannel` and a slant-path Fried
+parameter; without the new options the downlink and a hybrid session are bit-identical to v5.8 (`core_v59_satellite_test` T1).
+`b16a0b0` and `bb41078` change only tools and reports. Protocol fingerprint `62ca682b…374794` → `e1611f14…812cac`; core file
+`4970cfde…5f98d1` → `66d3fc03…027c73`.
+
+### Full suite (`npm test`)
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run (UTC) |
+|---|---|---|---|---|---|---|
+| `bb41078` | core v5.9 + Micius rerun + planner; new runner item `core_v59_satellite_test.js` (6 checks) | clean | `66d3fc03…027c73` | `6a1aee83…607c3a` (115 files) | **117/117** | 2026-11-29 16:35:27 → 16:54:23 |
+
+### UI scenarios and tools on the `bb41078` build (Playwright, Chromium 153)
+
+| Scenario / tool | Result |
+|---|---|
+| `bb84/tools/ui_advanced_channel.js` | 4/4; A3 IST→ADA decoy + 0.17 dB/km delivered (ℓ 1935, φ_Z ≤ 12.8 %, 8.7 s) |
+| `bb84/tools/ts_hybrid_qkd_04.js` | 17/17; S2 at t = −60 s delivered (ℓ 124); S1 spec band observation: outside (1.65 % / 1.52 %) |
+| `bb84/tools/ui_abort_drill.js` | all checks |
+| `ell_audit.js`, `test_inventory.js`, `capture_screenshots.js` | regenerated; 698/698 checks in 84 reports |
 
 ## Core v5.8 (`f36d960`: link wavelength in the session; `f163303`: hop rule, UI only; `0ae2069`: planner)
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T13:33:19.386Z",
+  "generatedAt": "2026-11-29T16:50:55.368Z",
   "checks": [
     {
       "name": "(İZ 1) PJA agresifleştirme: 5-6 adım ULAŞILABİLİR, taban ~yarıya iner, uçurum payı ×2+",
@@ -34,7 +34,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 4970cfde2b082a65… öncesi = sonrası"
+      "detail": "SHA-256 66d3fc031e6eb79f… öncesi = sonrası"
     }
   ],
   "track1": {
@@ -199,7 +199,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "4970cfde2b082a65"
+    "sha256": "66d3fc031e6eb79f"
   },
   "allChecksPassed": true
 }

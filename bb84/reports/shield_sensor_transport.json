@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T13:25:04.754Z",
+  "generatedAt": "2026-11-29T16:43:04.996Z",
   "part": "3/3 kayıt/oynatma + HTTP cihaz",
   "checks": [
     {
@@ -38,9 +38,9 @@
       "detail": "askı adımında KDK kullanılabilir: false (zaman aşımı (100 ms)) · debounce sonrası hepsi BLOCK: true · kapalı sunucu hatası: \"fetch failed\" · yeniden açılınca çerçeve: true"
     },
     {
-      "name": "Çekirdek değişmedi (photonnet_core.js SHA-256 = 4970cfde…5f98d1)",
+      "name": "Çekirdek değişmedi (photonnet_core.js SHA-256 = 66d3fc03…027c73)",
       "ok": true,
-      "detail": "4970cfde2b082a65…"
+      "detail": "66d3fc031e6eb79f…"
     }
   ],
   "passed": 8,

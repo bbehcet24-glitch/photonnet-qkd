@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T13:18:40.926Z",
+  "generatedAt": "2026-11-29T16:37:11.289Z",
   "checks": [
     {
       "name": "D1 Kaynak verilmezse v5.5 olay modu bit bit aynı (olay örneklemesi + 200 km olay oturumu özeti)",
@@ -34,7 +34,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "4970cfde2b082a65…"
+      "detail": "66d3fc031e6eb79f…"
     }
   ],
   "passed": 7,

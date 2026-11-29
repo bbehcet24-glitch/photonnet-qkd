@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T13:25:40.394Z",
+  "generatedAt": "2026-11-29T16:43:41.996Z",
   "checks": [
     {
       "name": "STATİK SKEW: naif tasarım pencereyi aşınca geçerli paket düşürür, sonra resync toparlar",
