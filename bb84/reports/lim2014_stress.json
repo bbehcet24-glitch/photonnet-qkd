@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T10:27:35.028Z",
+  "generatedAt": "2026-11-29T11:08:39.197Z",
   "parameters": {
     "dbPerKm": 0.2,
     "etaBob": 0.1,
@@ -26,26 +26,26 @@
     },
     {
       "id": "B",
-      "label": "Physical afterpulse model (class-independent), e_t = 0",
+      "label": "Class-independent afterpulses (mean-field; core v5.7), e_t = 0",
       "ap": "avg",
       "et": 0
     },
     {
       "id": "B+T0.5",
-      "label": "Physical afterpulses + timing error e_t = 0.5 %",
+      "label": "Class-independent afterpulses + timing error e_t = 0.5 %",
       "ap": "avg",
       "et": 0.005
     },
     {
       "id": "B+T1",
-      "label": "Physical afterpulses + timing error e_t = 1 %",
+      "label": "Class-independent afterpulses + timing error e_t = 1 %",
       "ap": "avg",
       "et": 0.01
     }
   ],
   "trialsPerEdgePoint": 100,
   "trialsPerValidityPoint": 300,
-  "seconds": 41.084,
+  "seconds": 46.664,
   "expectedEdgeKm": {
     "4": 125.5,
     "5": 159.5,
@@ -626,7 +626,7 @@
       "detail": "15000 trials, 15000 with ℓ > 0, min φ_Z − φ_true = 0.203 pp"
     },
     {
-      "name": "X2 Physical afterpulse model: no bound violation in any trial",
+      "name": "X2 Class-independent afterpulse model: no bound violation in any trial",
       "ok": true,
       "detail": "15000 trials, min φ_Z − φ_true = 0.237 pp"
     },

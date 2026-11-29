@@ -25,6 +25,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.5 | `00c03aecc4462c86ff3d5429bb47e585299a9d4a1baf43612100bc0339a4b8b1` | `00c03aec…a4b8b1` |
 | v5.6 | `4ebd333066666254d62a44e6468d4f431a07f628c7d8a1fe41a68b9c8dea769a` | `4ebd3330…ea769a` |
 | v5.6 (yalnız arayüz: gelişmiş kanal çekmecesi) | `6596a516eda82a53ba76222e9801af7321afb3be1fef0829f73aae8e4e841d3c` | `6596a516…841d3c` |
+| v5.7 | `d141cef67f152d3ed3d7cb8edca2dceed010f92a7e77097231ebf09563534d19` | `d141cef6…534d19` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -58,6 +59,29 @@ Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokol
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v5.7 (2026-11-29) — decoy örnekleyicisinde sınıftan bağımsız ard-darbe
+
+**Algoritma değişti, varsayılan davranış değişmedi.** Lim 2014 stres testi (`docs/LIM2014_STRESS.md`) v5.6'nın decoy olay
+örnekleyicisinde (`_deriveDecoyEvents`) bir model hatası gösterdi: ard-darbe olasılığı darbenin KENDİ yoğunluk sınıfının
+tıklama olasılığıyla orantılıydı (`afterpulseProb · (tıklama_k + karanlık)`, Lim'in değerlendirme modelindeki R_k = D_k(1 + p_ap)
+gibi). Verim sınıfa bağlı olunca decoy yönteminin varsayımı (n-fotonlu verim yoğunluk sınıfından bağımsız) bozulur; stres
+testinde s_X,1 alt sınırı büyük bloklarda (10⁸, 10⁹) tasarım kenarında sistematik olarak gerçek değerin üstüne çıktı.
+Çekirdeğin decoy oturumu `afterpulseProb` > 0 ile kendi sınırının bir varsayımını bozan veri üretiyordu. Varsayılan
+`afterpulseProb` = 0 (arayüz çekmecesinde de) olduğundan varsayılan oturumlar etkilenmemişti.
+
+- **Değişiklik:** ard-darbe bir önceki algılamadan gelir ve o darbenin sınıfı rastgeledir; olasılık artık
+  `afterpulseProb · (Σ_k p_k · tıklama_k + karanlık)`, darbenin sınıfından bağımsız. Ortalama-alan yaklaşımıdır: ardışık
+  darbeler arasındaki korelasyon modellenmez (darbenin sınıfı bir öncekinden bağımsız seçildiği için decoy varsayımı bu
+  durumda da tutmalı; ayrıca sınanmadı).
+- **Bütçe:** tıklamanın seyrek olduğu mesafede toplam ard-darbe sayısı değişmez (A3, 150 km); ard-darbe yalnız tıklamayan
+  darbelere düştüğü için iki model tıklama olasılığının ikinci mertebesinde ayrışır (10 km'de ≈ %10).
+- **Değişmeyen:** `afterpulseProb` = 0 iken RNG çekimleri dahil v5.6 ile bit bit aynı; tek-foton olay modu (v5.5) ve darbe
+  modu dokunulmadı (A1: v5.6 çekirdeğinde kaydedilen üç özet).
+- Test: `bb84/core_v57_afterpulse_test.js` (A1–A4). A2 sınıf başına ard-darbe oranının üç sınıfta aynı olduğunu ve v5.6'nın
+  sınıfa bağlı hipotezinin reddedildiğini gösterir. `PHOTONNET_CORE_VERSION` "v5.7".
+- Dosya SHA-256 `d141cef67f152d3ed3d7cb8edca2dceed010f92a7e77097231ebf09563534d19`, protokol parmak izi
+  `f2fed409f396356a5afaa6fadfbd4a28799166a599cc3dd8e4c32a3518f48efc`.
 
 ## v5.6, yalnız arayüz (2026-11-29) — gelişmiş kanal çekmecesi, okunabilir kriter kartları, aktif rota vurgusu
 

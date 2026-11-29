@@ -98,7 +98,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v5.6";
+const PHOTONNET_CORE_VERSION = "v5.7";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -1394,6 +1394,10 @@ class QuantumKeyDistribution {
      * seçilir (Z olasılığı pZ, iki tarafta da). Elenmiş her olay için baz (0 = Z anahtar, 1 = X test) ve yoğunluk sınıfı döner.
      * Çok-fotonlu darbelerin hata oranı tek-fotonlularla aynı (e_d ⊕ e_t); foton bölme saldırısı modellenmez (decoy sınırları
      * buna karşı güvenlidir; dinleme modeli yine intercept-resend'dir).
+     * v5.7: ard-darbe bir önceki algılamadan gelir ve o darbenin sınıfı rastgeledir; olasılığı darbenin KENDİ sınıfından
+     * bağımsızdır: afterpulseProb · (Σ_k p_k · tıklama_k + karanlık). v5.6 kendi sınıfının tıklama olasılığını kullanıyordu;
+     * verim sınıfa bağlı olunca decoy varsayımı bozuluyor ve Lim sınırlarından s_X,1 sistematik olarak gerçek değerin üstüne
+     * çıkıyordu (docs/LIM2014_STRESS.md). Ortalama-alan yaklaşımı: ardışık darbeler arasındaki korelasyon modellenmez.
      */
     _deriveDecoyEvents(nPulses, totalKm, evesdrop, rng, detectorCtx, entropyBits, source) {
         const B = QuantumKeyDistribution._binomial;
@@ -1408,13 +1412,14 @@ class QuantumKeyDistribution {
         const types = [], cls = [];
         let left = nPulses, pLeft = 1;
         const perClass = [];
+        const pClickAvg = source.p.reduce((s, pk, k) => s + pk * (1 - Math.exp(-source.mu[k] * etaEff)), 0); // v5.7, sınıftan bağımsız
         for (let k = 0; k < 3; k++) {
             const Nk = k === 2 ? left : B(left, Math.min(1, source.p[k] / pLeft), rng);
             left -= Nk;
             pLeft -= source.p[k];
             const pClick = 1 - Math.exp(-source.mu[k] * etaEff);
             const nSig = B(Nk, pClick, rng), nDark = B(Nk - nSig, gatedP, rng);
-            const nAp = nz.afterpulseProb > 0 ? B(Nk - nSig - nDark, nz.afterpulseProb * Math.min(1, pClick + gatedP), rng) : 0;
+            const nAp = nz.afterpulseProb > 0 ? B(Nk - nSig - nDark, nz.afterpulseProb * Math.min(1, pClickAvg + gatedP), rng) : 0;
             ng.stats.acceptedDarkClicks += nDark;
             for (let i = 0; i < nSig; i++) {
                 types.push(0);
