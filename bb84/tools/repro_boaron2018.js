@@ -114,6 +114,36 @@ const sess = new core.SecureMessageSession({ msg: "Merhaba Dünya", totalKm: TAB
 const coreSession = { km: TABLE[0].km, status: sess.status, code: sess.code || null, ms: Date.now() - t0,
   coreDb: coreLoss * TABLE[0].km, expectedDetections: maxPulses * Math.pow(10, -coreLoss * TABLE[0].km / 10) * core.activeDetectorProfile("snspd").efficiency };
 
+// ── v5.6 oturum katmanı: zayıf koherent kaynak + decoy, Lim 2014 sonlu-boyut sınırları (çekirdeğin kendi fonksiyonları) ──
+// Her satırda Z bloğu Table I'deki blok boyuna eşit olacak kadar darbe; sayımlar çekirdeğin binom örnekleyicisiyle (olay modu
+// ile aynı dağılım). Bilinmeyenler: Alice'in pZ'si (Bob'unki 1/2, burada iki taraf 1/2), sınıf olasılıkları (0,5/0,3/0,2),
+// μ3 = 0 (deney tek decoy kullanıyor; Lim sınırı üç yoğunluk ister). e_d = 251,7 km kalibrasyonu.
+const V56 = { pZ: 0.5, p: [0.5, 0.3, 0.2], epsSec: EXP.epsSec, epsCor: EXP.epsCor };
+const v56Row = (t, i, eT) => {
+  const Bn = core.QuantumKeyDistribution._binomial, rng = core.mulberry32(0xb0a5 + i), P2 = core.QKDSecurityProof;
+  const etaEff = Math.pow(10, -t.dB / 10) * EXP.etaDet, mu = [t.mu1, t.mu2, 0], eD = nominal.eD;
+  const flip = eD + eT - 2 * eD * eT;
+  const cls = mu.map((m) => { const sig = 1 - Math.exp(-m * etaEff), Q = sig + Y0 * (1 - sig); return { sig, Q, E: (flip * sig + E0 * Y0 * (1 - sig)) / Q }; });
+  const zPerPulse = V56.p.reduce((s, pk, k) => s + pk * V56.pZ * V56.pZ * cls[k].Q, 0);
+  const N = Math.round(t.block / zPerPulse);
+  const nZ = [], nX = [], mX = [];
+  let left = N, pLeft = 1, zErr = 0;
+  for (let k = 0; k < 3; k++) {
+    const Nk = k === 2 ? left : Bn(left, V56.p[k] / pLeft, rng); left -= Nk; pLeft -= V56.p[k];
+    const z = Bn(Nk, V56.pZ * V56.pZ * cls[k].Q, rng), x = Bn(Nk - z, (1 - V56.pZ) ** 2 * cls[k].Q / (1 - V56.pZ * V56.pZ * cls[k].Q), rng);
+    nZ.push(z); nX.push(x); mX.push(Bn(x, cls[k].E, rng)); zErr += Bn(z, cls[k].E, rng);
+  }
+  const nZt = nZ[0] + nZ[1] + nZ[2], qZ = zErr / nZt;
+  const db = P2.decoyBounds({ mu, p: V56.p, nZ, nX, mX, epsSec: V56.epsSec });
+  const L = P2.decoyKeyLength(db, FEC * nZt * P2.h2(qZ), V56.epsSec, V56.epsCor);
+  const T = N / EXP.f;
+  return { pulses: N, blockTimeH: T / 3600, nZ: nZt, qZ, phiZ: db.phiZ, sZ1: db.sZ1, ell: L.ell, skr: L.ell / T };
+};
+// QBER eşlemeli varyant: zaman takibi hatası e_t, μ1 sınıfında ölçülen QBER_Z'yi verecek şekilde satır başına seçilir (uydurma)
+const eTfit = (t) => { const etaEff = Math.pow(10, -t.dB / 10) * EXP.etaDet, sig = 1 - Math.exp(-t.mu1 * etaEff), Q = sig + Y0 * (1 - sig);
+  const f = (t.qberZ * Q - E0 * Y0 * (1 - sig)) / sig, eD = nominal.eD; return Math.max(0, (f - eD) / (1 - 2 * eD)); };
+const v56Rows = TABLE.map((t, i) => { const e = eTfit(t); return { km: t.km, base: v56Row(t, i, 0), eT: e, matched: v56Row(t, i, e) }; });
+
 // ── Sapma ──
 const dev = (pred, meas) => ({ ratio: pred / meas, pct: 100 * (pred / meas - 1), log10: Math.log10(pred / meas) });
 const rowsOut = TABLE.map((t, i) => {
@@ -128,7 +158,7 @@ const rowsOut = TABLE.map((t, i) => {
 
 // ── Bütünlük denetimleri (doğruluk kapısı değil; sapma sonuçtur) ──
 const out = { generatedAt: new Date().toISOString(), source: SOURCE, experiment: EXP, table: TABLE, model: { Y0, e0: E0, fEC: FEC, K: nominal.K, eD: nominal.eD },
-  rows: rowsOut, coreSession, coreFiberLossDbPerKm: coreLoss, checks: [] };
+  rows: rowsOut, coreSession, coreFiberLossDbPerKm: coreLoss, v56: { settings: V56, rows: v56Rows }, checks: [] };
 const chk = (name, ok, detail) => { out.checks.push({ name, ok: !!ok, detail }); };
 const rkrFromBlock = (t) => t.block / (t.hours * 3600);
 chk("R1 Table I aktarımı iç tutarlı: SKR < RKR, kayıp 0,16–0,18 dB/km, RKR ≈ blok / blok süresi (±%15; 421,1 km yalnız-iletim değerleri dahil)",
@@ -144,6 +174,9 @@ chk("R3 Bütün tahminler sonlu ve pozitif; RKR tahmini mesafeyle monoton azalı
 chk("R4 Çekirdek oturumu 251,7 km'de anahtar üretmeden duruyor (darbe bütçesi; fail-closed)",
   coreSession.status === "ABORTED" && coreSession.code === "KEY_BUDGET",
   `${coreSession.status} ${coreSession.code}; çekirdek fiber kaybı ${coreSession.coreDb.toFixed(1)} dB (deney ${TABLE[0].dB} dB); ${maxPulses.toLocaleString("en-US")} darbede beklenen algılama ≈ ${coreSession.expectedDetections.toFixed(1)}`);
+chk("R5 v5.6 oturum katmanı (decoy + Lim 2014) her satırda sonlu bir φ_Z (0 < φ_Z ≤ 0,5) ve ℓ ≥ 0 veriyor",
+  v56Rows.every((r) => [r.base, r.matched].every((x) => Number.isFinite(x.phiZ) && x.phiZ > 0 && x.phiZ <= 0.5 && x.ell >= 0)),
+  v56Rows.map((r) => `${r.km}: φ_Z ${(100 * r.base.phiZ).toFixed(1)} % / ${(100 * r.matched.phiZ).toFixed(1)} %`).join(" · "));
 out.passed = out.checks.filter((c) => c.ok).length; out.total = out.checks.length;
 fs.writeFileSync(path.join(ROOT, "bb84", "reports", "repro_boaron2018.json"), JSON.stringify(out, null, 2));
 
@@ -200,7 +233,21 @@ let md = `# Reproduction: Boaron et al. 2018 (421 km, University of Geneva + ID 
   `${(TABLE[0].dB / TABLE[0].km).toFixed(3)}–${(TABLE[4].dB / TABLE[4].km).toFixed(3)} dB/km with connectors, so the core would put ` +
   `${coreSession.coreDb.toFixed(1)} dB on 251.7 km instead of ${TABLE[0].dB} dB. The session simulates pulse by pulse with a budget of ` +
   `${maxPulses.toLocaleString("en-US")} pulses per link; at 251.7 km that gives about ${coreSession.expectedDetections.toFixed(0)} detections, ` +
-  `so the run ends ${coreSession.status} ${coreSession.code}. Distances above ≈ 150 km need the analytical/decoy layer, not the session.\n\n` +
+  `so the run ends ${coreSession.status} ${coreSession.code}. That is the default session (pulse by pulse, 0.20 dB/km). Since core v5.5 \`channelMode: \"event\"\` ` +
+  `and per-link \`lossDb\` reach these distances (\`core_v55_channel_test\` V6), and since v5.6 the source can be decoy (next section).\n\n` +
+  `## PhotonNet v5.6 session layer (decoy states, Lim et al. 2014 finite-size bounds)\n\n` +
+  `Since core v5.6 the session can model a weak coherent source with three intensities and compute its own finite-size phase-error ` +
+  `bound φ_Z. Here the core's sampler and \`QKDSecurityProof.decoyBounds\` / \`decoyKeyLength\` are fed, per row, with as many ` +
+  `pulses as it takes to collect the experiment's block size in the Z basis. Unknown settings are assumed: both sides choose Z with ` +
+  `probability 1/2 (Bob's 1/2 is stated), class probabilities ${V56.p.join(" / ")}, μ3 = 0 (the experiment uses one decoy; the Lim ` +
+  `bound needs three intensities). No raw-key calibration K is used here, so the block time is an independent prediction. The ` +
+  `"QBER-matched" columns add a timing-error term e_t chosen per row so that the model's QBER_Z equals the measured one; that is a ` +
+  `fit, not a prediction.\n\n` +
+  `| Distance (km) | Block (Z bits) | Block time measured (h) | Block time model (h) | φ_Z paper | φ_Z model | φ_Z QBER-matched (e_t) | SKR measured (bps) | SKR model | SKR QBER-matched |\n|---|---|---|---|---|---|---|---|---|---|\n` +
+  v56Rows.map((r, i) => { const t = TABLE[i]; const bt = t.txOnly ? t.txOnly.hours : t.hours; const sm = t.txOnly ? t.txOnly.skr : t.skr;
+    return `| ${r.km} | ${n(t.block)} | ${bt}${t.txOnly ? "*" : ""} | ${n(r.base.blockTimeH)} | ${pct(t.phiZ)} | ${pct(r.base.phiZ)} | ${pct(r.matched.phiZ)} (${pct(r.eT)}) | ${n(sm)}${t.txOnly ? "*" : ""} | ${n(r.base.skr)} | ${n(r.matched.skr)} |`; }).join("\n") +
+  `\n\nThe model's block time and key rate do not use the 251.7 km calibration of the raw key, so their deviation includes the unknown ` +
+  `basis and intensity probabilities and the detector efficiency (0.4–0.6 in the paper).\n\n` +
   `## Not reproduced\n\nToshiba's Fröhlich et al., Optica 4, 163 (2017) (arXiv:1701.07252) was considered. Its main text has no results table and no source repetition rate; ` +
   `the 240 km rates (23.5 and 8.4 bps) are a single point, so no curve can be rebuilt from the paper alone.\n\n` +
   `## Integrity checks\n\n` + out.checks.map((c) => `- ${c.ok ? "pass" : "**fail**"}: ${c.name} — ${c.detail}`).join("\n") + `\n`;
