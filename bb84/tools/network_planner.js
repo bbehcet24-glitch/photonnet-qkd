@@ -76,11 +76,13 @@ function binom(n, p, r) {
 const PROFILES = core.listDetectorProfiles().map((pr) => { const ng = new NoiseGateMiddleware(pr);
   return { id: pr.id, efficiency: pr.efficiency, dark: ng.effectivePhantomProbability(true, false), miss: ng.realClickMissProbability() }; });
 const hopEta = (hc, hopKm) => hc ? Math.pow(10, -hc.lossDb / 10) : Q.fiberEta(hopKm);
+// Duyarlılık (sürüklenme) için: η çarpanı ve e_d. Varsayılan nominal; yalnız analitik sınır tablosu değiştirir.
+const MODEL = { etaScale: 1, eD: E_D };
 function channel(prof, eta) {
-  const etaEff = eta * prof.efficiency * (1 - prof.miss);
+  const etaEff = eta * MODEL.etaScale * prof.efficiency * (1 - prof.miss);
   const click = SRC.mu.map((m) => 1 - Math.exp(-m * etaEff));
   const yieldK = click.map((c) => c + (1 - c) * prof.dark);
-  const errK = click.map((c) => c * E_D + (1 - c) * prof.dark * 0.5);
+  const errK = click.map((c) => c * MODEL.eD + (1 - c) * prof.dark * 0.5);
   const zz = SRC.pZ * SRC.pZ, xx = (1 - SRC.pZ) ** 2;
   return { etaEff, click, keyPerPulse: SRC.p.reduce((s, pk, k) => s + pk * yieldK[k], 0) * zz,
     pCount: { nZ: SRC.p.map((pk, k) => pk * zz * yieldK[k]), nX: SRC.p.map((pk, k) => pk * xx * yieldK[k]), mX: SRC.p.map((pk, k) => pk * xx * errK[k]) } };
@@ -192,10 +194,20 @@ const routes = PAIRS.map(([a, b]) => {
   return { from: a, to: b, path: r.path.map((x) => x.node).join("→"), totalKm: r.totalKm, nHops, hopKm, excessHops: hcs.filter(Boolean).length, etas: etas["v5.8"], per };
 });
 
-const fn = (n) => n == null ? "none up to 10^8" : `${n >= 1e6 ? n / 1e6 + "·10^6" : n / 1e5 + "·10^5"}`;
+// ── Sürüklenme duyarlılığı: en küçük onaylı blok, kanal verimi %10 / %20 düşükken ve e_d %2 iken ──
+const DRIFT = [{ id: "nominal", etaScale: 1, eD: E_D }, { id: "η −10 %", etaScale: 0.9, eD: E_D }, { id: "η −20 %", etaScale: 0.8, eD: E_D }, { id: "e_d 2 %", etaScale: 1, eD: 0.02 }];
+const drift = routes.map((rt) => ({ route: rt.path, per: Object.fromEntries(PROFILES.map((pr) => [pr.id, DRIFT.map((d) => {
+  Object.assign(MODEL, { etaScale: d.etaScale, eD: d.eD }); const mb = minBlockFor(pr, rt.etas); return { id: d.id, nKey: mb ? mb.nKey : null, blockS: mb ? mb.blockS : null }; })])) }));
+Object.assign(MODEL, { etaScale: 1, eD: E_D });
+// ── Sıkılık: sınırın onayladığı blok ile Monte Carlo'nun (atlama başına T blokta) hiç başarısızlık görmediği en küçük ızgara bloğu ──
+const tight = routes.map((rt) => ({ route: rt.path, per: Object.fromEntries(PROFILES.map((pr) => {
+  const cert = rt.per[`${pr.id}|minBlock`]; let mc = null;
+  for (const n of GRID) { const hs = [...new Set(rt.etas)].map((eta) => hopMC(pr, eta, rt.nHops, n, 991)); if (hs.every((h) => h.pDemand === 1)) { mc = n; break; } if (cert && n >= cert.nKey) break; }
+  return [pr.id, { cert: cert ? cert.nKey : null, mc }]; })) }));
+const fn = (n) => { if (n == null) return "none up to 10^8"; const e = Math.floor(Math.log10(n) + 1e-9), m = n / Math.pow(10, e); return `${+m.toFixed(2)}·10^${e}`; };
 // ── Bütünlük denetimleri ──
 const out = { generatedAt: new Date().toISOString(), demandBps: DEMAND, trials: T, blocks: BLOCKS, grid: GRID, target: TARGET, source: SRC, misalignment: E_D,
-  pulseRateHz: D.pulseRateHz, profiles: PROFILES, models: MODELS, hopRule: { hopKm: CHAIN_HOP_KM }, seconds: 0, routes, linkMinBlock, links: results, checks: [] };
+  pulseRateHz: D.pulseRateHz, profiles: PROFILES, drift, tightness: tight, models: MODELS, hopRule: { hopKm: CHAIN_HOP_KM }, seconds: 0, routes, linkMinBlock, links: results, checks: [] };
 const chk = (name, ok, detail) => { out.checks.push({ name, ok: !!ok, detail }); };
 { // P1: örnekleyici ↔ çekirdeğin decoy örnekleyicisi (aynı kanal, 40 km, SNSPD)
   const prof = PROFILES.find((x) => x.id === "snspd"), km = 40, Np = 1 << 22;
@@ -230,6 +242,27 @@ chk("P3 Every result is finite: rates ≥ 0, probabilities in [0, 1]", Object.va
   }
   chk("P4 Monotonicity spot-check: no random point inside the Bernstein box gives a smaller ℓ than the corner", below === 0 && boxes >= 4,
     `${tested} points in ${boxes} boxes with corner ℓ > 0, ${below} below the corner (smallest margin ${worst} bits)`);
+  // P4b: koordinat taramaları — rastgele taban noktalarda her sayım kutu boyunca taranır; ℓ_raw köşe yönünde artmamalı
+  let sweeps = 0, viol = 0; const r2 = rng32(78);
+  for (const pr of PROFILES) for (const [eta, nHops, n] of [[Q.fiberEta(59.4), 31, 1e6], [Q.fiberEta(49), 3, 1e5], [Math.pow(10, -2.1), 31, 1e6]]) {
+    const c = cornerEll(pr, eta, nHops, n, 0.001 / nHops); if (!c.box || !(c.ell > 0)) continue;
+    for (let b = 0; b < 30; b++) {
+      const base = { nZ: [], nX: [], mX: [] };
+      for (const g of COUNT_KEYS) for (let k = 0; k < 3; k++) base[g][k] = Math.max(0, c.box.mu[g][k] + (2 * r2() - 1) * c.box.tt[g][k]);
+      for (const g of COUNT_KEYS) for (let k = 0; k < 3; k++) {
+        let prev = null; sweeps++;
+        for (let j = 0; j <= 10; j++) { // köşeden uzağa: dir yönünün tersinden köşeye doğru
+          const pt = { nZ: base.nZ.slice(), nX: base.nX.slice(), mX: base.mX.slice() };
+          pt[g][k] = Math.max(0, c.box.mu[g][k] + c.box.dir[g][k] * c.box.tt[g][k] * (-1 + 2 * j / 10));
+          const v = ellOf(pt, nHops).raw;
+          if (prev != null && v > prev + Math.abs(prev) * 1e-9 + 1e-6) { viol++; break; }
+          prev = v;
+        }
+      }
+    }
+  }
+  chk("P4b Coordinate sweeps: along each count, from the far side of the box to the corner side, ℓ_raw never increases (30 random base points × 9 counts per box)",
+    viol === 0 && sweeps > 0, `${sweeps} sweeps, ${viol} with ℓ_raw rising toward the corner`);
 }
 { // P5: analitik sınır Monte Carlo ile çelişmiyor — sınırın onayladığı blok boyunda Monte Carlo
   const rows = []; let ok = true;
@@ -254,7 +287,7 @@ function reading() {
   const noneS = linkMinBlock.snspd.filter((l) => l.minBlock == null), noneI = linkMinBlock.ingaas.filter((l) => l.minBlock == null);
   const red58 = results[`snspd|v5.8|${BLOCKS[2]}`].filter((l) => l.pLink < 0.5), red57 = results[`snspd|v5.7|${BLOCKS[2]}`].filter((l) => l.pLink < 0.5);
   const x5 = ib.per[`ingaas|v5.8|${b5}`];
-  return `**Reading.** (1) *Guaranteed 99.9 %.* With SNSPDs IST→BAG (${ib.nHops} hops) is certified for ${fp(TARGET)} from n_Z = ${fn(ibS && ibS.nKey)} ` +
+  return `**Reading.** (1) *Certified 99.9 % (conditional).* With SNSPDs IST→BAG (${ib.nHops} hops) is certified for ${fp(TARGET)} from n_Z = ${fn(ibS && ibS.nKey)} ` +
     `(block ${fs_(ibS && ibS.blockS)}); with InGaAs from ${fn(ibI && ibI.nKey)} (block ${fs_(ibI && ibI.blockS)}). Below that the planner cannot promise ` +
     `${fp(TARGET)}: InGaAs at 10^${Math.log10(b5)} meets the demand on the whole route in ${fp(x5.pRoute)} of blocks. ${noneS.length} links (SNSPD) and ` +
     `${noneI.length} (InGaAs) cannot be certified with any block up to 10^8 (by wavelength, SNSPD: ` +
@@ -263,15 +296,15 @@ function reading() {
     `Every hop is now at most ${CHAIN_HOP_KM} km; with SNSPDs ${c("snspd", "v5.8", b5).green} of ${links.length} links reach 99 % at 10^${Math.log10(b5)} ` +
     `(${c("snspd", "v5.8", b6).green} at 10^${Math.log10(b6)}). (4) *What the bound is.* A Bernstein bound on each of the nine counts plus a union bound, ` +
     `evaluated at the worst corner; it needs no independence between hops and no Monte Carlo, but it assumes ℓ is monotone in each count inside the ` +
-    `box (P4 checks this on random points) and that the model's detector and channel parameters hold; drift is not covered. At the block sizes it ` +
+    `box (P4, P4b spot-check this; it is not proven) and that the model's parameters hold (drift table). At the block sizes it ` +
     `certifies, Monte Carlo saw no failed hop-block in ${T} blocks per hop (P5).`;
 }
 let md = `# QKD network planner (prototype)\n\nGenerated by \`node bb84/tools/network_planner.js\` on ${out.generatedAt} (${out.seconds.toFixed(0)} s). ` +
   `Simulation software only; no hardware is involved.\n\n` +
   `**What it computes.** For every link on the map (${links.length}) and for example routes: the secure key rate per hop (bits/s); the ` +
   `availability, i.e. the probability that one key block meets a demand of ${fr(DEMAND)} per hop on every hop (Monte Carlo, ${T} blocks per ` +
-  `setting); and the smallest block size for which an analytic bound guarantees ${fp(TARGET)} availability.\n\n` +
-  `**Model.** Physics from core v5.8: detector profiles from config.json (efficiency, dark count and window → the noise gate's click ` +
+  `setting); and the smallest block size for which an analytic bound certifies ${fp(TARGET)} availability, conditionally (see below).\n\n` +
+  `**Model.** Physics from core v5.9 (the fiber path is unchanged since v5.8): detector profiles from config.json (efficiency, dark count and window → the noise gate's click ` +
   `probability), hop channels from \`routeHopChannels\` (each link's wavelength; all-1550 nm hops use \`fiberEta\`), misalignment ${E_D}, ` +
   `pulse rate ${D.pulseRateHz / 1e6} MHz, f_EC ${D.fEC} on the X-basis QBER, ε split over hops as in the session, Lim 2014 bounds from ` +
   `\`QKDSecurityProof\`. Source: the UI drawer's decoy setting (μ ${SRC.mu.join(" / ")}, p ${SRC.p.join(" / ")}, pZ ${SRC.pZ}); nothing is ` +
@@ -281,12 +314,25 @@ let md = `# QKD network planner (prototype)\n\nGenerated by \`node bb84/tools/ne
   `bound with δ/9 per count gives a box that holds with probability ≥ 1 − δ; ℓ is evaluated at the box corner that lowers it. If that ℓ meets ` +
   `demand × block time, the hop fails with probability ≤ δ; a route of h hops with δ = (1 − ${TARGET}) / h fails with probability ≤ ${(1 - TARGET).toFixed(3)} ` +
   `(union bound). Block sizes searched: ${GRID.map((n) => `10^${Math.log10(n).toFixed(1).replace(".0", "")}`).join(", ")}.\n\n` +
-  `## Smallest block for a guaranteed ${fp(TARGET)} (analytic bound, core v5.8)\n\n` +
+  `**What the certificate is conditional on.** (a) ℓ is monotone in each count inside the box, so that the corner is the worst point. This is ` +
+  `spot-checked (P4 random points, P4b coordinate sweeps), not proven: the Lim 2014 bounds are linear in the counts, but φ_Z enters through h(φ_Z) ` +
+  `and a fixed point in γ, and the error-correction leak through h(QBER). (b) The model's parameters hold; the drift table shows how the certified ` +
+  `block moves when they do not. (c) Trusted nodes are honest and hops independent only where stated (the union bound needs no independence).\n\n` +
+  `## Smallest block certified for ${fp(TARGET)} (analytic bound, conditional)\n\n` +
   `| Route | km | Hops × km | Hops with wavelength excess | SNSPD: block n_Z / time | InGaAs: block n_Z / time |\n|---|---|---|---|---|---|\n` +
   routes.map((r) => { const s = r.per["snspd|minBlock"], i = r.per["ingaas|minBlock"];
     return `| ${r.path} | ${r.totalKm} | ${r.nHops} × ${r.hopKm.toFixed(1)} | ${r.excessHops} | ${fn(s && s.nKey)} / ${fs_(s && s.blockS)} | ${fn(i && i.nKey)} / ${fs_(i && i.blockS)} |`; }).join("\n") +
-  `\n\n## Example routes (Monte Carlo)\n\nRoutes from the core's \`routeCalculation\` with no load or risk. Rate = slowest hop.\n\n` +
-  `| Route | Detector | Block n_Z | Block time | Rate (slowest hop) | P(route ≥ demand), v5.8 [95 % lower bound] | Same, core ≤ v5.7 (1550 nm) |\n|---|---|---|---|---|---|---|\n` +
+  `\n\n**Tightness.** Smallest searched block at which Monte Carlo saw no failed hop-block in ${T} blocks per hop, against the certified block. ` +
+  `No failure in ${T} blocks does not establish ${fp(TARGET)}; the ratio shows how much the bound gives away at most.\n\n` +
+  `| Route | SNSPD: certified / Monte Carlo | InGaAs: certified / Monte Carlo |\n|---|---|---|\n` +
+  tight.map((t) => `| ${t.route} | ` + PROFILES.map((pr) => { const x = t.per[pr.id]; return `${fn(x.cert)} / ${x.mc == null ? "—" : fn(x.mc)}${x.cert && x.mc ? ` (×${(x.cert / x.mc).toFixed(1)})` : ""}`; }).join(" | ") + ` |`).join("\n") +
+  `\n\n**Drift.** Smallest certified block when the channel efficiency is 10 % or 20 % lower than modelled, or the misalignment is 2 % instead of ` +
+  `${(100 * E_D).toFixed(1)} %. A block certified at the nominal model is no longer certified when the drifted value is larger.\n\n` +
+  `| Route | Detector | ` + DRIFT.map((d) => d.id).join(" | ") + ` |\n|---|---|` + DRIFT.map(() => "---|").join("") + `\n` +
+  drift.flatMap((d) => PROFILES.map((pr) => `| ${d.route} | ${pr.id} | ` + d.per[pr.id].map((x) => `${fn(x.nKey)}${x.blockS != null ? ` / ${fs_(x.blockS)}` : ""}`).join(" | ") + ` |`)).join("\n") +
+  `\n\n## Example routes (Monte Carlo)\n\nRoutes from the core's \`routeCalculation\` with no load or risk. The rate column is the Monte Carlo mean key ` +
+  `length divided by the block time, for the slowest hop of the route (not the certified corner value).\n\n` +
+  `| Route | Detector | Block n_Z | Block time | Mean key rate, slowest hop | P(route ≥ demand), v5.8 [95 % lower bound] | Same, core ≤ v5.7 (1550 nm) |\n|---|---|---|---|---|---|---|\n` +
   routes.flatMap((r) => PROFILES.flatMap((pr) => BLOCKS.map((n) => { const x = r.per[`${pr.id}|v5.8|${n}`], y = r.per[`${pr.id}|v5.7|${n}`];
     return `| ${r.path} | ${pr.id} | 10^${Math.log10(n)} | ${fs_(x.blockS)} | ${fr(x.minHopRate)} | ${fp(x.pRoute)} [${fp(x.ciRoute[0])}] | ${fp(y.pRoute)} |`; }))).join("\n") +
   `\n\n## All links\n\nLinks whose Monte Carlo availability is ≥ 99 % / 50–99 % / < 50 %, and links certified for ${fp(TARGET)} by the bound at that block size.\n\n` +
