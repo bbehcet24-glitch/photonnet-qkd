@@ -21,10 +21,10 @@
  *
  * Analitik alt sınır (Monte Carlo'dan bağımsız): blokta gözlenen 9 sayımın (n_Z,k, n_X,k, m_X,k) her biri marjinal olarak
  * Binom(N, p) dağılır. Bernstein eşitsizliği tek yönde P(X ≤ μ − t) ≤ exp(−t² / (2(σ² + t/3))) (üst kuyruk aynı); her
- * sayıma δ/9 ayrılınca t = L/3 + √(L²/9 + 2σ²L), L = ln(9/δ). Her sayım ℓ'yi düşüren yönde μ ∓ t'ye çekilir (yön, beklenen
- * noktada ℓ_raw'ın sonlu farkından) ve ℓ bu köşede hesaplanır. Köşe değeri talep · blok süresini karşılıyorsa atlama en çok δ
- * olasılıkla başarısız olur (kutu içinde ℓ'nin koordinat bazında monoton olduğu varsayımıyla; P4 bunu rastgele noktalarla
- * yoklar). Rota için birleşim sınırı: başarısızlık ≤ Σ δ_atlama, bağımsızlık gerekmez; δ_atlama = (1 − 0,999) / atlama.
+ * sayıma δ/9 ayrılınca t = L/3 + √(L²/9 + 2σ²L), L = ln(9/δ). ℓ kutunun TAMAMI üzerinde alttan sınırlanır (boxEll: formülün
+ * her yapı taşı kendi en kötü ucunda; monotonluk varsayımı yok). Bu alt sınır talep · blok süresini karşılıyorsa atlama en çok δ
+ * olasılıkla başarısız olur. Rota için birleşim sınırı: başarısızlık ≤ Σ δ_atlama, bağımsızlık gerekmez; δ_atlama = (1 − 0,999) / atlama.
+ * Önceki sürüm ℓ'yi yalnız bir köşede değerlendirip monotonluğu varsayıyordu; köşe değeri karşılaştırma için raporda kalır.
  * Sınır modelin içindedir: dedektör ve kanal parametrelerinin sürüklenmesini kapsamaz.
  *
  * İkinci değişken (yalnız Monte Carlo): v5.7 oturumu, yani her bağlantı 1550 nm (dalga boyu fazlası yok).
@@ -44,6 +44,7 @@ const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=
 const DEMAND = arg("demand", 1000);      // bit/s, atlama başına
 const T = arg("trials", 2000);           // Monte Carlo blokları (ayar başına)
 const BLOCKS = [1e5, 1e6, 1e7];          // Monte Carlo blok boyları n_Z (bit)
+const BUF = 10;                         // tamponlu trafik: ardışık BUF blokta toplam anahtar ≥ BUF × talep × blok süresi
 const GRID = [1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8]; // analitik sınır için aranan blok boyları
 const TARGET = 0.999;                    // garanti edilecek kullanılabilirlik
 const D = S.DEFAULTS;
@@ -122,9 +123,10 @@ function hopMC(prof, eta, nHops, nKey, tag) {
   if (!(ch.keyPerPulse > 0)) res = { meanRate: 0, pKey: 0, pDemand: 0, ci: [0, 0], blockS: Infinity };
   else {
     const N = pulsesFor(ch, nKey), blockS = N / D.pulseRateHz, need = DEMAND * blockS;
-    let sum = 0, key = 0, dem = 0;
-    for (let i = 0; i < T; i++) { const ell = block(ch, prof, N, nHops, rng32(seedOf(tag, eta * 1e6, nHops, nKey, i))); sum += ell; if (ell > 0) key++; if (ell >= need) dem++; }
-    res = { meanRate: sum / T / blockS, pKey: key / T, pDemand: dem / T, ci: wilson(dem, T), blockS };
+    let sum = 0, key = 0, dem = 0, win = 0, winOk = 0, acc = 0;
+    for (let i = 0; i < T; i++) { const ell = block(ch, prof, N, nHops, rng32(seedOf(tag, eta * 1e6, nHops, nKey, i))); sum += ell; if (ell > 0) key++; if (ell >= need) dem++;
+      acc += ell; if ((i + 1) % BUF === 0) { win++; if (acc >= BUF * need) winOk++; acc = 0; } }
+    res = { meanRate: sum / T / blockS, pKey: key / T, pDemand: dem / T, ci: wilson(dem, T), blockS, pBuffer: win ? winOk / win : 0 };
   }
   mcCache.set(key, res);
   return res;
@@ -146,14 +148,52 @@ function cornerEll(prof, eta, nHops, nKey, delta) {
     dir[g][k] = d >= 0 ? -1 : +1;                     // ℓ'yi düşüren yön
     corner[g][k] = Math.max(0, mu[g][k] + dir[g][k] * tt[g][k]);
   }
-  return { ell: ellOf(corner, nHops).ell, need: DEMAND * blockS, blockS, box: { mu, tt, dir, corner } };
+  const lo = {}, hi = {};
+  for (const g of COUNT_KEYS) { lo[g] = mu[g].map((m, k) => Math.max(0, m - tt[g][k])); hi[g] = mu[g].map((m, k) => m + tt[g][k]); }
+  return { ell: boxEll(lo, hi, nHops), cornerEll: ellOf(corner, nHops).ell, need: DEMAND * blockS, blockS, box: { mu, tt, dir, corner, lo, hi } };
+}
+/**
+ * Kutunun TAMAMI üzerinde ℓ için titiz alt sınır (monotonluk varsayımı gerektirmez). Çekirdeğin decoyBounds / decoyKeyLength
+ * formülleri yapı taşlarına ayrılır; her taşın her sayıma ve Hoeffding payına (d = √(toplam/2 · ln(21/ε))) göre yönü formülden
+ * bellidir: s_0 = τ0 (μ2 n⁻₃ − μ3 n⁺₂)/(μ2 − μ3) n₃'te artan, n₂'de ve d'de azalan; s_1 n₂'de ve s_0'da artan, n₁, n₃ ve d'de
+ * azalan; v_X,1 m₂'de ve d'de artan, m₃'te azalan; γ(ε, x, c, d) x'te artan (x(1−x) log(K/x(1−x)) K ≫ e iken artan), c ve d'de
+ * azalan; φ = b + γ(φ) sabit noktası b'de artan, c, d'de azalan; h [0, ½]'de artan; sızıntı n'de ve QBER'de artan. Her taş kendi
+ * en kötü ucunda alınır (taşlar arasında tutarlılık aranmaz; bu daha temkinlidir ama geçerlidir) ve ℓ = s_Z,0 + s_Z,1 (1 − h(φ)) −
+ * sızıntı − sabit maliyet bunlardan kurulur. Çekirdeğin φ döngüsü 64 adımla ve 1e-12 eşikle durur; φ üst sınırına 1e-9 pay eklenir.
+ */
+function boxEll(lo, hi, nHops) {
+  const eps = (D.epsPE + D.epsPA) / nHops / D.maxPeEvaluations, epsCor = D.epsCor / nHops, Lh = Math.log(21 / eps);
+  const [m1, m2, m3] = SRC.mu, p = SRC.p, sum = (a) => a[0] + a[1] + a[2];
+  const tau = (n) => p.reduce((s, pk, k) => s + pk * Math.exp(-SRC.mu[k]) * Math.pow(SRC.mu[k], n), 0), t0 = tau(0), t1 = tau(1);
+  const ex = (k) => Math.exp(SRC.mu[k]) / p[k], dOf = (tot) => Math.sqrt(tot / 2 * Lh);
+  const plus = (c, k, d) => ex(k) * (c + d), minus = (c, k, d) => ex(k) * (c - d);
+  const A = (m2 * m2 - m3 * m3) / (m1 * m1), den = m1 * (m2 - m3) - (m2 * m2 - m3 * m3);
+  const s0lo = (L, H) => { const d = dOf(sum(H)); return Math.max(0, t0 * (m2 * minus(L[2], 2, d) - m3 * plus(H[1], 1, d)) / (m2 - m3)); };
+  const s1lo = (L, H, s0) => { const d = dOf(sum(H)); return Math.max(0, t1 * m1 * (minus(L[1], 1, d) - plus(H[2], 2, d) - A * (plus(H[0], 0, d) - s0 / t0)) / den); };
+  const sZ0 = s0lo(lo.nZ, hi.nZ), sZ1 = s1lo(lo.nZ, hi.nZ, sZ0), sX0 = s0lo(lo.nX, hi.nX), sX1 = s1lo(lo.nX, hi.nX, sX0);
+  const dm = dOf(sum(hi.mX)), vX1 = Math.max(0, t1 * (plus(hi.mX[1], 1, dm) - minus(lo.mX[2], 2, dm)) / (m2 - m3));
+  const n = sum(hi.nZ), k = sum(lo.nX), q = k > 0 ? sum(hi.mX) / k : 0.5;
+  if (sum(hi.nX) >= D.minTestBits && q >= D.theoreticalQberLimit) return 0; // en kötü uçta oturum iptal edebilir
+  const b = sX1 > 0 && Number.isFinite(vX1) ? Math.min(0.5, vX1 / sX1) : 0.5;
+  const gamma = (x0, c, dd) => { const x = Math.min(0.5, Math.max(x0, 1e-12)); if (!(c > 0 && dd > 0)) return 0.5;
+    const g = Math.sqrt((c + dd) * (1 - x) * x / (c * dd * Math.LN2) * Math.log2((c + dd) / (c * dd * (1 - x) * x) * 441 / (eps * eps))); return Number.isFinite(g) ? g : 0.5; };
+  let phi = 0.5;
+  for (let it = 0; it < 64 && b < 0.5; it++) { const nx = Math.min(0.5, b + gamma(phi, sZ1, sX1)); if (Math.abs(nx - phi) < 1e-12) { phi = nx; break; } phi = nx; }
+  phi = Math.min(0.5, phi + 1e-9);
+  const raw = sZ0 + sZ1 * (1 - P.h2(phi)) - D.fEC * n * P.h2(Math.min(0.5, q)) - (6 * Math.log2(21 / eps) + Math.log2(2 / epsCor));
+  return Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
 }
 // Bir rotanın atlamaları (eta listesi) için %99,9'u garanti eden en küçük blok boyu
+function minBlockCorner(prof, etas, target = TARGET) { // karşılaştırma: eski köşe değerlendirmesi (monotonluk varsayımlı)
+  const nHops = etas.length, delta = (1 - target) / nHops, uniq = [...new Set(etas)];
+  for (const n of GRID) { const cs = uniq.map((eta) => cornerEll(prof, eta, nHops, n, delta)); if (cs.every((c) => c.cornerEll >= c.need)) return n; }
+  return null;
+}
 function minBlockFor(prof, etas, target = TARGET) {
   const nHops = etas.length, delta = (1 - target) / nHops, uniq = [...new Set(etas)];
   for (const n of GRID) {
     const cs = uniq.map((eta) => cornerEll(prof, eta, nHops, n, delta));
-    if (cs.every((c) => c.ell >= c.need)) return { nKey: n, blockS: Math.max(...cs.map((c) => c.blockS)), worstCornerEll: Math.min(...cs.map((c) => c.ell)) };
+    if (cs.every((c) => c.ell >= c.need)) return { nKey: n, blockS: Math.max(...cs.map((c) => c.blockS)), worstBoxEll: Math.min(...cs.map((c) => c.ell)) };
   }
   return null;
 }
@@ -186,7 +226,7 @@ const routes = PAIRS.map(([a, b]) => {
   for (const pr of PROFILES) {
     for (const n of BLOCKS) for (const m of MODELS) {
       const hs = etas[m.id].map((eta) => hopMC(pr, eta, nHops, n, seedOf(a.charCodeAt(0), b.charCodeAt(1))));
-      per[`${pr.id}|${m.id}|${n}`] = { minHopRate: Math.min(...hs.map((h) => h.meanRate)), pRoute: hs.reduce((s, h) => s * h.pDemand, 1),
+      per[`${pr.id}|${m.id}|${n}`] = { minHopRate: Math.min(...hs.map((h) => h.meanRate)), pRoute: hs.reduce((s, h) => s * h.pDemand, 1), pRouteBuffered: hs.reduce((s, h) => s * h.pBuffer, 1),
         ciRoute: [hs.reduce((s, h) => s * h.ci[0], 1), hs.reduce((s, h) => s * h.ci[1], 1)], blockS: Math.max(...hs.map((h) => h.blockS)) };
     }
     per[`${pr.id}|minBlock`] = minBlockFor(pr, etas["v5.8"]);
@@ -203,7 +243,7 @@ Object.assign(MODEL, { etaScale: 1, eD: E_D });
 const tight = routes.map((rt) => ({ route: rt.path, per: Object.fromEntries(PROFILES.map((pr) => {
   const cert = rt.per[`${pr.id}|minBlock`]; let mc = null;
   for (const n of GRID) { const hs = [...new Set(rt.etas)].map((eta) => hopMC(pr, eta, rt.nHops, n, 991)); if (hs.every((h) => h.pDemand === 1)) { mc = n; break; } if (cert && n >= cert.nKey) break; }
-  return [pr.id, { cert: cert ? cert.nKey : null, mc }]; })) }));
+  return [pr.id, { cert: cert ? cert.nKey : null, corner: minBlockCorner(pr, rt.etas), mc }]; })) }));
 const fn = (n) => { if (n == null) return "none up to 10^8"; const e = Math.floor(Math.log10(n) + 1e-9), m = n / Math.pow(10, e); return `${+m.toFixed(2)}·10^${e}`; };
 // ── Bütünlük denetimleri ──
 const out = { generatedAt: new Date().toISOString(), demandBps: DEMAND, trials: T, blocks: BLOCKS, grid: GRID, target: TARGET, source: SRC, misalignment: E_D,
@@ -230,39 +270,27 @@ chk("P2 Hop rule, wavelength and routes match the UI: IST→BAG 1842 km in 31 ho
   `${ib.path}, ${ib.totalKm} km, ${ib.nHops} hops × ${ib.hopKm.toFixed(1)} km, ${ib.excessHops} with wavelength excess · ${zl.path} ${zl.totalKm} km, ${zl.nHops} hops`);
 chk("P3 Every result is finite: rates ≥ 0, probabilities in [0, 1]", Object.values(results).every((arr) => arr.every((l) =>
   Number.isFinite(l.hopRate) && l.hopRate >= 0 && l.pLink >= 0 && l.pLink <= 1)), `${links.length} links × ${PROFILES.length * MODELS.length * BLOCKS.length} combinations`);
-{ // P4: kutu içinde ℓ köşenin altına düşüyor mu? (monotonluk varsayımının yoklaması)
-  let worst = Infinity, tested = 0, below = 0, boxes = 0; const r = rng32(77);
-  for (const pr of PROFILES) for (const [eta, nHops, n] of [[Q.fiberEta(59.4), 31, 1e6], [Q.fiberEta(49), 3, 1e5], [Math.pow(10, -2.1), 31, 1e6]]) {
+{ // P4: kutu sınırı uygulamasının denetimi — kutudaki hiçbir nokta sınırın altında olmamalı; sınır köşeden büyük olamaz
+  let tested = 0, below = 0, boxes = 0, overCorner = 0, worst = Infinity; const r = rng32(77);
+  for (const pr of PROFILES) for (const [eta, nHops, n] of [[Q.fiberEta(59.4), 31, 1e6], [Q.fiberEta(49), 3, 1e5], [Math.pow(10, -2.1), 31, 1e6], [Q.fiberEta(56.5), 8, 2e5]]) {
     const c = cornerEll(pr, eta, nHops, n, 0.001 / nHops); if (!c.box || !(c.ell > 0)) continue; boxes++;
-    for (let i = 0; i < 500; i++) {
+    if (c.ell > c.cornerEll) overCorner++;
+    for (let i = 0; i < 1000; i++) {
       const pt = { nZ: [], nX: [], mX: [] };
-      for (const g of COUNT_KEYS) for (let k = 0; k < 3; k++) pt[g][k] = Math.max(0, c.box.mu[g][k] + (2 * r() - 1) * c.box.tt[g][k]);
+      for (const g of COUNT_KEYS) for (let k = 0; k < 3; k++) pt[g][k] = c.box.lo[g][k] + r() * (c.box.hi[g][k] - c.box.lo[g][k]);
       const e = ellOf(pt, nHops).ell; tested++; if (e < c.ell) below++; worst = Math.min(worst, e - c.ell);
     }
   }
-  chk("P4 Monotonicity spot-check: no random point inside the Bernstein box gives a smaller ℓ than the corner", below === 0 && boxes >= 4,
-    `${tested} points in ${boxes} boxes with corner ℓ > 0, ${below} below the corner (smallest margin ${worst} bits)`);
-  // P4b: koordinat taramaları — rastgele taban noktalarda her sayım kutu boyunca taranır; ℓ_raw köşe yönünde artmamalı
-  let sweeps = 0, viol = 0; const r2 = rng32(78);
-  for (const pr of PROFILES) for (const [eta, nHops, n] of [[Q.fiberEta(59.4), 31, 1e6], [Q.fiberEta(49), 3, 1e5], [Math.pow(10, -2.1), 31, 1e6]]) {
-    const c = cornerEll(pr, eta, nHops, n, 0.001 / nHops); if (!c.box || !(c.ell > 0)) continue;
-    for (let b = 0; b < 30; b++) {
-      const base = { nZ: [], nX: [], mX: [] };
-      for (const g of COUNT_KEYS) for (let k = 0; k < 3; k++) base[g][k] = Math.max(0, c.box.mu[g][k] + (2 * r2() - 1) * c.box.tt[g][k]);
-      for (const g of COUNT_KEYS) for (let k = 0; k < 3; k++) {
-        let prev = null; sweeps++;
-        for (let j = 0; j <= 10; j++) { // köşeden uzağa: dir yönünün tersinden köşeye doğru
-          const pt = { nZ: base.nZ.slice(), nX: base.nX.slice(), mX: base.mX.slice() };
-          pt[g][k] = Math.max(0, c.box.mu[g][k] + c.box.dir[g][k] * c.box.tt[g][k] * (-1 + 2 * j / 10));
-          const v = ellOf(pt, nHops).raw;
-          if (prev != null && v > prev + Math.abs(prev) * 1e-9 + 1e-6) { viol++; break; }
-          prev = v;
-        }
-      }
-    }
+  chk("P4 Box bound implementation: no random point inside the Bernstein box gives a smaller ℓ than the certified lower bound, and the bound never exceeds the corner value",
+    below === 0 && overCorner === 0 && boxes >= 4, `${tested} points in ${boxes} boxes with bound > 0, ${below} below the bound (smallest margin ${worst} bits); bound above corner in ${overCorner} boxes`);
+}
+{ // P6: sıfır genişlikli kutuda sınır, çekirdeğin kendi ℓ'sine eşit (yeniden yazılan formüller çekirdekle aynı)
+  const rows = []; let ok = true;
+  for (const pr of PROFILES) for (const [eta, nHops, n] of [[Q.fiberEta(59.4), 31, 1e6], [Q.fiberEta(20), 1, 1e5], [Math.pow(10, -2.1), 31, 1e7]]) {
+    const ch = channel(pr, eta), N = pulsesFor(ch, n), mu = {}; for (const g of COUNT_KEYS) mu[g] = ch.pCount[g].map((p) => N * p);
+    const a = boxEll(mu, mu, nHops), b = ellOf(mu, nHops).ell; ok = ok && Math.abs(a - b) <= 1; rows.push(`${pr.id} ${b} / ${a}`);
   }
-  chk("P4b Coordinate sweeps: along each count, from the far side of the box to the corner side, ℓ_raw never increases (30 random base points × 9 counts per box)",
-    viol === 0 && sweeps > 0, `${sweeps} sweeps, ${viol} with ℓ_raw rising toward the corner`);
+  chk("P6 With a zero-width box the bound equals the core's own ℓ (within 1 bit of the φ margin): the rewritten formulas match decoyBounds / decoyKeyLength", ok, rows.join(" · "));
 }
 { // P5: analitik sınır Monte Carlo ile çelişmiyor — sınırın onayladığı blok boyunda Monte Carlo
   const rows = []; let ok = true;
@@ -295,8 +323,8 @@ function reading() {
     `${fr(DEMAND)} even with SNSPDs and n_Z = 10^${Math.log10(BLOCKS[2])}; treated as 1550 nm (core ≤ v5.7) ${red57.length} did. (3) *Hop rule.* ` +
     `Every hop is now at most ${CHAIN_HOP_KM} km; with SNSPDs ${c("snspd", "v5.8", b5).green} of ${links.length} links reach 99 % at 10^${Math.log10(b5)} ` +
     `(${c("snspd", "v5.8", b6).green} at 10^${Math.log10(b6)}). (4) *What the bound is.* A Bernstein bound on each of the nine counts plus a union bound, ` +
-    `evaluated at the worst corner; it needs no independence between hops and no Monte Carlo, but it assumes ℓ is monotone in each count inside the ` +
-    `box (P4, P4b spot-check this; it is not proven) and that the model's parameters hold (drift table). At the block sizes it ` +
+    `with each building block of the key-length formula at its own worst end of the box (no monotonicity assumption); it needs no independence ` +
+    `between hops and no Monte Carlo, but it assumes the model's parameters hold (drift table). At the block sizes it ` +
     `certifies, Monte Carlo saw no failed hop-block in ${T} blocks per hop (P5). The tightness ratios (×1–×2) are bounded by the grid's steps ` +
     `(×2–×2.5): ×1 means within the grid's resolution, not that the bound is exact. (5) *Detector dependence.* With SNSPDs a 20 % lower ` +
     `channel efficiency leaves every example route at its nominal certified block; with InGaAs on IST→BAG the certified block grows from ` +
@@ -318,27 +346,41 @@ let md = `# QKD network planner (prototype)\n\nGenerated by \`node bb84/tools/ne
   `bound with δ/9 per count gives a box that holds with probability ≥ 1 − δ; ℓ is evaluated at the box corner that lowers it. If that ℓ meets ` +
   `demand × block time, the hop fails with probability ≤ δ; a route of h hops with δ = (1 − ${TARGET}) / h fails with probability ≤ ${(1 - TARGET).toFixed(3)} ` +
   `(union bound). Block sizes searched: ${GRID.map((n) => `10^${Math.log10(n).toFixed(1).replace(".0", "")}`).join(", ")}.\n\n` +
-  `**What the certificate is conditional on.** (a) ℓ is monotone in each count inside the box, so that the corner is the worst point. This is ` +
-  `spot-checked (P4 random points, P4b coordinate sweeps), not proven: the Lim 2014 bounds are linear in the counts, but φ_Z enters through h(φ_Z) ` +
-  `and a fixed point in γ, and the error-correction leak through h(QBER). (b) The model's parameters hold; the drift table shows how the certified ` +
-  `block moves when they do not. (c) Trusted nodes are honest and hops independent only where stated (the union bound needs no independence).\n\n` +
+  `**Rigorous bound over the box (no monotonicity assumption).** Earlier versions evaluated ℓ at one corner of the box and assumed ℓ is ` +
+  `monotone in each count, which was spot-checked but not proven (φ_Z enters through h(φ_Z) and a fixed point in γ, the leak through h(QBER); ` +
+  `the vacuum-class error count raises the QBER but lowers v_X,1). The certificate now bounds each building block of the Lim 2014 formulas ` +
+  `separately at its own worst end of the box: s_Z,0, s_Z,1, s_X,1 (lower), v_X,1 and the QBER (upper), the Hoeffding term at the largest total, ` +
+  `then φ_Z from the fixed point with those values (γ rises in the error rate and falls in the single-photon counts) and ℓ = s_Z,0 + ` +
+  `s_Z,1 (1 − h(φ_Z)) − leak − fixed cost. Each block's direction follows from its formula, so the result is a lower bound on ℓ anywhere in the ` +
+  `box; it is more conservative than the corner (P4), equals the core's own ℓ for a zero-width box (P6), and a 1e-9 margin on φ_Z covers ` +
+  `the core's iteration stopping rule.\n\n` +
+  `**What the certificate is still conditional on.** (a) The model's parameters hold (detector, channel, misalignment); the drift table shows how ` +
+  `the certified block moves when they do not. (b) The block is generated by the modelled source and channel, so each count is binomial ` +
+  `(Bernstein needs nothing more). (c) Trusted nodes are honest: a trusted-relay chain is only as secure as its relays, which no availability ` +
+  `bound changes. (d) "Available" means one key block meets the demand on every hop; see "What availability means here".\n\n` +
+  `**What availability means here.** A hop meets the demand in a block when the block's key length ≥ demand × block time; a route when every ` +
+  `hop does in the same block period. This is per-block, i.e. without a key buffer: a link with a buffer can ride out a short block if the ` +
+  `mean rate covers the demand, so for buffered traffic the mean key rate (Monte Carlo column) and the buffered availability below are the ` +
+  `relevant numbers. A Monte Carlo run with no failure in ${T} blocks shows only that the failure rate is probably below about 3/${T}; the ` +
+  `${fp(TARGET)} figure rests on the analytic bound, Monte Carlo is its consistency check.\n\n` +
   `## Smallest block certified for ${fp(TARGET)} (analytic bound, conditional)\n\n` +
   `| Route | km | Hops × km | Hops with wavelength excess | SNSPD: block n_Z / time | InGaAs: block n_Z / time |\n|---|---|---|---|---|---|\n` +
   routes.map((r) => { const s = r.per["snspd|minBlock"], i = r.per["ingaas|minBlock"];
     return `| ${r.path} | ${r.totalKm} | ${r.nHops} × ${r.hopKm.toFixed(1)} | ${r.excessHops} | ${fn(s && s.nKey)} / ${fs_(s && s.blockS)} | ${fn(i && i.nKey)} / ${fs_(i && i.blockS)} |`; }).join("\n") +
-  `\n\n**Tightness.** Smallest searched block at which Monte Carlo saw no failed hop-block in ${T} blocks per hop, against the certified block. ` +
-  `No failure in ${T} blocks does not establish ${fp(TARGET)}; the ratio shows how much the bound gives away at most.\n\n` +
-  `| Route | SNSPD: certified / Monte Carlo | InGaAs: certified / Monte Carlo |\n|---|---|---|\n` +
-  tight.map((t) => `| ${t.route} | ` + PROFILES.map((pr) => { const x = t.per[pr.id]; return `${fn(x.cert)} / ${x.mc == null ? "—" : fn(x.mc)}${x.cert && x.mc ? ` (×${(x.cert / x.mc).toFixed(1)})` : ""}`; }).join(" | ") + ` |`).join("\n") +
+  `\n\n**Tightness.** Certified block (box bound) against the old corner evaluation (which assumed monotonicity) and the smallest searched ` +
+  `block at which Monte Carlo saw no failed hop-block in ${T} blocks per hop. No failure in ${T} blocks does not establish ${fp(TARGET)}; the ` +
+  `ratio is bounded by the grid's steps (×2–×2.5).\n\n` +
+  `| Route | SNSPD: box / corner / Monte Carlo | InGaAs: box / corner / Monte Carlo |\n|---|---|---|\n` +
+  tight.map((t) => `| ${t.route} | ` + PROFILES.map((pr) => { const x = t.per[pr.id]; return `${fn(x.cert)} / ${fn(x.corner)} / ${x.mc == null ? "—" : fn(x.mc)}${x.cert && x.mc ? ` (×${(x.cert / x.mc).toFixed(1)})` : ""}`; }).join(" | ") + ` |`).join("\n") +
   `\n\n**Drift.** Smallest certified block when the channel efficiency is 10 % or 20 % lower than modelled, or the misalignment is 2 % instead of ` +
   `${(100 * E_D).toFixed(1)} %. A block certified at the nominal model is no longer certified when the drifted value is larger.\n\n` +
   `| Route | Detector | ` + DRIFT.map((d) => d.id).join(" | ") + ` |\n|---|---|` + DRIFT.map(() => "---|").join("") + `\n` +
   drift.flatMap((d) => PROFILES.map((pr) => `| ${d.route} | ${pr.id} | ` + d.per[pr.id].map((x) => `${fn(x.nKey)}${x.blockS != null ? ` / ${fs_(x.blockS)}` : ""}`).join(" | ") + ` |`)).join("\n") +
   `\n\n## Example routes (Monte Carlo)\n\nRoutes from the core's \`routeCalculation\` with no load or risk. The rate column is the Monte Carlo mean key ` +
   `length divided by the block time, for the slowest hop of the route (not the certified corner value).\n\n` +
-  `| Route | Detector | Block n_Z | Block time | Mean key rate, slowest hop | P(route ≥ demand), v5.8 [95 % lower bound] | Same, core ≤ v5.7 (1550 nm) |\n|---|---|---|---|---|---|---|\n` +
+  `| Route | Detector | Block n_Z | Block time | Mean key rate, slowest hop | P(route ≥ demand), per block [95 % lower bound] | Buffered: ${BUF} consecutive blocks | Per block, core ≤ v5.7 (1550 nm) |\n|---|---|---|---|---|---|---|---|\n` +
   routes.flatMap((r) => PROFILES.flatMap((pr) => BLOCKS.map((n) => { const x = r.per[`${pr.id}|v5.8|${n}`], y = r.per[`${pr.id}|v5.7|${n}`];
-    return `| ${r.path} | ${pr.id} | 10^${Math.log10(n)} | ${fs_(x.blockS)} | ${fr(x.minHopRate)} | ${fp(x.pRoute)} [${fp(x.ciRoute[0])}] | ${fp(y.pRoute)} |`; }))).join("\n") +
+    return `| ${r.path} | ${pr.id} | 10^${Math.log10(n)} | ${fs_(x.blockS)} | ${fr(x.minHopRate)} | ${fp(x.pRoute)} [${fp(x.ciRoute[0])}] | ${fp(x.pRouteBuffered)} | ${fp(y.pRoute)} |`; }))).join("\n") +
   `\n\n## All links\n\nLinks whose Monte Carlo availability is ≥ 99 % / 50–99 % / < 50 %, and links certified for ${fp(TARGET)} by the bound at that block size.\n\n` +
   `| Detector | Model | Block n_Z | ≥ 99 % | 50–99 % | < 50 % | Certified ${fp(TARGET)} |\n|---|---|---|---|---|---|---|\n` +
   PROFILES.flatMap((pr) => MODELS.flatMap((m) => BLOCKS.map((n) => { const c = cls(results[`${pr.id}|${m.id}|${n}`]);
