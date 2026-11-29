@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T23:13:18.961Z",
+  "generatedAt": "2026-11-29T00:12:54.415Z",
   "checks": [
     {
       "name": "(A) TERMAL/EM AYRIŞTIRMASI: yer-tabanlı ve uydu-kalibreli referanslar AÇIKÇA farklı (~2000×) — biri diğerinin yerine zorla KONULMUYOR",
@@ -24,7 +24,7 @@
     {
       "name": "ÇEKİRDEĞE DOKUNULMADI: photonnet_core.js SHA-256 değişmedi (bu dosya QKDSecurityProof/DetectorNoiseModel'i SALT OKUNUR çağırır)",
       "ok": true,
-      "detail": "SHA-256 00c03aecc4462c86… öncesi = sonrası — production_gate.js ile AYNI, zaten kabul edilmiş salt-okunur core çağrı deseni"
+      "detail": "SHA-256 4ebd333066666254… öncesi = sonrası — production_gate.js ile AYNI, zaten kabul edilmiş salt-okunur core çağrı deseni"
     }
   ],
   "thermalCrossCheck": {
@@ -162,7 +162,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "00c03aecc4462c86"
+    "sha256": "4ebd333066666254"
   },
   "allChecksPassed": true
 }

@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-11-28T23:26:07.870Z",
+  "generatedAt": "2026-11-29T00:25:31.957Z",
   "checks": [
     {
       "name": "U1 taban: iki iletim teslim, güvenlik paneli GÜVENLİ, QBER_test < %11",
       "ok": true,
-      "detail": "QBER %1.87 / %2.23, ℓ 124 / 157 bit"
+      "detail": "QBER %1.86 / %2.34, ℓ 116 / 127 bit"
     },
     {
       "name": "U2 enjeksiyon anahtar oturumuna ulaşıyor: fiziksel karanlık-click olasılığı nominalin üstünde",
       "ok": true,
-      "detail": "enjeksiyon sonrası nominalin ×178.7 katı"
+      "detail": "enjeksiyon sonrası nominalin ×364.9 katı"
     },
     {
       "name": "U2 gürültü enjeksiyonu: karar QBER eşiğiyle tutarlı (ölçülen değer raporlanır)",
       "ok": true,
-      "detail": "QBER_test %1.93 → teslim (ℓ=140); hayalet click katkısı %0.096 (410 hayalet click / 214.300 elenmiş bit · atlama 60 km · P_alg 4.69e-2); %11 için gereken gürültü nominalin ×1.9e+4 katı — 60 km'lik atlamalarda sinyal karanlık sayımdan çok güçlü"
+      "detail": "QBER_test %1.93 → teslim (ℓ=113); hayalet click katkısı %0.077 (353 hayalet click / 230.058 elenmiş bit · atlama 60 km · P_alg 4.66e-2); %11 için gereken gürültü nominalin ×1.8e+4 katı — 60 km'lik atlamalarda sinyal karanlık sayımdan çok güçlü"
     },
     {
       "name": "U3 dinleme: oturum iptal (QBER_LIMIT/HOP_QBER), QBER_test ≥ %11",
       "ok": true,
-      "detail": "QBER_test %27.33, kod HOP_QBER"
+      "detail": "QBER_test %24.57, kod HOP_QBER"
     },
     {
       "name": "U3 fail-closed: OTP anahtarı 0 bit, mesaj gönderilmedi (kayıt satırı + panel)",
@@ -29,12 +29,12 @@
     {
       "name": "U3 iptal kaydı KAYIT'ta, güvenlik paneli ALARM",
       "ok": true,
-      "detail": "⛔ İLETİM İPTAL (HOP_QBER): hop #0 QBER_test %27.3 ≥ %11 (k=439 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi"
+      "detail": "⛔ İLETİM İPTAL (HOP_QBER): hop #0 QBER_test %24.6 ≥ %11 (k=460 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi"
     },
     {
       "name": "U4 toparlanma: dinleme kapanınca teslim, panel yeniden GÜVENLİ",
       "ok": true,
-      "detail": "QBER_test %1.93, ℓ 114 bit"
+      "detail": "QBER_test %2.17, ℓ 121 bit"
     },
     {
       "name": "U5 KEY_BUDGET: 147 km tek atlamada oturum iptal, ℓ = 0, anahtar ve mesaj serbest bırakılmadı, panel ALARM",
@@ -50,24 +50,24 @@
   "transmissions": [
     {
       "label": "taban #1",
-      "qber": 0.0187,
+      "qber": 0.018600000000000002,
       "abort": null,
       "alarm": null,
       "safe": true,
       "failClosed": false,
-      "ell": 124,
-      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=124; uçtan uca anahtar 3720 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
+      "ell": 116,
+      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=116; uçtan uca anahtar 3480 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
       "abortLine": null
     },
     {
       "label": "taban #2",
-      "qber": 0.0223,
+      "qber": 0.023399999999999997,
       "abort": null,
       "alarm": null,
       "safe": true,
       "failClosed": false,
-      "ell": 157,
-      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=157; uçtan uca anahtar 4710 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
+      "ell": 127,
+      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=127; uçtan uca anahtar 3810 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
       "abortLine": null
     },
     {
@@ -77,31 +77,31 @@
       "alarm": null,
       "safe": true,
       "failClosed": false,
-      "ell": 140,
-      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=140; uçtan uca anahtar 4200 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
+      "ell": 113,
+      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=113; uçtan uca anahtar 3390 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
       "abortLine": null
     },
     {
       "label": "dinleme",
-      "qber": 0.2733,
+      "qber": 0.2457,
       "abort": "HOP_QBER",
       "alarm": "HOP_QBER",
       "safe": false,
       "failClosed": true,
       "ell": 0,
       "otpLine": "OTP: kanıtlanmış anahtar yok — mesaj şifrelenmedi ve GÖNDERİLMEDİ (bozuk metin teslim edilmez)",
-      "abortLine": "⛔ İLETİM İPTAL (HOP_QBER): hop #0 QBER_test %27.3 ≥ %11 (k=439 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi"
+      "abortLine": "⛔ İLETİM İPTAL (HOP_QBER): hop #0 QBER_test %24.6 ≥ %11 (k=460 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi"
     },
     {
       "label": "dinleme kapalı",
-      "qber": 0.019299999999999998,
+      "qber": 0.0217,
       "abort": null,
       "alarm": null,
       "safe": true,
       "failClosed": false,
-      "ell": 114,
-      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=114; uçtan uca anahtar 3420 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
-      "abortLine": "⛔ İLETİM İPTAL (HOP_QBER): hop #0 QBER_test %27.3 ≥ %11 (k=439 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi"
+      "ell": 121,
+      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=121; uçtan uca anahtar 3630 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
+      "abortLine": "⛔ İLETİM İPTAL (HOP_QBER): hop #0 QBER_test %24.6 ≥ %11 (k=460 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi"
     },
     {
       "label": "Zagreb → Ljubljana",

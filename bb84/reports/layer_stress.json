@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T23:15:40.044Z",
+  "generatedAt": "2026-11-29T00:15:12.478Z",
   "checks": [
     {
       "name": "L1 fiber: mesafe arttıkça verim ZARİFÇE sıfıra iniyor (çökme yok)",
@@ -34,12 +34,12 @@
     {
       "name": "L7 KME: ölçekte churn O(1) (depo boyutundan bağımsız), bellek sınırlı, replay reddi tam",
       "ok": true,
-      "detail": "n=5000: 6.46μs/op, kalan 1000, replay 4000/4000 · n=20000: 6.23μs/op, kalan 16000, replay 4000/4000 · n=80000: 4.33μs/op, kalan 76000, replay 4000/4000 — churn süresi depo boyutundan bağımsız (en büyük/küçük ×1.49), her replay reddedildi, tüketilen anahtar bellekten silindi (depo sınırlı)"
+      "detail": "n=5000: 8.47μs/op, kalan 1000, replay 4000/4000 · n=20000: 6.01μs/op, kalan 16000, replay 4000/4000 · n=80000: 6.24μs/op, kalan 76000, replay 4000/4000 — churn süresi depo boyutundan bağımsız (en büyük/küçük ×1.41), her replay reddedildi, tüketilen anahtar bellekten silindi (depo sınırlı)"
     },
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 kampanya boyunca değişmedi",
       "ok": true,
-      "detail": "SHA-256 00c03aecc4462c86… kampanya öncesi = sonrası. Yedi katman da çekirdeği yalnızca ÇAĞIRDI, hiçbiri değiştirmedi — stres uçtan uca koştu, çekirdek bit düzeyinde aynı"
+      "detail": "SHA-256 4ebd333066666254… kampanya öncesi = sonrası. Yedi katman da çekirdeği yalnızca ÇAĞIRDI, hiçbiri değiştirmedi — stres uçtan uca koştu, çekirdek bit düzeyinde aynı"
     }
   ],
   "L1": {
@@ -308,7 +308,7 @@
       {
         "seeded": 5000,
         "churnOps": 4000,
-        "usPerChurn": 6.46,
+        "usPerChurn": 8.47,
         "finalStoreSize": 1000,
         "destroyed": 4000,
         "replayRejected": 4000
@@ -316,7 +316,7 @@
       {
         "seeded": 20000,
         "churnOps": 4000,
-        "usPerChurn": 6.23,
+        "usPerChurn": 6.01,
         "finalStoreSize": 16000,
         "destroyed": 4000,
         "replayRejected": 4000
@@ -324,17 +324,17 @@
       {
         "seeded": 80000,
         "churnOps": 4000,
-        "usPerChurn": 4.33,
+        "usPerChurn": 6.24,
         "finalStoreSize": 76000,
         "destroyed": 4000,
         "replayRejected": 4000
       }
     ],
-    "usSpread": 1.49
+    "usSpread": 1.41
   },
   "coreIntegrity": {
-    "sha256Before": "00c03aecc4462c86ff3d5429bb47e585299a9d4a1baf43612100bc0339a4b8b1",
-    "sha256After": "00c03aecc4462c86ff3d5429bb47e585299a9d4a1baf43612100bc0339a4b8b1",
+    "sha256Before": "4ebd333066666254d62a44e6468d4f431a07f628c7d8a1fe41a68b9c8dea769a",
+    "sha256After": "4ebd333066666254d62a44e6468d4f431a07f628c7d8a1fe41a68b9c8dea769a",
     "unchanged": true
   },
   "allChecksPassed": true

@@ -2,10 +2,29 @@
 
 Every full `npm test` run since core v5.1 records, at the start of the run, the git commit, whether the working
 tree was clean and the SHA-256 of `bb84/photonnet_core.js` (`ci-reports/npm_test_summary.json`; the 📈 SONUÇLAR tab
-shows the commit). This file lists the runs behind the v5.1–v5.4 revisions, newest first. Since core v5.3 every run also
+shows the commit). This file lists the runs behind the v5.1–v5.6 revisions, newest first. Since core v5.3 every run also
 records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "only the tests changed" can be
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
+
+## Core v5.6 (`dbd3b24`: decoy states in the session, finite-size phase-error bound after Lim et al. 2014)
+
+All new options are opt-in. `core_v56_decoy_test` D1 checks that without `opts.source` the session is bit-identical to v5.5;
+`core_v55_channel_test` V1 still checks the v5.4 default path.
+
+### Full suite (`npm test`)
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run (UTC) |
+|---|---|---|---|---|---|---|
+| `dbd3b24` | core v5.6; new runner item `core_v56_decoy_test.js` (7 checks) | clean | `4ebd3330…ea769a` | `db85c383…5f61a2` (112 files) | **114/114** | 2026-11-29 00:06:05 → 00:22:34 |
+
+### UI scenarios and tools on the `dbd3b24` build (Playwright, Chromium 153)
+
+| Scenario / tool | Result |
+|---|---|
+| `bb84/tools/ts_hybrid_qkd_04.js` | 17/17; S2 at t = −60 s delivered (ℓ 135); S1 spec band observation: outside (1.55 % / 1.59 %) |
+| `bb84/tools/ui_abort_drill.js` | 9/9 |
+| `ell_audit.js`, `test_inventory.js`, `capture_screenshots.js` | regenerated; 660/660 checks in 76 reports |
 
 ## Core v5.5 (`be44dcd`: per-link fiber attenuation, event-level long-distance mode, timing-error and afterpulse terms)
 

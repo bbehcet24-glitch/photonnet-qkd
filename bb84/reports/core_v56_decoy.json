@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-11-29T00:08:08.089Z",
+  "checks": [
+    {
+      "name": "D1 Kaynak verilmezse v5.5 olay modu bit bit aynı (olay örneklemesi + 200 km olay oturumu özeti)",
+      "ok": true,
+      "detail": "olay e24e90d20be0…, oturum 2ecea7ceb533… (DELIVERED)"
+    },
+    {
+      "name": "D2 Lim 2014 sınırları öz-tutarlı: s_Z,1 gerçek tek-foton sayısının altında ve büyük örneklemde ≥ %90'ı; e_X,1 ≥ e_d; φ_Z örneklemle azalıyor; küçük örneklemde ℓ = 0",
+      "ok": true,
+      "detail": "N 1e+10: s_Z,1 / gerçek 0.688, e_X,1 ≤ %50.00, φ_Z ≤ %50.00, ℓ 0 · N 1e+12: s_Z,1 / gerçek 0.941, e_X,1 ≤ %4.38, φ_Z ≤ %4.53, ℓ 111614390 · N 1e+14: s_Z,1 / gerçek 0.966, e_X,1 ≤ %1.39, φ_Z ≤ %1.40, ℓ 14750730912"
+    },
+    {
+      "name": "D3 Decoy oturumu 251,7 km ve 421,1 km'de anahtar teslim ediyor (Boaron 2018 değerleri); e_d < φ_Z < 0,5; darbe başına anahtar ideal tek-foton kaynağından düşük",
+      "ok": true,
+      "detail": "251.7 km: decoy DELIVERED, Z 34152 / X 34485, QBER_X %0.57, φ_Z ≤ %11.30, s_Z,1 ≥ 9708, ℓ 2530, 6.9 s; anahtar/darbe decoy 1.47e-7 < tek-foton 1.81e-6 · 421.1 km: decoy DELIVERED, Z 32948 / X 33201, QBER_X %0.64, φ_Z ≤ %8.83, s_Z,1 ≥ 12458, ℓ 4583, 8686.1 s; anahtar/darbe decoy 2.11e-10 < tek-foton 2.33e-9"
+    },
+    {
+      "name": "D4 Decoy oturumunda dinleme X bazı QBER'iyle yakalanıyor (QBER_LIMIT); yoğunluk sınıfı duyurusu kimlik doğrulamada (değişiklik → AUTH_FAIL)",
+      "ok": true,
+      "detail": "dinleme → QBER_LIMIT (X QBER %26.0); sınıf biti değişti → AUTH_FAIL; temiz → DELIVERED"
+    },
+    {
+      "name": "D5 Geçersiz kaynak seçenekleri oturumu başlatmıyor; geçerli olan kabul ediliyor",
+      "ok": true,
+      "detail": "darbe modunda decoy: red · μ1 ≤ μ2 + μ3: red · p toplamı 0,9: red · pZ = 1: red · tür 'laser': red · epsPE = 0: red · epsPA = 1: red · geçerli: kabul"
+    },
+    {
+      "name": "D6 Sınır kenarları fail-closed: γ tanımsızken φ_Z = 0,5 ve ℓ = 0; NaN girdide ℓ = 0; gözlenen X hatası sıfırken φ_Z ≥ 10⁻³",
+      "ok": true,
+      "detail": "ε_sec 0,9 → φ_Z 0.5, ℓ 0; NaN girdi → ℓ 0; m_X = 0 → e_X,1 0, φ_Z ≤ %1.81 (s_X,1 ≥ 10744)"
+    },
+    {
+      "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "4ebd333066666254…"
+    }
+  ],
+  "passed": 7,
+  "total": 7
+}
