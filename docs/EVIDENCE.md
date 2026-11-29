@@ -7,6 +7,35 @@ records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
 
+## GitHub Actions runs, 23–29 Nov 2026
+
+Read from the public Actions pages of the repository on 2026-11-29 (logged-out view; logs need sign-in, so per-step output was not
+read). Workflow: `production-pipeline.yml`. Pushes that arrive while a run is in progress cancel it
+(`concurrency: cancel-in-progress: true`); the newer run then covers the cancelled commit.
+
+| Run | # | Event | Commit | Conclusion | Duration |
+|---|---|---|---|---|---|
+| 46295528785 | 118 | push | `5206493` (core v5.9 + reports) | in progress when read | — |
+| 46283837384 | 117 | push | `5237a19` (Micius reproduction) | **success** | 16 m 10 s |
+| 46282504613 | 116 | push | `980d6dd` (evidence for core v5.8) | cancelled (superseded by #117; `980d6dd` is an ancestor of `5237a19`) | 14 m 16 s |
+| 46263868602 | 115 | push | `f6c40b9` (network planner prototype) | **success** | 18 m 27 s |
+| 46260061601 | 114 | push | `4f8eae4` (evidence for core v5.7; core v5.7 itself is `8939607`, pushed with it) | **success** | 17 m 23 s |
+| 46259867297 | 113 | schedule | — | cancelled (superseded by #114) | 2 m 32 s |
+| 46254687687 | 112 | push | `51a6ae0` (Lim 2014 stress test) | **success** | 21 m 30 s |
+| 46250315975 | 111 | push | `c1c8d59` (Lim 2014 reproduction) | **success** | 16 m 48 s |
+| 46245375093 | 110 | push | `44c6573` (junit-report, setup-python → Node 24) | **success** | 16 m 35 s |
+| 46239918486 | 109 | push | `fd2aa88` | **success** (see the v5.6 UI section) | 16 m 59 s |
+| 46210170607 | 108 | workflow_dispatch | — | **success** | 17 m 53 s |
+| 46207356658 | 107 | push | `2dac625` (Boaron reproduction wording) | **success** | 22 m 44 s |
+| 45172596537 | 98 | push | `236a267` (product title) | **success** | 16 m 32 s |
+| 45169091528 | 97 | push | `1054d48` (checkout, setup-node, upload-artifact → Node 24) | **success** | 21 m 50 s |
+| 44897487726 | 94 | schedule (2026-11-21) | — | **failure**; cause not read (logs need sign-in) | 17 m 57 s |
+
+Run 110 (`44c6573`): gates 1, 2, 3a (3 m 57 s), 3b ephemeral, 3c, 3d and 5 (`npm test`, 16 m 8 s) green; gate 3b (external) and gate 4
+skipped (`gh run watch` on the user's machine). The public run page shows no annotations, in particular no Node.js 20 deprecation
+notice, after `44c6573` moved `action-junit-report` and `setup-python` to their Node 24 releases. `download-artifact@v4`, used only by
+gate 4, was not exercised in this run. Scheduled runs #95–#106 (22–28 Nov) succeeded; #94 is the only failure on the first page of runs.
+
 ## Core v5.9 (`db8d79a`: satellite downlink options; `b16a0b0`: Micius rerun; `bb41078`: planner certificate)
 
 `db8d79a` adds opt-in angular pointing and seeing-limited receiver coupling to `SatelliteDownlinkChannel` and a slant-path Fried
@@ -177,8 +206,8 @@ fingerprint is unchanged (`6b874b6c…197cfc`), so the version name stays v5.4 (
 
 ### GitHub Actions
 
-The Actions runs for `1054d48` (Node 24 action versions), `236a267` (product title) and `ee56074` have not been
-seen here yet (no API access).
+`1054d48` and `236a267`: see "GitHub Actions runs, 23–29 Nov 2026" above (both success). A push run for `ee56074` does
+not appear on the first page of runs; its evidence commit `676defe` ran as #100 (success, 16 m 40 s).
 
 ## Core v5.4 (reviewer, after v5.3: encrypt-then-MAC, ε of the MAC, inventory arithmetic)
 
