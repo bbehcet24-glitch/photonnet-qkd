@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T01:42:41.317Z",
+  "generatedAt": "2026-11-29T11:31:23.143Z",
   "checks": [
     {
       "name": "(A) SE_gerekli tersi emissionDetectabilityCheck ile birebir tutarlı (tespit ⟺ SE < SE_gerekli)",
@@ -84,7 +84,7 @@
     {
       "name": "ÇEKİRDEĞE VE YENİDEN KULLANILAN MODÜLLERE DOKUNULMADI",
       "ok": true,
-      "detail": "8 dosyanın SHA-256'sı öncesi=sonrası ✓ · doğrudan core import yok ✓ · core=6596a516eda82a53… ✓"
+      "detail": "8 dosyanın SHA-256'sı öncesi=sonrası ✓ · doğrudan core import yok ✓ · core=d141cef67f152d3e… ✓"
     }
   ],
   "seRequired": {
@@ -231,7 +231,7 @@
   "integrity": {
     "unchanged": true,
     "noCoreImport": true,
-    "coreSha256": "6596a516eda82a53ba76222e9801af7321afb3be1fef0829f73aae8e4e841d3c"
+    "coreSha256": "d141cef67f152d3ed3d7cb8edca2dceed010f92a7e77097231ebf09563534d19"
   },
   "allChecksPassed": true
 }

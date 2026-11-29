@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-11-29T11:33:24.573Z",
+  "checks": [
+    {
+      "name": "A1 Ard-darbe kapalıyken ve decoy dışı yolda v5.6 ile bit bit aynı (decoy örneklemesi, 50 km decoy oturumu, tek-foton olay modu ard-darbeli)",
+      "ok": true,
+      "detail": "R1 aynı (8edeb28db3…) · R2 aynı (b6cf20b02f…) · R3 aynı (e24e90d20b…) · oturum DELIVERED"
+    },
+    {
+      "name": "A2 Ard-darbe oranı üç sınıfta da afterpulseProb · (Σ p_k tıklama_k + karanlık) (|z| < 5); v5.6'nın sınıfa bağlı hipotezi vakum sınıfında reddediliyor (|z| > 5)",
+      "ok": true,
+      "detail": "beklenen 0.629 % · sınıf 1 (μ 0.5): 10290/1630993 = 0.631 % (z 0.3; v5.6 hipotezi z -58.5) · sınıf 2 (μ 0.1): 7478/1196360 = 0.625 % (z -0.5; v5.6 hipotezi z 84.1) · sınıf 3 (μ 0): 5293/840330 = 0.630 % (z 0.1; v5.6 hipotezi z 49452.4)"
+    },
+    {
+      "name": "A3 150 km'de (seyrek tıklama) toplam ard-darbe sayısı v5.6 modelinin beklenen toplamıyla uyumlu (|z| < 5): bütçe aynı, dağılım sınıftan bağımsız",
+      "ok": true,
+      "detail": "toplam 1518, v5.6 beklenen 1565 (z -1.18)"
+    },
+    {
+      "name": "A4 Decoy + ard-darbe (%2) oturumu teslim ediyor; φ_Z ∈ (0, 0,5), ℓ > 0",
+      "ok": true,
+      "detail": "DELIVERED OK; φ_Z %7.04, ℓ 23836, ard-darbe tıklaması 9954"
+    },
+    {
+      "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "d141cef67f152d3e…"
+    }
+  ],
+  "passed": 5,
+  "total": 5
+}

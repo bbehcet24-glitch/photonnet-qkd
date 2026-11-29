@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T01:50:07.384Z",
+  "generatedAt": "2026-11-29T11:38:26.976Z",
   "checks": [
     {
       "name": "(A) mTLS ÖN-KOŞULU (YENİ kafes): kalkanlama hedefi karşılanıyor → el sıkışmaya İZİN VERİLİR",
@@ -29,7 +29,7 @@
     {
       "name": "ÇEKİRDEĞE DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 6596a516eda82a53… öncesi = sonrası"
+      "detail": "SHA-256 d141cef67f152d3e… öncesi = sonrası"
     }
   ],
   "mtlsNew": {
@@ -170,7 +170,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "6596a516eda82a53"
+    "sha256": "d141cef67f152d3e"
   },
   "allChecksPassed": true
 }

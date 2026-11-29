@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T01:45:15.410Z",
+  "generatedAt": "2026-11-29T11:33:56.288Z",
   "checks": [
     {
       "name": "(A) TEMEL SIFIRLAMA: 30 gün dolunca epochLocalCount 0'a ÇEKİLİR (yeni kayıt EKLENDİKTEN sonraki değeriyle), epochIndex artar, lifetimeCount (BigInt) İKİSİNİN TOPLAMINI korur",
@@ -34,7 +34,7 @@
     {
       "name": "ÇEKİRDEĞE DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 6596a516eda82a53… öncesi = sonrası"
+      "detail": "SHA-256 d141cef67f152d3e… öncesi = sonrası"
     }
   ],
   "epochDurationS": 2592000,
@@ -99,7 +99,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "6596a516eda82a53"
+    "sha256": "d141cef67f152d3e"
   },
   "allChecksPassed": true
 }

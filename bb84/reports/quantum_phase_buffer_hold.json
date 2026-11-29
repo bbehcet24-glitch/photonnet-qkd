@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T01:51:06.493Z",
+  "generatedAt": "2026-11-29T11:39:40.642Z",
   "checks": [
     {
       "name": "B1 Eski algoritma hiç darbe tutmuyor ve eşik üstü darbelerin hepsini gönderiyor; düzeltilmiş tampon bunların büyük kısmını tutuyor (kalan: izleme gecikmesi, bkz. B3)",
@@ -39,7 +39,7 @@
     {
       "name": "Çekirdek değişmedi (photonnet_core.js SHA-256)",
       "ok": true,
-      "detail": "6596a516eda82a53…"
+      "detail": "d141cef67f152d3e…"
     }
   ],
   "passed": 8,

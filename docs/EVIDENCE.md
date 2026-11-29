@@ -2,10 +2,38 @@
 
 Every full `npm test` run since core v5.1 records, at the start of the run, the git commit, whether the working
 tree was clean and the SHA-256 of `bb84/photonnet_core.js` (`ci-reports/npm_test_summary.json`; the 📈 SONUÇLAR tab
-shows the commit). This file lists the runs behind the v5.1–v5.6 revisions, newest first. Since core v5.3 every run also
+shows the commit). This file lists the runs behind the v5.1–v5.7 revisions, newest first. Since core v5.3 every run also
 records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "only the tests changed" can be
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
+
+## Core v5.7 (`8939607`: class-independent afterpulses in the decoy sampler)
+
+The Lim 2014 stress test (`docs/LIM2014_STRESS.md`) showed that the v5.6 decoy sampler drew afterpulses in proportion to the
+click probability of the pulse's own intensity class, which breaks the decoy assumption. v5.7 draws them class-independently.
+Protocol fingerprint `781b591b…be8227` → `f2fed409…f48efc`, core file `6596a516…841d3c` → `d141cef6…534d19`. With
+`afterpulseProb` = 0 (the default) and outside the decoy path the session is bit-identical to v5.6 (`core_v57_afterpulse_test` A1).
+
+### Full suite (`npm test`)
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run (UTC) |
+|---|---|---|---|---|---|---|
+| `8939607` | core v5.7; new runner item `core_v57_afterpulse_test.js` (5 checks); pinned tests moved to the new core hash | clean | `d141cef6…534d19` | `e9d718fe…25db4a` (113 files) | **114/115** | 2026-11-29 11:31:19 → 11:52:08 |
+| (`8939607` content, before commit) | same files, uncommitted | dirty | `d141cef6…534d19` | — | **115/115** | 2026-11-29, 21.3 min |
+
+The one failure in the clean run is a timing check in `state_poisoning_drill.js` ("old KME dec cost O(n)"): it requires the
+old store's decryption time to grow at least 0.4× as fast as the store (60× store → ≥ 24×); under the parallel test load it
+measured 22.2×. The drill does not use the core's decoy sampler, it passed in the pre-commit run, and it passed 3 of 3 times
+when run alone on the same tree. The check is load-sensitive; it was not changed. `docs/TEST_INVENTORY.md` shows this run as it was.
+
+### UI scenarios and tools on the `8939607` build (Playwright, Chromium 153)
+
+| Scenario / tool | Result |
+|---|---|
+| `bb84/tools/ui_advanced_channel.js` | 4/4; decoy + 0.17 dB/km on the default 31-hop route delivered (ℓ 2111, φ_Z ≤ 13.0 %, 15.6 s) |
+| `bb84/tools/ts_hybrid_qkd_04.js` | 17/17; S2 at t = −60 s delivered (ℓ 121); S1 spec band observation: inside (1.47 % / 1.46 %) |
+| `bb84/tools/ui_abort_drill.js` | 9/9 |
+| `ell_audit.js`, `test_inventory.js`, `capture_screenshots.js` | regenerated; 676/676 checks in 80 reports |
 
 ## Core v5.6, UI only (`4f13425`: advanced channel drawer, readable criteria cards, active route focus)
 

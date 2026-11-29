@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T02:09:10.226Z",
+  "generatedAt": "2026-11-29T11:54:39.015Z",
   "checks": [
     {
       "name": "A1 Varsayılan: düğme 'varsayılan', iletim teslim, kayıtta GELİŞMİŞ KANAL satırı yok",
@@ -14,7 +14,7 @@
     {
       "name": "A3 Decoy + 0,17 dB/km: teslim; kriterde decoy + Lim 2014 φ_Z, ℓ > 0; kayıtta GELİŞMİŞ KANAL satırı",
       "ok": true,
-      "detail": "ℓ = 2017 bit, φ_Z ≤ %13.0, 14.5 s"
+      "detail": "ℓ = 2111 bit, φ_Z ≤ %13.0, 15.6 s"
     },
     {
       "name": "A4 Sayfada JavaScript hatası yok",

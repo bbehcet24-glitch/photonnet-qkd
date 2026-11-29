@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T01:42:41.900Z",
+  "generatedAt": "2026-11-29T11:31:23.911Z",
   "checks": [
     {
       "name": "(A) TAHRİFAT TESPİTİ: WC kanalı ~%0 kaçırır (v5.2'ye kadarki çekirdek MAC %41)",
@@ -34,7 +34,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 6596a516eda82a53… öncesi = sonrası — düzeltme KATMANDA (authenticated_channel), çekirdek sabit"
+      "detail": "SHA-256 d141cef67f152d3e… öncesi = sonrası — düzeltme KATMANDA (authenticated_channel), çekirdek sabit"
     }
   ],
   "tamper": {
@@ -69,7 +69,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "6596a516eda82a53"
+    "sha256": "d141cef67f152d3e"
   },
   "allChecksPassed": true
 }
