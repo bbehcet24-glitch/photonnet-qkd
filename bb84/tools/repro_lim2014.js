@@ -18,7 +18,7 @@
  * Kanal modeli (makaledeki gibi, beklenen değerler; istatistiksel dalgalanma yok):
  *   D_k = 1 − (1 − 2 p_dc) e^(−η_sys μ_k),  R_k = D_k (1 + p_ap),
  *   e_k = p_dc + e_mis (1 − e^(−η_sys μ_k)) + p_ap D_k / 2   (hatalı tıklama olasılığı; e_mis teriminde makale η_ch yazıyor,
- *         η_sys kullanıldı — η_ch ile QBER tabanı ≈ %5 olur ve n = 10⁴ ancak ≈ 44 km'ye ulaşır; bkz. rapor)
+ *         η_sys kullanıldı — η_ch ile QBER tabanı ≈ %5 olur ve n = 10⁴ hiçbir mesafede anahtar vermez; bkz. rapor)
  * Çekirdek anahtar bazına Z, test bazına X diyor (makalede tersi; formüller simetrik).
  *
  * İki sınır hesaplanır: (a) çekirdek (γ φ'de, sabit nokta — v5.6'nın bilinçli, daha temkinli sapması); (b) makalenin
@@ -86,9 +86,10 @@ function rate(L, x, s, which) {
     if (Math.abs(Math.log(next / eps)) < 1e-3) break;
     eps = next;
   }
-  // score: optimizasyon hedefi. ℓ > 0 iken R; değilse kırpılmamış ℓ_raw / N (negatif) — sınırın ötesinde de bir eğim verir,
-  // böylece optimizasyon R = 0 düzlüğünde takılmaz. Raporlanan oran yalnız R (ℓ > 0).
-  return { R: ell > 0 ? ell / c.N : 0, score: ell > 0 ? ell / c.N : raw / c.N, ell, N: c.N, phiZ: db ? db.phiZ : 0.5, eObs: c.eObs, eps: usedEps };
+  // score: optimizasyon hedefi. ℓ ≥ 1 iken R; değilse (ℓ_raw − 1) / N (negatif) — sınırın ötesinde de bir eğim verir,
+  // böylece optimizasyon R = 0 düzlüğünde takılmaz. ℓ_raw ∈ (0, 1) iken ℓ = 0 olduğu için skor da negatif olmalı (ilk
+  // sürümde raw / N pozitifti ve anahtarsız noktaları "R > 0" saydırıyordu). Raporlanan oran yalnız R (ℓ ≥ 1).
+  return { R: ell > 0 ? ell / c.N : 0, score: ell > 0 ? ell / c.N : (raw - 1) / c.N, ell, N: c.N, phiZ: db ? db.phiZ : 0.5, eObs: c.eObs, eps: usedEps };
 }
 
 // ── Deterministik optimizasyon: kaba ızgara + çok-başlangıçlı koordinat inişi (log-uzayda adımlar) ──
@@ -140,6 +141,10 @@ function maxKm(s, which) {
   return lo;
 }
 
+// lim2014_stress.js aynı model ve optimizasyonu kullanır (tasarım-anı ayarları); require edilince rapor üretilmez.
+module.exports = { PAR, counts, rate, optimize, maxKm };
+if (require.main !== module) return;
+
 const t0 = Date.now();
 const S = [4, 5, 6, 7, 8, 9];
 const KMS = Array.from({ length: 41 }, (_, i) => i * 5);
@@ -161,7 +166,7 @@ const maxKmN4pZ03 = { core: maxKm(4, "core"), lim: maxKm(4, "lim") };
 BOUNDS.pZ[0] = pZLo;
 // Model notu: e_mis teriminde η_ch kullanılsaydı
 EMIS_ETA_CH = true;
-const etaCh = { maxKmN4: maxKm(4, "lim"), R9at100: optimize(100, 9, "lim", null).R };
+const etaCh = { keyN4At0km: optimize(0, 4, "lim", null).R > 0, maxKmN4: maxKm(4, "lim"), R9at100: optimize(100, 9, "lim", null).R };
 EMIS_ETA_CH = false;
 
 const out = { generatedAt: new Date().toISOString(), source: SOURCE, parameters: PAR, claims: CLAIMS, seconds: (Date.now() - t0) / 1000,
@@ -193,22 +198,28 @@ let md = `# Reproduction: Lim et al. 2014 (decoy-state finite-key bounds)\n\n` +
   `**Two bounds.** *Core*: v5.6 evaluates γ at the phase-error bound itself (fixed point), a deliberate, more conservative departure from the paper. ` +
   `*Paper's formula*: γ evaluated at the observed rate b, computed in this tool only, to separate the effect of that choice.\n\n` +
   `**Model note.** The paper writes e_k = p_dc + e_mis[1 − exp(−η_ch k)] + p_ap D_k/2. With η_ch the misalignment term is about 10·e_mis = 5 % of ` +
-  `the click probability (η_Bob = 0.1), a 5 % QBER floor; then the paper's formula reaches only ${f1(etaCh.maxKmN4)} km with n = 10⁴ and R(10⁹) at ` +
+  `the click probability (η_Bob = 0.1), a 5 % QBER floor; then ${etaCh.keyN4At0km ? `the paper's formula reaches only ${f1(etaCh.maxKmN4)} km with n = 10⁴` : "n = 10⁴ gives no key at any distance"} and R(10⁹) at ` +
   `100 km falls ${(at("lim", 9, 100) / etaCh.R9at100).toFixed(1)}-fold, which cannot match the paper's text or Fig. 1. So η_sys = η_ch·η_Bob is used; R_k = D_k(1 + p_ap) (the paper prints "p_pa").\n\n` +
   `## The three stated results\n\n| Claim in the paper | Paper | Paper's formula | Core (fixed-point γ) |\n|---|---|---|---|\n` +
   `| C1 Maximum distance with n = 10⁴ | ${CLAIMS.maxKmN4} km | ${f1(maxDist.lim[4])} km (${pc(maxDist.lim[4], CLAIMS.maxKmN4)}) | ${f1(maxDist.core[4])} km (${pc(maxDist.core[4], CLAIMS.maxKmN4)}) |\n` +
   `| C2 R(10⁹) / R(10⁷) at 100 km | ≈ ${CLAIMS.ratio100km} | ${ratio100.lim.toFixed(2)} | ${ratio100.core.toFixed(2)} |\n` +
   `| C3 Only slight differences among 10⁷, 10⁸, 10⁹ (on the paper's log axis) | qualitative | R(10⁹)/R(10⁸) at 100 km = ${ratio100_8.lim.toFixed(2)} | ${ratio100_8.core.toFixed(2)} |\n\n` +
-  `**Reading.** With the model as printed, all three results are reproduced. C1: the paper's formula reaches ${f1(maxDist.lim[4])} km with ` +
-  `n = 10⁴ (paper: ${CLAIMS.maxKmN4} km). C2: ${ratio100.lim.toFixed(2)} against ≈ ${CLAIMS.ratio100km}. C3: R(10⁹)/R(10⁸) = ${ratio100_8.lim.toFixed(2)} ` +
-  `at 100 km, a small step on a log axis. The core's fixed-point γ costs ${f1(maxDist.lim[4] - maxDist.core[4])} km at n = 10⁴ ` +
-  `(${f1(maxDist.core[4])} km) and less than 1 km from 10⁶ up; it is never more optimistic than the paper's formula (check L1).\n\n` +
-  `**What the agreement depends on.** (1) The n = 10⁴ edge is reached with a very small key-basis probability (pZ near the lower bound; ` +
-  `the large test basis then pins the phase error). With pZ ≥ 0.3 the paper's formula stops at ${f1(maxKmN4pZ03.lim)} km (core ${f1(maxKmN4pZ03.core)} km). (2) The optimiser: an earlier version of this tool that only searched where ℓ > 0 stopped at 106 km, an ` +
-  `optimiser artefact, not a property of the bound. (3) The afterpulse error term: C1 is sensitive to it, so this test has power. ` +
+  `**Reading.** With the model as printed, C2 and C3 are reproduced and C1 falls short. C1: the paper's formula reaches ` +
+  `${f1(maxDist.lim[4])} km with n = 10⁴ (paper: ${CLAIMS.maxKmN4} km, ${pc(maxDist.lim[4], CLAIMS.maxKmN4)}). C2: ${ratio100.lim.toFixed(2)} ` +
+  `against ≈ ${CLAIMS.ratio100km}. C3: R(10⁹)/R(10⁸) = ${ratio100_8.lim.toFixed(2)} at 100 km, a small step on a log axis. The core's ` +
+  `fixed-point γ costs ${f1(maxDist.lim[4] - maxDist.core[4])} km at n = 10⁴ (${f1(maxDist.core[4])} km) and less than 1 km from 10⁶ up; ` +
+  `it is never more optimistic than the paper's formula (check L1).\n\n` +
+  `**Afterpulse error weight.** C1 and C2 both depend on how many errors afterpulse clicks add: ` +
   sweep.map((r) => `w = ${r.w} gives ${f1(r.maxKmN4.lim)} km and C2 = ${r.ratio100.lim.toFixed(2)}`).join("; ") +
-  ` (w is the weight of p_ap·D_k in e_k; printed w = 1/2 gives ${f1(maxDist.lim[4])} km and ${ratio100.lim.toFixed(2)}). The paper does not give ` +
-  `the values behind its figure, so the comparison is limited to the three numbers its text states.\n\n` +
+  ` (w is the weight of p_ap·D_k in e_k; printed w = 1/2 gives ${f1(maxDist.lim[4])} km and ${ratio100.lim.toFixed(2)}). A weight near 0.35 ` +
+  `reproduces both stated numbers. That is a parameter calibration (model fit), not a confirmation: the paper prints w = 1/2 and says ` +
+  `nothing else about it.\n\n` +
+  `**What C1 depends on.** (1) The n = 10⁴ edge is a cliff: ℓ is still a few dozen bits just before it, with a very small key-basis ` +
+  `probability (about 0.02) so that the large test basis pins the phase error. With pZ ≥ 0.3 the paper's formula stops at ` +
+  `${f1(maxKmN4pZ03.lim)} km (core ${f1(maxKmN4pZ03.core)} km). (2) The optimiser. Two earlier versions of this tool were wrong in ` +
+  `opposite directions: one searched only where ℓ > 0 and stopped at 106 km; the next counted points with 0 < ℓ_raw < 1 (ℓ = 0) as key ` +
+  `and reported 135.3 km. The paper does not give its optimiser or the values behind its figure, so the comparison is limited to the ` +
+  `three numbers its text states.\n\n` +
   `## Maximum distance by block size (R > 0)\n\n| Block n | Core (km) | Paper's formula (km) |\n|---|---|---|\n` +
   S.map((s) => `| 10^${s} | ${f1(maxDist.core[s])} | ${f1(maxDist.lim[s])} |`).join("\n") +
   `\n\n## Secret key rate per pulse (core)\n\n| L (km) | ` + S.map((s) => `10^${s}`).join(" | ") + ` |\n|---|` + S.map(() => "---|").join("") + `\n` +
