@@ -57,6 +57,8 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v5.6 | dbd3b24 | 2026-11-29 | `4ebd3330…ea769a` | `781b591b…be8227` | algoritma (isteğe bağlı decoy kaynağı; varsayılan ve v5.5 olay modu aynı) |
 | v5.6 | 4f13425 | 2026-11-29 | `6596a516…841d3c` | `781b591b…be8227` | yalnız arayüz (sürüm adı değişmedi) |
 | v5.7 | 8939607 | 2026-11-29 | `d141cef6…534d19` | `f2fed409…f48efc` | algoritma (decoy örnekleyicisinde sınıftan bağımsız ard-darbe; varsayılan davranış v5.6 ile aynı) |
+| v5.8 | f36d960 | 2026-11-29 | `b5fd9cf5…3231ab` | `62ca682b…374794` | algoritma (routeHopChannels: bağlantı dalga boyu; tamamı 1550 nm rotalar v5.7 ile aynı) |
+| v5.8 | f163303 | 2026-11-29 | `4970cfde…5f98d1` | `62ca682b…374794` | yalnız arayüz (atlama kuralı ⌈km / 60⌉; sürüm adı değişmedi) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);

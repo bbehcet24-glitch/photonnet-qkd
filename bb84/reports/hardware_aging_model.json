@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T11:35:35.398Z",
+  "generatedAt": "2026-11-29T13:20:53.287Z",
   "checks": [
     {
       "name": "(A) ANAHTAR KAPALI: enabled=false (veya cycles=0) → nominal değerlendirme AYNEN döner (sıfır fark)",
@@ -39,7 +39,7 @@
     {
       "name": "ÇEKİRDEĞE DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 d141cef67f152d3e… öncesi = sonrası"
+      "detail": "SHA-256 4970cfde2b082a65… öncesi = sonrası"
     }
   ],
   "nominal": {
@@ -2552,7 +2552,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "d141cef67f152d3e"
+    "sha256": "4970cfde2b082a65"
   },
   "allChecksPassed": true
 }

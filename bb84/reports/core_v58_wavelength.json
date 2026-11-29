@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-11-29T13:18:49.122Z",
+  "checks": [
+    {
+      "name": "W1 Tamamı 1550 nm rotada her atlama null ve oturum v5.7 ile bit bit aynı (85 km/1, 452 km/8 null dizisiyle, 180 km/3)",
+      "ok": true,
+      "detail": "85 km/1: aynı (b1ad8c92bb…) · 452 km/8: aynı (7ce59717f2…) · 180 km/3: aynı (db01719979…)"
+    },
+    {
+      "name": "W2 Bölme aritmetiği: elle hesaplanmış örnekler (sınırı kesen atlama, baseDbPerKm) ve 200 rastgele rotada fazla toplamı korunuyor, atlamalar eşit",
+      "ok": true,
+      "detail": "[100 km 1550 + 50 km 1310] / 3 → null, null, +7.50 dB · [70 + 50 km 850] / 2 → null, +115.0 dB · en büyük göreli hata 2.3e-15"
+    },
+    {
+      "name": "W3 Oturumda 1310 nm parçalı atlamanın kaybı routeHopChannels'ın lossDb'si, 1550 nm atlamalarda varsayılan; sinyal tıklama oranı 10^(−fazla/10) (|z| < 5)",
+      "ok": true,
+      "detail": "atlama kayıpları varsayılan / varsayılan / 17.76 dB · oran 0.1775, beklenen 0.1778 (z -0.69) · DELIVERED"
+    },
+    {
+      "name": "W4 850 nm'lik parça atlamayı 127 dB'ye çıkarıyor: oturum anahtar üretmeden duruyor (fail-closed)",
+      "ok": true,
+      "detail": "atlama 1: 127.3 dB → ABORTED KEY_BUDGET"
+    },
+    {
+      "name": "W5 Geçersiz girdi fail-closed (istisna)",
+      "ok": true,
+      "detail": "nm 1000: red · boş rota: red · km −5: red · nHops 2,5: red · nHops 0: red"
+    },
+    {
+      "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "4970cfde2b082a65…"
+    }
+  ],
+  "passed": 6,
+  "total": 6
+}

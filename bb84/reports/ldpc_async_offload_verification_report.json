@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-29T11:37:33.728Z",
-  "coreShaVerified": "d141cef67f152d3ed3d7cb8edca2dceed010f92a7e77097231ebf09563534d19",
+  "generatedAt": "2026-11-29T13:22:49.701Z",
+  "coreShaVerified": "4970cfde2b082a65734474a76be28a6e828f542c9562f6733a2367d01b5f98d1",
   "tests": {
     "behavioralEquivalence": {
       "n": 20000,
@@ -15,19 +15,19 @@
       "n": 150000,
       "qberTarget": 0.03,
       "seed": 990002,
-      "originalSyncDispatchMs": 11068,
-      "nonBlockingDispatchMs": 251,
-      "dispatchRatioPct": 2.27,
-      "ldpcWorkerRoundTripMs": 11209,
+      "originalSyncDispatchMs": 11637,
+      "nonBlockingDispatchMs": 293,
+      "dispatchRatioPct": 2.52,
+      "ldpcWorkerRoundTripMs": 12689,
       "settled": true,
       "ldpcDiffs": [],
       "pass": true
     },
     "coreNativeOffload": {
       "n": 150000,
-      "skippedDispatchMs": 248,
+      "skippedDispatchMs": 216,
       "skippedStatus": "skipped",
-      "hookDispatchMs": 218,
+      "hookDispatchMs": 343,
       "pendingAtReturn": true,
       "settled": true,
       "finalStatus": "done",

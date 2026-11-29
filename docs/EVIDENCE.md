@@ -2,10 +2,37 @@
 
 Every full `npm test` run since core v5.1 records, at the start of the run, the git commit, whether the working
 tree was clean and the SHA-256 of `bb84/photonnet_core.js` (`ci-reports/npm_test_summary.json`; the 📈 SONUÇLAR tab
-shows the commit). This file lists the runs behind the v5.1–v5.7 revisions, newest first. Since core v5.3 every run also
+shows the commit). This file lists the runs behind the v5.1–v5.8 revisions, newest first. Since core v5.3 every run also
 records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "only the tests changed" can be
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
+
+## Core v5.8 (`f36d960`: link wavelength in the session; `f163303`: hop rule, UI only; `0ae2069`: planner)
+
+`f36d960` adds `routeHopChannels`: each link's wavelength reaches the session (all-1550 nm routes bit-identical to v5.7,
+`core_v58_wavelength_test` W1). `f163303` splits every route into hops of at most 60 km (UI only; protocol fingerprint unchanged).
+`0ae2069` changes only the planner tool. Protocol fingerprint `f2fed409…f48efc` → `62ca682b…374794`; core file `d141cef6…534d19` →
+`b5fd9cf5…3231ab` (`f36d960`) → `4970cfde…5f98d1` (`f163303`).
+
+### Full suite (`npm test`)
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run (UTC) |
+|---|---|---|---|---|---|---|
+| `0ae2069` | core v5.8 + hop rule + planner; new runner item `core_v58_wavelength_test.js` (6 checks) | clean | `4970cfde…5f98d1` | `4c851a06…f9537d` (114 files) | **116/116** | 2026-11-29 13:16:42 → 13:37:05 |
+
+### UI scenarios and tools on the `0ae2069` build (Playwright, Chromium 153)
+
+| Scenario / tool | Result |
+|---|---|
+| `bb84/tools/ui_advanced_channel.js` | 4/4; A3 now IST→ADA (all 1550 nm): decoy + 0.17 dB/km delivered (ℓ 652, φ_Z ≤ 12.9 %, 9.4 s) |
+| `bb84/tools/ts_hybrid_qkd_04.js` | 17/17; S3 terrestrial now IST→ADA (InGaAs delivered, ℓ 113); S6 ZAG→LJU with InGaAs → KEY_BUDGET; S1 spec band observation: outside (1.61 % / 1.49 %) |
+| `bb84/tools/ui_abort_drill.js` | all checks; U5 ZAG→LJU with InGaAs → KEY_BUDGET (3/3 hops) |
+| `ell_audit.js`, `test_inventory.js`, `capture_screenshots.js` | regenerated; 687/687 checks in 82 reports |
+
+Why S3, A3, S6 and U5 changed: with v5.8 the default IST→BAG route's last 10 hops cross the 1310 nm GAZ–BAG link, where InGaAs
+and the drawer's decoy budget no longer collect a key (fail-closed `KEY_BUDGET`, not a false alarm); with the new hop rule
+ZAG→LJU (147 km, 1310 nm) runs as 3 × 49 km and delivers with SNSPDs. The criteria did not change; the routes or the detector
+were chosen so that each check still tests what it was written for.
 
 ## Core v5.7 (`8939607`: class-independent afterpulses in the decoy sampler)
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T11:40:18.804Z",
+  "generatedAt": "2026-11-29T13:25:39.374Z",
   "checks": [
     {
       "name": "(A) TEMİZ HAT: QBER optik hizasızlık tabanına (eDetect ~%1) oturuyor, anahtar güvenli",
@@ -24,7 +24,7 @@
     {
       "name": "(E) QRNG SEAM: Alice baz/bit enjekte edilebilir kaynaktan (mulberry32 DEĞİL); QBER RNG'den bağımsız",
       "ok": true,
-      "detail": "üç farklı QRNG kaynağı (tohumlu-101/202 + crypto.randomBytes) → QBER %1.26/%0.98/%1.27 (yayılım %0.30). QBER RNG seçiminden DEĞİL fizikten geliyor. Anahtar seçimi crypto entropiden (üretimde donanım QRNG buraya takılır); mulberry32 yalnız fiziksel gürültü için"
+      "detail": "üç farklı QRNG kaynağı (tohumlu-101/202 + crypto.randomBytes) → QBER %1.26/%0.98/%1.32 (yayılım %0.34). QBER RNG seçiminden DEĞİL fizikten geliyor. Anahtar seçimi crypto entropiden (üretimde donanım QRNG buraya takılır); mulberry32 yalnız fiziksel gürültü için"
     },
     {
       "name": "(F) FAZ 0 KÖPRÜSÜ: distile bitler KME route export biçimine paketlenip ETSI-014 ucuna takılabiliyor",
@@ -34,7 +34,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 d141cef67f152d3e… öncesi = sonrası — köprü bağımsız L(acq), yalnız mulberry32 fizik için"
+      "detail": "SHA-256 4970cfde2b082a65… öncesi = sonrası — köprü bağımsız L(acq), yalnız mulberry32 fizik için"
     }
   ],
   "clean": {
@@ -122,16 +122,16 @@
   "qrngSeam": {
     "seed101": 1.26,
     "seed202": 0.98,
-    "crypto": 1.27,
-    "spread": 0.3
+    "crypto": 1.32,
+    "spread": 0.34
   },
   "kmeBridge": {
     "keys": 34,
-    "sample": "6b2dd1df"
+    "sample": "15a42d40"
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "d141cef67f152d3e"
+    "sha256": "4970cfde2b082a65"
   },
   "params": {
     "pulses": 200000,

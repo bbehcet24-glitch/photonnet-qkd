@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-11-29T11:41:34.521Z",
+  "generatedAt": "2026-11-29T13:26:55.337Z",
   "checks": [
     {
       "name": "E1 Çekirdek QKD hattı bir blok üretti ve KME deposuna kaydetti (PE + Cascade + sonlu-anahtar + Toeplitz)",
       "ok": true,
-      "detail": "32.768 darbe, n 3233, k 767, QBER_test %1.17, Cascade sızıntısı 480 bit, ℓ 274 bit → key_ID 7e1904f7…"
+      "detail": "32.768 darbe, n 3186, k 814, QBER_test %1.35, Cascade sızıntısı 552 bit, ℓ 205 bit → key_ID 7e1904f7…"
     },
     {
       "name": "E2 KME teslimi: master ve slave aynı anahtarı aldı ve anahtar QKD bloğunun anahtarıyla bit bit aynı",
       "ok": true,
-      "detail": "key_ID 7e1904f7…, 35 bayt (274 bit); master = slave true, = QKD bloğu true"
+      "detail": "key_ID 7e1904f7…, 26 bayt (205 bit); master = slave true, = QKD bloğu true"
     },
     {
       "name": "E3 Tek kullanım: aynı key_ID ikinci kez çekilemiyor (replay reddi), anahtar depodan silindi",

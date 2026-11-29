@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T11:39:18.372Z",
+  "generatedAt": "2026-11-29T13:24:42.934Z",
   "checks": [
     {
       "name": "Q1 ℓ = 0 uçurumu çekirdeğin formülünden: çekirdeğin tek-parametreli n=k kısayolu (secureKeyLength) n = 10⁶'da %9,59 veriyor (detector_recalibration raporuyla aynı); politika iki-parametreli Serfling μ kullanıyor, aynı n = k'da %9,50 (daha muhafazakâr); blok boyuyla tekdüze artıyor; hepsi %11'in altında",
@@ -39,7 +39,7 @@
     {
       "name": "Çekirdek değişmedi (photonnet_core.js SHA-256)",
       "ok": true,
-      "detail": "d141cef67f152d3e…"
+      "detail": "4970cfde2b082a65…"
     }
   ],
   "passed": 8,
