@@ -92,7 +92,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v5.7";
+const PHOTONNET_CORE_VERSION = "v5.8";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -1838,6 +1838,45 @@ function _systemRandom() {
   if (!c || typeof c.getRandomValues !== "function") throw new Error("_systemRandom: crypto.getRandomValues yok");
   const buf = new Uint32Array(1024); let i = buf.length;
   return () => { if (i >= buf.length) { c.getRandomValues(buf); i = 0; } return buf[i++] / 4294967296; };
+}
+
+/**
+ * ÇEKİRDEK v5.8 — rotanın bağlantı dalga boylarını eşit uzunluktaki atlamalara taşır (SecureMessageSession.hopChannels).
+ * v5.7'ye kadar oturum her bağlantıyı 1550 nm sayıyordu (QuantumKeyDistribution.fiberEta); haritada 1310 ve 850 nm
+ * bağlantılar olduğundan bunlar olduğundan iyi görünüyordu (docs/NETWORK_PLANNER.md). Rota, verilen sırayla bağlantı
+ * parçalarına (segs: [{km, nm}]) bölünmüş kabul edilir; nHops eşit atlama bu parçaları keser. Her atlamanın dalga boyu
+ * fazlası Σ (WL[nm].loss − WL[1550].loss) · parça_km (dB). Fazlası olmayan (tamamı 1550 nm) atlama için null döner: oturum
+ * o atlamada varsayılan modeli kullanır, davranış v5.7 ile bit bit aynıdır. Fazlası olan atlama için
+ * {kind:"fiber", km, lossDb, excessDb}; lossDb = taban + fazla, taban opts.baseDbPerKm verilmişse baseDbPerKm · km,
+ * yoksa −10·log10(fiberEta(km)) (oturumun 1550 nm modeli). lossDb oturumun üst sınırı 500 dB'de kırpılır (anahtar zaten yok).
+ * Bilinmeyen dalga boyu, boş rota ya da geçersiz km fail-closed (istisna).
+ */
+function routeHopChannels(segs, nHops, opts = {}) {
+  if (!Array.isArray(segs) || segs.length === 0) throw new TypeError("routeHopChannels: segs boş olmayan bir dizi olmalı");
+  const n = _requireFiniteNumber("routeHopChannels", "nHops", nHops, 1, MAX_REPEATERS);
+  if (!Number.isInteger(n)) throw new RangeError(`routeHopChannels: nHops tamsayı olmalı (alınan: ${n})`);
+  const base = opts.baseDbPerKm != null ? _requireFiniteNumber("routeHopChannels", "opts.baseDbPerKm", opts.baseDbPerKm, 0, 10) : null;
+  const parts = segs.map((sg, i) => {
+    const km = _requireFiniteNumber("routeHopChannels", `segs[${i}].km`, sg && sg.km, 0, MAX_LINK_KM);
+    const nm = sg.nm == null ? 1550 : sg.nm;
+    if (!Object.prototype.hasOwnProperty.call(WL, nm)) throw new RangeError(`routeHopChannels: segs[${i}].nm = ${nm} bilinmeyen dalga boyu (WL: ${Object.keys(WL).join(", ")})`);
+    return { km, excess: WL[nm].loss - WL[1550].loss };
+  });
+  const hopKm = parts.reduce((a, p) => a + p.km, 0) / n;
+  const out = [];
+  let si = 0, used = 0;
+  for (let h = 0; h < n; h++) {
+    let need = hopKm, extra = 0;
+    while (need > 1e-9 && si < parts.length) {
+      const take = Math.min(need, parts[si].km - used);
+      extra += take * parts[si].excess; need -= take; used += take;
+      if (parts[si].km - used <= 1e-9) { si++; used = 0; }
+    }
+    if (!(extra > 1e-9)) { out.push(null); continue; }
+    const baseDb = base != null ? base * hopKm : -10 * Math.log10(Math.max(1e-300, QuantumKeyDistribution.fiberEta(hopKm)));
+    out.push({ kind: "fiber", km: hopKm, lossDb: Math.min(500, baseDb + extra), excessDb: extra });
+  }
+  return out;
 }
 
 class SecureMessageSession {
@@ -12839,10 +12878,13 @@ function PhotonNet() {
     // SESSION_ABORTED, KEY_DELIVERED) kayda düşer.
     const hybrid = hybridOnRef.current;
     const passT = passTimeSRef.current;
+    // ÇEKİRDEK v5.8: bağlantıların dalga boyu atlamalara taşınır; tamamı 1550 nm olan atlama null (varsayılan model).
+    const wlHops = routeHopChannels(segs, nHopsQkd, { baseDbPerKm: advRef.current.fiberDbPerKm });
+    const wlExcessHops = wlHops.filter(Boolean);
     const hopChannels = hybrid
       ? [{ kind: "free-space", pass: HYBRID_PASS, passTimeS: passT, env: { turbulenceStrength, pointingPrecision } },
-         ...Array.from({ length: nHopsQkd }, () => ({ kind: "fiber", km: totalKm / nHopsQkd }))]
-      : null;
+         ...wlHops.map((c) => c || { kind: "fiber", km: totalKm / nHopsQkd })]
+      : (wlExcessHops.length ? wlHops : null);
     const onEvent = (ev) => {
       if (ev.type === "QBER_WARNING") addLog(`📡 OLAY QBER_WARNING: hop #${ev.hop}${ev.kind === "free-space" ? " (uydu)" : ""} QBER_test %${(ev.qTest * 100).toFixed(2)} > uyarı bandı %${(ev.warnAt * 100).toFixed(2)} (beklenen %${(ev.expectedQ * 100).toFixed(2)}, DCR'ye göre) — iptal eşiği %${(ev.abortAt * 100).toFixed(0)} değişmedi`, "WARN");
       else if (ev.type === "SESSION_ABORTED") addLog(`📡 OLAY SESSION_ABORTED (${ev.code}) — anahtar serbest bırakılmadı`, "ERR");
@@ -12850,6 +12892,8 @@ function PhotonNet() {
     };
     const session = new SecureMessageSession({ msg, totalKm, nHops: hybrid ? nHopsQkd + 1 : nHopsQkd, evesdrop: hybrid ? (evesdrop ? [0] : false) : evesdrop,
       hopChannels, detectorCtx: qkdCtx, entropyBits, publicSeed: entanglementSeed, onEvent, opts: advancedSessionOpts(advRef.current, hybrid ? { maxPulses: HYBRID_MAX_PULSES } : undefined) });
+    if (wlExcessHops.length)
+      addLog(`🌈 DALGA BOYU: ${wlExcessHops.length}/${nHopsQkd} atlama 1550 nm dışı bağlantı içeriyor (${[...new Set(segs.map((s) => s.nm))].sort().join("/")} nm) — ek kayıp ${wlExcessHops.map((c) => c.excessDb.toFixed(1)).join(", ")} dB`, "SYS");
     if (advancedSummary(advRef.current) !== "varsayılan")
       addLog(`⚙ GELİŞMİŞ KANAL: ${advancedSummary(advRef.current)} — isteğe bağlı çekirdek seçenekleri (v5.5/v5.6)`, "SYS");
     if (hybrid) {

@@ -8,7 +8,9 @@
  *   A1  Varsayılan: çekmece kapalı, düğme "varsayılan"; iletim teslim edilir ve kayıtta "GELİŞMİŞ KANAL" satırı yok
  *       (oturuma hiçbir isteğe bağlı seçenek geçmez).
  *   A2  Çekmece açılır; decoy kaynağı seçilince olay modu kendiliğinden işaretlenir ve kilitlenir; fiber 0,17 dB/km.
- *   A3  Decoy + 0,17 dB/km ile iletim: teslim; güvenlik kriterlerinde "decoy + Lim 2014 φ_Z" satırı ve φ_Z değeri,
+ *   A3  Decoy + 0,17 dB/km ile İstanbul → Adana iletimi (≈ 1070 km, tamamı 1550 nm; çekirdek v5.8'den beri varsayılan
+ *       rotanın 1310 nm'lik GAZ–BAG bağlantısını kesen atlamalar çekmecenin 2²⁶ darbesiyle anahtar biriktiremiyor):
+ *       teslim; güvenlik kriterlerinde "decoy + Lim 2014 φ_Z" satırı ve φ_Z değeri,
  *       kayıtta "GELİŞMİŞ KANAL: 0,17 dB/km · decoy". (İlk sürümde oturum sonrası günlük satırı decoy kanıtında olmayan
  *       compressionRatio alanını okuyup iletimi yarıda bırakıyordu; bu denetim onu yakalar.)
  *   A4  Sayfada JavaScript hatası yok.
@@ -66,6 +68,8 @@ const chk = (name, ok, detail) => { out.checks.push({ name, ok: !!ok, detail });
     evChecked && evDisabled && /0,17 dB\/km · decoy/.test(btnText1), `olay modu ${evChecked ? "işaretli" : "işaretsiz"}/${evDisabled ? "kilitli" : "açık"}; düğme "${btnText1}"`);
 
   // A3
+  await page.locator("select").nth(2).selectOption("ADA");
+  await page.waitForTimeout(500);
   const t0 = Date.now();
   await sendAndWait(/decoy \+ Lim 2014|İLETİM İPTAL \(/);
   const ms = Date.now() - t0;

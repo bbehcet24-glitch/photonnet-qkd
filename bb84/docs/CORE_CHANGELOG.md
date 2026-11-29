@@ -26,6 +26,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.6 | `4ebd333066666254d62a44e6468d4f431a07f628c7d8a1fe41a68b9c8dea769a` | `4ebd3330…ea769a` |
 | v5.6 (yalnız arayüz: gelişmiş kanal çekmecesi) | `6596a516eda82a53ba76222e9801af7321afb3be1fef0829f73aae8e4e841d3c` | `6596a516…841d3c` |
 | v5.7 | `d141cef67f152d3ed3d7cb8edca2dceed010f92a7e77097231ebf09563534d19` | `d141cef6…534d19` |
+| v5.8 | `b5fd9cf5d0abf2e9c4d14320a916440d64d27482e20516a9102282c5943231ab` | `b5fd9cf5…3231ab` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -60,6 +61,28 @@ Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokol
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v5.8 (2026-11-29) — bağlantı dalga boyu oturuma taşınıyor
+
+**Algoritma eklendi, oturumun varsayılan davranışı değişmedi; arayüzün davranışı 1550 nm dışı bağlantı içeren rotalarda
+değişti.** Ağ planlayıcısı (`docs/NETWORK_PLANNER.md`) haritadaki 1310 nm (60) ve 850 nm (16) bağlantıların oturumda 1550 nm
+sayıldığını gösterdi: `QuantumKeyDistribution.fiberEta` yalnız 1550 nm modelidir ve arayüz atlamalara dalga boyu geçirmiyordu.
+
+- **Yeni:** `routeHopChannels(segs, nHops, opts)` — rota bağlantı parçalarını (`[{km, nm}]`) eşit atlamalara böler; her
+  atlamanın dalga boyu fazlası Σ (WL[nm].loss − WL[1550].loss) · parça_km. Tamamı 1550 nm olan atlama için `null`
+  (oturum varsayılan modeli kullanır); fazlası olan atlama için `{kind:"fiber", km, lossDb, excessDb}`, lossDb = taban +
+  fazla (taban `opts.baseDbPerKm` · km ya da −10·log10(fiberEta(km))), 500 dB'de kırpılır. Bilinmeyen dalga boyu, boş
+  rota, geçersiz km ya da atlama sayısı istisna atar.
+- **Arayüz:** gönderimde `routeHopChannels(segs, nHopsQkd, {baseDbPerKm: çekmecedeki dB/km})`; fazlası olan atlama varsa
+  `hopChannels` olarak geçer (hibrit kipte fiber atlamalarına), kayda "🌈 DALGA BOYU" satırı düşer. Tamamı 1550 nm rotalarda
+  oturum v5.7 ile bit bit aynı (W1).
+- **Etki:** varsayılan IST→BAG rotasının GAZ–BAG bağlantısı 1310 nm'dir; o parçayı kesen atlamalar artık dalga boyu fazlası
+  taşır. 850 nm'lik uzun bağlantılar anahtar vermez (W4: 50 km 850 nm → 127 dB, oturum `KEY_BUDGET` ile durur).
+- **Sınırlar:** dalga boyu fazlası yalnız soğurma katsayısından (WL tablosu); dalga boyuna bağlı dedektör verimi ve
+  dağılım modellenmez.
+- Test: `bb84/core_v58_wavelength_test.js` (W1–W5). `PHOTONNET_CORE_VERSION` "v5.8".
+- Dosya SHA-256 `b5fd9cf5d0abf2e9c4d14320a916440d64d27482e20516a9102282c5943231ab`, protokol parmak izi
+  `62ca682b5f5ca79f9f11e1701c03f857d1917a066d94571d2861f5a33a374794`.
 
 ## v5.7 (2026-11-29) — decoy örnekleyicisinde sınıftan bağımsız ard-darbe
 

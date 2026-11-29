@@ -21,7 +21,7 @@ const crypto = require("crypto");
 const { execFileSync, spawnSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
-const CORE_SHA = "d141cef67f152d3ed3d7cb8edca2dceed010f92a7e77097231ebf09563534d19";
+const CORE_SHA = "b5fd9cf5d0abf2e9c4d14320a916440d64d27482e20516a9102282c5943231ab";
 const coreSha = () => crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
 const sha0 = coreSha();
 

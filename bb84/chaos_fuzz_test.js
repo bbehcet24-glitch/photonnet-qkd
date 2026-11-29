@@ -33,7 +33,7 @@ const { spawnSync } = require("child_process");
 const CORE_PATH = path.join(__dirname, "photonnet_core.js");
 const WORKER_PATH = path.join(__dirname, "chaos_fuzz_worker.js");
 const CORE_SHA_EXPECTED =
-  "d141cef67f152d3ed3d7cb8edca2dceed010f92a7e77097231ebf09563534d19";
+  "b5fd9cf5d0abf2e9c4d14320a916440d64d27482e20516a9102282c5943231ab";
 const CALL_TIMEOUT_MS = 2500;
 
 function verifyCoreHash() {

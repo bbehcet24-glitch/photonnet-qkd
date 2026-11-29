@@ -13,7 +13,10 @@
  *       ve +300 s (görünürlük < 0,1) anları; Doppler altında saat izleme HAL testinden (hal_hybrid_sync.json);
  *       🔬 GÜRÜLTÜ sekmesinde ham karanlık oranının canlı güncellenmesi.
  *   S3  InGaAs: karasal rotada yanlış alarm yok; erken uyarı bandı (dinamik α) DCR ile yükselir, iptal eşiği %11 sabit;
- *       hibrit kipte InGaAs sonucu ölçüldüğü gibi raporlanır.
+ *       hibrit kipte InGaAs sonucu ölçüldüğü gibi raporlanır. Karasal iletim İstanbul → Adana (≈ 1070 km, tamamı 1550 nm):
+ *       çekirdek v5.8'den beri bağlantı dalga boyu oturuma taşınır ve varsayılan rotanın GAZ–BAG bağlantısı 1310 nm'dir;
+ *       InGaAs (verim %10) o bağlantıyı kesen 10 atlamada bağlantı başına 4.194.304 darbede anahtar biriktiremez
+ *       (KEY_BUDGET, fail-closed). Ölçüt değişmedi; rota, ölçütün sınadığı şeyi (yanlış alarm) sınayacak şekilde seçildi.
  *   S4  Uydu atlamasında intercept-resend: HOP_QBER (hop #0), panel ALARM, ℓ = 0, SESSION_ABORTED olayı.
  *   S5  Toparlanma: saldırı kaldırılır, hibrit akışta teslim, KEY_DELIVERED olayı, panel GÜVENLİ.
  *   S6  Sonlu-anahtar bütçesi: Zagreb → Ljubljana (147 km tek atlama) → KEY_BUDGET, anahtar serbest bırakılmaz.
@@ -181,6 +184,8 @@ function measureAbortLatency() {
     await sels.nth(0).selectOption("ingaas");
     await page.waitForTimeout(800);
     await setHybrid(false);
+    await sels.nth(2).selectOption("ADA");
+    await page.waitForTimeout(500);
     const g1 = await send("S3 InGaAs (karasal)");
     const bandS3 = await panelRow(/Erken uyarı bandı[^\n]*\n[^\n]*\(beklenen %([\d.]+)\)/);
     const warnRow = await panelRow(/Erken uyarı bandı[^\n]*\n([^\n]*)/);
@@ -189,6 +194,8 @@ function measureAbortLatency() {
     chk("S3 dinamik α: DCR arttıkça beklenen QBER ve uyarı bandı yükseliyor; iptal eşiği %11 sabit", bandS1 != null && bandS3 != null && +bandS3 > +bandS1,
       `beklenen QBER SNSPD %${bandS1} → InGaAs %${bandS3}; satır: ${warnRow}. Bant α = 10⁻³ sabit yanlış-alarm olasılığıyla hesaplanır (tam binom kuantili); iptal kararına katılmaz`);
     await shot("03_s3_ingaas.png");
+    await sels.nth(2).selectOption("BAG");
+    await page.waitForTimeout(500);
     await setHybrid(true);
     const g2 = await send("S3 InGaAs (hibrit, t = 0)");
     chk("S3 InGaAs + uydu atlaması: QBER alarmı yok (sonuç ölçülen haliyle raporlanır)", !["HOP_QBER", "QBER_LIMIT"].includes(g2.alarm),
