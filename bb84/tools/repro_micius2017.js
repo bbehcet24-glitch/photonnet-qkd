@@ -161,7 +161,7 @@ fs.writeFileSync(path.join(ROOT, "bb84", "reports", "repro_micius2017.json"), JS
 const f1 = (x) => x.toFixed(1), sgn = (x) => `${x >= 0 ? "+" : ""}${x.toFixed(1)}`, pct = (a, b) => `${a >= b ? "+" : ""}${(100 * (a / b - 1)).toFixed(0)} %`;
 const fk = (x) => x >= 1e3 ? `${(x / 1e3).toFixed(1)} kb/s` : `${x.toFixed(0)} b/s`;
 const A = (id) => anchors.find((a) => a.id === id);
-const COLS = ["v58", "sourced", "fov50", "fov105", "calibrated"], HEAD = ["v5.8 blind", "Sourced (v5.9)", "+ coupling 50 µm", "+ coupling 105 µm", "Sourced, fitted"];
+const COLS = ["v58", "sourced", "fov50", "fov105", "calibrated"], HEAD = ["v5.8 blind", "Sourced (v5.9)", "Scenario: + coupling, 50 µm core assumed", "Scenario: + coupling, 105 µm core assumed", "Sourced, fitted (A1, A2)"];
 const dv = (id) => anchors.map((a) => a.per[id].devDb), rng = (xs) => `${sgn(Math.min(...xs))} … ${sgn(Math.max(...xs))} dB`;
 function reading() {
   const cal = variants.find((v) => v.id === "calibrated"), atm1200 = -10 * Math.log10(cal.zenith) / Math.sin(budget.elevationDeg * Math.PI / 180);
@@ -183,6 +183,12 @@ function reading() {
     `${pct(pc.detections, EXP.pass.detections)} and the other nights' points within ${rng([A("A3").per.calibrated.devDb, A("A4").per.calibrated.devDb])}, ` +
     `with the 1200 km atmosphere at ${f1(atm1200)} dB (paper 3–8 dB). (5) *QBER*: the core's e_d of ${(100 * core.QKD_MISALIGNMENT_E_D).toFixed(1)} % gives ` +
     `${(100 * ps.qber).toFixed(2)} % against the measured ${(100 * EXP.pass.qber).toFixed(1)} % (e_d ${(100 * eDfit).toFixed(2)} % fits). ` +
+    `(6) *How firm the anchors are.* A1 and A2 are given as "~12" and "~1 kbit/s". Read as 11.5–12.5 kb/s, A1's implied loss moves by ` +
+    `${sgn(db(etaFromSifted(12.5e3)) - db(etaFromSifted(12e3)))} / ${sgn(db(etaFromSifted(11.5e3)) - db(etaFromSifted(12e3)))} dB; read as 0.5–1.5 kb/s (one significant ` +
+    `figure), A2's moves by ${sgn(db(etaFromSifted(1.5e3)) - db(etaFromSifted(1e3)))} / ${sgn(db(etaFromSifted(0.5e3)) - db(etaFromSifted(1e3)))} dB. The fit inherits this. A3 is the ` +
+    `best of 23 nights (40.2 kb/s at 530 km); the fitted model and the 50 µm scenario lose ${f1(A("A3").per.calibrated.devDb)} and ` +
+    `${f1(A("A3").per.fov50.devDb)} dB more there than that night did, which fits a better night than the one the fit used, but the paper gives no ` +
+    `per-night conditions. The coupling scenarios are scenarios: their fiber core is assumed, so they are not part of the published-parameters result. ` +
     `**Verdict:** the pass geometry is validated. The downlink channel with published parameters only is within ${f1(Math.abs(A("A3").per.sourced.devDb))} dB ` +
     `near zenith and ${f1(Math.abs(Math.min(...dv("sourced"))))} dB too optimistic at low elevation; what remains depends on receiver and site parameters ` +
     `the paper does not state. A claim about the satellite wing can cite the geometry, the sourced near-zenith agreement and the fitted model ` +
