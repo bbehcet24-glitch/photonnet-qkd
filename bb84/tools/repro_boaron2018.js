@@ -139,7 +139,7 @@ const v56Row = (t, i, eT) => {
   const T = N / EXP.f;
   return { pulses: N, blockTimeH: T / 3600, nZ: nZt, qZ, phiZ: db.phiZ, sZ1: db.sZ1, ell: L.ell, skr: L.ell / T };
 };
-// QBER eşlemeli varyant: zaman takibi hatası e_t, μ1 sınıfında ölçülen QBER_Z'yi verecek şekilde satır başına seçilir (uydurma)
+// QBER eşlemeli varyant: zaman takibi hatası e_t, μ1 sınıfında ölçülen QBER_Z'yi verecek şekilde satır başına seçilir (parametre kalibrasyonu, kör tahmin değil)
 const eTfit = (t) => { const etaEff = Math.pow(10, -t.dB / 10) * EXP.etaDet, sig = 1 - Math.exp(-t.mu1 * etaEff), Q = sig + Y0 * (1 - sig);
   const f = (t.qberZ * Q - E0 * Y0 * (1 - sig)) / sig, eD = nominal.eD; return Math.max(0, (f - eD) / (1 - 2 * eD)); };
 const v56Rows = TABLE.map((t, i) => { const e = eTfit(t); return { km: t.km, base: v56Row(t, i, 0), eT: e, matched: v56Row(t, i, e) }; });
@@ -242,7 +242,7 @@ let md = `# Reproduction: Boaron et al. 2018 (421 km, University of Geneva + ID 
   `probability 1/2 (Bob's 1/2 is stated), class probabilities ${V56.p.join(" / ")}, μ3 = 0 (the experiment uses one decoy; the Lim ` +
   `bound needs three intensities). No raw-key calibration K is used here, so the block time is an independent prediction. The ` +
   `"QBER-matched" columns add a timing-error term e_t chosen per row so that the model's QBER_Z equals the measured one; that is a ` +
-  `fit, not a prediction.\n\n` +
+  `parameter calibration (model fit), not a blind prediction.\n\n` +
   `| Distance (km) | Block (Z bits) | Block time measured (h) | Block time model (h) | φ_Z paper | φ_Z model | φ_Z QBER-matched (e_t) | SKR measured (bps) | SKR model | SKR QBER-matched |\n|---|---|---|---|---|---|---|---|---|---|\n` +
   v56Rows.map((r, i) => { const t = TABLE[i]; const bt = t.txOnly ? t.txOnly.hours : t.hours; const sm = t.txOnly ? t.txOnly.skr : t.skr;
     return `| ${r.km} | ${n(t.block)} | ${bt}${t.txOnly ? "*" : ""} | ${n(r.base.blockTimeH)} | ${pct(t.phiZ)} | ${pct(r.base.phiZ)} | ${pct(r.matched.phiZ)} (${pct(r.eT)}) | ${n(sm)}${t.txOnly ? "*" : ""} | ${n(r.base.skr)} | ${n(r.matched.skr)} |`; }).join("\n") +

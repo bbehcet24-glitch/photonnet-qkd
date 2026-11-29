@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T00:27:16.843Z",
+  "generatedAt": "2026-11-29T00:32:52.365Z",
   "source": {
     "cite": "Boaron et al., Phys. Rev. Lett. 121, 190502 (2018); arXiv:1807.03222, Table I",
     "url": "https://arxiv.org/abs/1807.03222"
@@ -475,7 +475,7 @@
     "km": 251.7,
     "status": "ABORTED",
     "code": "KEY_BUDGET",
-    "ms": 1017,
+    "ms": 1111,
     "coreDb": 50.34,
     "expectedDetections": 31.027721997934215
   },
