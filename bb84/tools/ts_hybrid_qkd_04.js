@@ -19,7 +19,10 @@
  *       (KEY_BUDGET, fail-closed). Ölçüt değişmedi; rota, ölçütün sınadığı şeyi (yanlış alarm) sınayacak şekilde seçildi.
  *   S4  Uydu atlamasında intercept-resend: HOP_QBER (hop #0), panel ALARM, ℓ = 0, SESSION_ABORTED olayı.
  *   S5  Toparlanma: saldırı kaldırılır, hibrit akışta teslim, KEY_DELIVERED olayı, panel GÜVENLİ.
- *   S6  Sonlu-anahtar bütçesi: Zagreb → Ljubljana (147 km tek atlama) → KEY_BUDGET, anahtar serbest bırakılmaz.
+ *   S6  Sonlu-anahtar bütçesi: Zagreb → Ljubljana, InGaAs (147 km, 1310 nm; 3 × 49 km atlama) → KEY_BUDGET, anahtar serbest
+ *       bırakılmaz. 2026-11-29'a kadar rota 150 km'nin altında bölünmüyordu ve SNSPD ile 147 km tek atlama bütçeyi tüketiyordu;
+ *       atlama kuralı artık her rotayı ≤ 60 km atlamalara böler, SNSPD bu rotada teslim eder. Senaryonun sınadığı şey (bütçe
+ *       tükenince fail-closed) aynı; bütçeyi tüketen artık InGaAs'ın %10 verimi ve 1310 nm kaybı.
  *
  * Rapor: bb84/reports/ts_hybrid_qkd_04.json · görüntüler: ci-reports/ts_hybrid_qkd_04/*.png
  * Kullanım: node bb84/tools/ts_hybrid_qkd_04.js   (Playwright + Chromium gerekir; npm test'e dahil değil)
@@ -235,6 +238,8 @@ function measureAbortLatency() {
     // ── S6 ───────────────────────────────────────────────────────────────────────────────────────────────
     console.log("S6 — sonlu-anahtar bütçesi");
     await setHybrid(false);
+    await sels.nth(0).selectOption("ingaas");
+    await page.waitForTimeout(800);
     await sels.nth(1).selectOption("ZAG"); await sels.nth(2).selectOption("LJU");
     await page.waitForTimeout(500);
     const k1 = await send("S6 Zagreb → Ljubljana");

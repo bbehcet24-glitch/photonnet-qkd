@@ -24,7 +24,7 @@ const NET = require("./multinode_shielding_network.js");
 const TB = require("./multinode_shielding_testbed.js");
 const M = require("./mesh_isolation.js");
 
-const CORE_SHA = "b5fd9cf5d0abf2e9c4d14320a916440d64d27482e20516a9102282c5943231ab";
+const CORE_SHA = "4970cfde2b082a65734474a76be28a6e828f542c9562f6733a2367d01b5f98d1";
 const GUARDED = ["photonnet_core.js", "adaptive_shielding_mitigation.js", "qkd_network_scale.js"];
 const hashes = () => Object.fromEntries(GUARDED.map((f) => [f, crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, f))).digest("hex")]));
 const DT = TB.DT;
@@ -138,7 +138,7 @@ function main() {
     `kapalı: ceza ${off.penalty}, BKR↔ATS ${off.bkrAtsPaths.join(" | ")}, KDK'dan geçen transit ${Math.round(off.transitViaKdkBits)} bit`);
 
   const after = hashes();
-  chk("Çekirdek ve yeniden kullanılan modüller değişmedi (photonnet_core.js SHA-256 = b5fd9cf5…3231ab)",
+  chk("Çekirdek ve yeniden kullanılan modüller değişmedi (photonnet_core.js SHA-256 = 4970cfde…5f98d1)",
     after["photonnet_core.js"] === CORE_SHA && JSON.stringify(before) === JSON.stringify(after),
     GUARDED.map((f) => `${f} ${after[f].slice(0, 12)}…`).join(" · "));
 

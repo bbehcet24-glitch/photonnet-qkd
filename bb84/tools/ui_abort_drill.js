@@ -12,7 +12,8 @@
  *   U3  Dinleme (Eavesdrop anahtarı, intercept-resend) → iletim: oturum iptal (QBER_LIMIT/HOP_QBER), ℓ = 0,
  *       OTP anahtarı 0 bit, mesaj gönderilmedi, iptal satırı kayıtta, 📈 SONUÇLAR'daki güvenlik paneli ALARM.
  *   U4  Dinleme kapatılır → iletim: sistem kendiliğinden toparlanır (teslim, panel GÜVENLİ).
- *   U5  Zagreb → Ljubljana (147 km, tek atlama — 150 km altı rota bölünmez) → iletim: darbe bütçesinde yeterli
+ *   U5  Zagreb → Ljubljana, InGaAs (147 km, 1310 nm, 3 × 49 km atlama; atlama kuralı her rotayı ≤ 60 km böler, SNSPD bu
+ *       rotada teslim eder — bütçeyi tüketen InGaAs'ın %10 verimi ve 1310 nm kaybı) → iletim: darbe bütçesinde yeterli
  *       kanıtlı anahtar birikmez, oturum KEY_BUDGET ile iptal, panel ALARM, anahtar ve mesaj serbest bırakılmaz.
  * Ekran görüntüleri: ci-reports/ui_abort_drill/*.png. Rapor: bb84/reports/ui_abort_drill.json (+ rapor özeti).
  *
@@ -139,12 +140,14 @@ const chk = (name, ok, detail) => { out.checks.push({ name, ok: !!ok, detail });
       `QBER_test %${(r1.qber * 100).toFixed(2)}, ℓ ${r1.ell} bit`);
     await shot("05_toparlanma_sonuclar.png");
 
-    console.log("U5 — anahtar bütçesi (147 km tek atlama)");
+    console.log("U5 — anahtar bütçesi (Zagreb → Ljubljana, InGaAs)");
     const sels = page.locator("select");
+    await sels.nth(0).selectOption("ingaas");
+    await page.waitForTimeout(800);
     await sels.nth(1).selectOption("ZAG"); await sels.nth(2).selectOption("LJU");
     await page.waitForTimeout(500);
     const k1 = await send("Zagreb → Ljubljana");
-    chk("U5 KEY_BUDGET: 147 km tek atlamada oturum iptal, ℓ = 0, anahtar ve mesaj serbest bırakılmadı, panel ALARM",
+    chk("U5 KEY_BUDGET: Zagreb → Ljubljana InGaAs ile oturum iptal, ℓ = 0, anahtar ve mesaj serbest bırakılmadı, panel ALARM",
       k1.alarm === "KEY_BUDGET" && k1.ell === 0 && k1.failClosed, (k1.abortLine || "").slice(0, 170));
     await shot("06_anahtar_butcesi_iptal.png");
     chk("sayfada JavaScript hatası yok", errors.length === 0, errors.slice(0, 2).join(" | ") || "0 hata");

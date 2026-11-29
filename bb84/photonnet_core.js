@@ -12908,10 +12908,12 @@ function PhotonNet() {
         // Eski akış mesaj bitlerini tek foton olarak yolluyor (kayıp → bozuk metin), anahtarı mesaj
         // bitlerinden türetiyor ve QBER %11'i aşsa bile anahtarı kullanıyordu.
         // ══════════════════════════════════════════════════════════
-        const QKD_CHAIN_THRESHOLD_KM = 150;
+        // Atlama kuralı: hiçbir atlama QKD_CHAIN_HOP_KM'den uzun olmaz. Önceki kural 150 km'ye kadar rotayı bölmüyordu; 130–149 km'lik
+        // tek atlamalar talebi karşılamıyordu, 151 km ise 3 × 50 km oluyordu (docs/NETWORK_PLANNER.md). Bedeli: 61–150 km rotalarda
+        // ek güvenilir düğüm(ler) — zincirin güvenliği ara düğümlerin güvenilirliğine dayanır.
         const QKD_CHAIN_HOP_KM = 60; // gerçekçi güvenilir-düğüm aralığı
-        const usingTrustedChain = totalKm > QKD_CHAIN_THRESHOLD_KM;
-        const nHopsQkd = usingTrustedChain ? Math.max(2, Math.ceil(totalKm / QKD_CHAIN_HOP_KM)) : 1;
+        const nHopsQkd = Math.max(1, Math.ceil(totalKm / QKD_CHAIN_HOP_KM));
+        const usingTrustedChain = nHopsQkd > 1;
         const qkdCtx = { isNight: nightMode, freeSpace: false }; // karasal rota = fiber: gökyüzü arka planı YOK
         const entropyBits = (n) => {
             const c = typeof globalThis !== "undefined" ? globalThis.crypto : null;

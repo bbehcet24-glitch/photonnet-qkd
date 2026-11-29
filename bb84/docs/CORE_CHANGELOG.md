@@ -27,6 +27,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.6 (yalnız arayüz: gelişmiş kanal çekmecesi) | `6596a516eda82a53ba76222e9801af7321afb3be1fef0829f73aae8e4e841d3c` | `6596a516…841d3c` |
 | v5.7 | `d141cef67f152d3ed3d7cb8edca2dceed010f92a7e77097231ebf09563534d19` | `d141cef6…534d19` |
 | v5.8 | `b5fd9cf5d0abf2e9c4d14320a916440d64d27482e20516a9102282c5943231ab` | `b5fd9cf5…3231ab` |
+| v5.8 (yalnız arayüz: atlama kuralı) | `4970cfde2b082a65734474a76be28a6e828f542c9562f6733a2367d01b5f98d1` | `4970cfde…5f98d1` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -61,6 +62,17 @@ Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokol
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v5.8, yalnız arayüz (2026-11-29) — atlama kuralı: hiçbir atlama 60 km'den uzun değil
+
+**Algoritma değişmedi** (protokol parmak izi `62ca682b…374794`, v5.8 ile aynı). Arayüz rotayı 150 km'ye kadar bölmüyor, üstünde
+⌈km / 60⌉ atlamaya bölüyordu. Ağ planlayıcısı 130–149 km'lik tek atlamaların SNSPD ve 10⁵ bitlik blokla 1 kb/s talebi
+karşılamadığını gösterdi; kural ayrıca süreksizdi (149 km tek atlama, 151 km 3 × 50 km). Yeni kural: atlama sayısı
+⌈km / 60⌉ (en az 1). Bedeli: 61–150 km rotalarda ek güvenilir düğüm(ler); zincirin güvenliği ara düğümlere dayanır.
+
+- Etkilenen arayüz senaryoları: Zagreb → Ljubljana (147 km, 1310 nm) artık 3 × 49 km'dir ve SNSPD ile teslim eder.
+  `ui_abort_drill` U5 ve `ts_hybrid_qkd_04` S6 bütçe tükenmesini aynı rotada InGaAs ile sınar (KEY_BUDGET, 3/3 atlama).
+- Dosya SHA-256 `4970cfde2b082a65734474a76be28a6e828f542c9562f6733a2367d01b5f98d1`.
 
 ## v5.8 (2026-11-29) — bağlantı dalga boyu oturuma taşınıyor
 
