@@ -267,7 +267,7 @@ jobs:
 
       - name: JUnit sonuçlarını GitHub Checks'e yayınla
         if: always()
-        uses: mikepenz/action-junit-report@v4
+        uses: mikepenz/action-junit-report@v6
         with:
           report_paths: "ci-reports/ibm-integration/mock-ibm-client-junit.xml"
           check_name: "Mock IBM Client — ETSI 014 / mTLS Sonuçları"
@@ -344,7 +344,7 @@ jobs:
 
       - name: JUnit sonuçlarını GitHub Checks'e yayınla
         if: always()
-        uses: mikepenz/action-junit-report@v4
+        uses: mikepenz/action-junit-report@v6
         with:
           report_paths: "ci-reports/ibm-integration/mock-ibm-client-junit.xml"
           check_name: "Mock IBM Client (External/Gerçek KME) — Sonuçlar"
@@ -579,7 +579,7 @@ jobs:
           node-version: "20"
 
       - name: Python kur
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
