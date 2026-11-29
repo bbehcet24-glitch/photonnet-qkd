@@ -24,6 +24,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.4 (yalnız arayüz: başlık) | `13b8bd0ccae688b682e28399c212426636990ede04c1df7784a68a4aab75316c` | `13b8bd0c…75316c` |
 | v5.5 | `00c03aecc4462c86ff3d5429bb47e585299a9d4a1baf43612100bc0339a4b8b1` | `00c03aec…a4b8b1` |
 | v5.6 | `4ebd333066666254d62a44e6468d4f431a07f628c7d8a1fe41a68b9c8dea769a` | `4ebd3330…ea769a` |
+| v5.6 (yalnız arayüz: gelişmiş kanal çekmecesi) | `6596a516eda82a53ba76222e9801af7321afb3be1fef0829f73aae8e4e841d3c` | `6596a516…841d3c` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -51,11 +52,27 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v5.4 | ee56074 | 2026-11-23 | `13b8bd0c…75316c` | `6b874b6c…197cfc` | yalnız arayüz (sürüm adı değişmedi) |
 | v5.5 | be44dcd | 2026-11-29 | `00c03aec…a4b8b1` | `04f821c6…7b1974` | algoritma (isteğe bağlı kanal/gürültü seçenekleri; varsayılan davranış v5.4 ile aynı) |
 | v5.6 | dbd3b24 | 2026-11-29 | `4ebd3330…ea769a` | `781b591b…be8227` | algoritma (isteğe bağlı decoy kaynağı; varsayılan ve v5.5 olay modu aynı) |
+| v5.6 | bu commit | 2026-11-29 | `6596a516…841d3c` | `781b591b…be8227` | yalnız arayüz (sürüm adı değişmedi) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v5.6, yalnız arayüz (2026-11-29) — gelişmiş kanal çekmecesi, okunabilir kriter kartları, aktif rota vurgusu
+
+**Algoritma değişmedi** (protokol parmak izi `781b591b…be8227`, v5.6 ile aynı). v5.5/v5.6 seçenekleri artık arayüzden açılabiliyor:
+üst çubuktaki "GELİŞMİŞ KANAL" düğmesi bir çekmece açar (fiber zayıflaması dB/km, olay modu, zayıf koherent + decoy kaynağı,
+zaman takibi ve ard-darbe olasılığı). Varsayılanlar hiçbir seçenek üretmez, oturum öncekiyle aynı çalışır. Decoy ayarı
+μ 0,5/0,1/0, olasılık 0,5/0,3/0,2, pZ 0,5, bağlantı başına en çok 2²⁶ darbe: 31 atlamalı varsayılan rotada ölçüldü (pZ 0,9 X bazını
+aç bırakıp φ_Z = 0,5 veriyordu).
+
+- Güvenlik kriterleri kartları ve iletim şeridindeki sonlu-anahtar satırı daha büyük yazı ve satır yüksekliğiyle; sonlu-anahtar
+  kartının değeri satırlara bölündü. Decoy oturumunda başlık "decoy + Lim 2014 φ_Z", değer φ_Z.
+- Haritada bir rota seçiliyken rotada olmayan kanallar ve düğümler soluklaşır, rota çizgisi ve atlama halkaları güçlenir.
+- Düzeltme: oturum sonrası günlük satırı decoy kanıtında olmayan `compressionRatio` alanını okuyup iletimi yarıda bırakıyordu
+  (`bb84/tools/ui_advanced_channel.js` A3 yakaladı).
+- Dosya SHA-256 `6596a516eda82a53ba76222e9801af7321afb3be1fef0829f73aae8e4e841d3c`.
 
 ## v5.6 (2026-11-29) — decoy durumları oturumda, sonlu-boyut faz hatası sınırı φ_Z (Lim ve ark. 2014)
 

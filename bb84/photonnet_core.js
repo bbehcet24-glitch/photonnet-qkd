@@ -10590,14 +10590,16 @@ function ResSecurityCriteria({ result }) {
     const minK = ks.length ? Math.min(...ks) : null;
     const auth = result.classicalAuth;
     const released = (result.otp && result.otp.keyLen > 0) || result.success;
+    const decoyHops = hops.some((h) => h.decoy); // çekirdek v5.6: decoy kaynaklı oturum
     const rows = [
         { c: "QBER_test < %11 — her atlamada, açıklanan test bitlerinden", ok: worstQ != null ? worstQ < 0.11 : null,
             v: worstQ != null ? `en yüksek %${(worstQ * 100).toFixed(2)}${worstHop && s.nHops > 1 ? ` (atlama #${worstHop.hop})` : ""}` : "—" },
         { c: "Test örneklemi k ≥ 64 — Serfling sınırı için", ok: minK != null ? minK >= 64 : null, v: minK != null ? `en küçük k = ${minK.toLocaleString("tr-TR")}` : "—" },
-        { c: "Sonlu-anahtar ℓ ≥ mesaj biti — Serfling μ + GLLP, her atlamada", ok: delivered ? s.ell > 0 : false,
-            v: (delivered ? `ℓ = ${s.ell} bit (en zayıf atlama)` : "ℓ = 0 — kanıtlı anahtar yok") +
-                (() => { const qs = hops.map((h) => h.qPhUpper).filter((v) => typeof v === "number"); return qs.length ? ` · faz hatası üst sınırı Q+μ ≤ %${(Math.max(...qs) * 100).toFixed(1)}` : ""; })() +
-                (s.epsTotal ? ` · ε uçtan uca ≤ ${((_a = s.epsTotal.endToEndWithAuth) !== null && _a !== void 0 ? _a : s.epsTotal.endToEnd).toExponential(1)}${s.epsTotal.authForge ? " (kimlik doğrulama dahil)" : ""}` : "") + " · simülasyon metriği; oturum ℓ ≥ mesaj biti olunca durur" },
+        { c: `Sonlu-anahtar ℓ ≥ mesaj biti — ${decoyHops ? "decoy + Lim 2014 φ_Z" : "Serfling μ + GLLP"}, her atlamada`, ok: delivered ? s.ell > 0 : false,
+            v: [delivered ? `ℓ = ${s.ell} bit (en zayıf atlama)` : "ℓ = 0 — kanıtlı anahtar yok",
+                (() => { const qs = hops.map((h) => h.qPhUpper).filter((v) => typeof v === "number"); return qs.length ? (decoyHops ? `faz hatası φ_Z ≤ %${(Math.max(...qs) * 100).toFixed(1)} (decoy, sonlu boyut)` : `faz hatası üst sınırı Q+μ ≤ %${(Math.max(...qs) * 100).toFixed(1)}`) : null; })(),
+                s.epsTotal ? `ε uçtan uca ≤ ${((_a = s.epsTotal.endToEndWithAuth) !== null && _a !== void 0 ? _a : s.epsTotal.endToEnd).toExponential(1)}${s.epsTotal.authForge ? " (kimlik doğrulama dahil)" : ""}` : null,
+                "simülasyon metriği; oturum ℓ ≥ mesaj biti olunca durur"].filter(Boolean) },
         { c: "Hata düzeltme (Cascade) yakınsadı", ok: s.code === "EC_FAIL" ? false : delivered ? true : null,
             v: s.code === "EC_FAIL" ? "yakınsamadı" : delivered ? `sızıntı ${s.leakEC != null ? s.leakEC.toLocaleString("tr-TR") : "—"} bit ölçüldü` : "çalıştırılmadı (önceki kriter)" },
         { c: "Klasik kanal kimlik doğrulaması (Wegman–Carter, iki yön)", ok: auth ? auth.ok : null, v: auth ? (auth.ok ? `${auth.hopsVerified}/${auth.nHops} atlama · ${auth.tags} etiket doğrulandı` : auth.reason || "başarısız") : "—" },
@@ -10632,12 +10634,12 @@ function ResSecurityCriteria({ result }) {
             React.createElement("div", { style: { minWidth: 0 } },
                 React.createElement("div", { style: { fontSize: 10, fontWeight: 700, color: RES_C.ink, letterSpacing: ".06em" } }, alarm ? `ALARM — OTURUM İPTAL EDİLDİ (${s.code})` : "GÜVENLİ — anahtar kanıtlandı, mesaj teslim edildi"),
                 alarm && React.createElement("div", { style: { fontSize: 9, color: RES_C.text, lineHeight: 1.4 } }, s.reason))),
-        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 6 } }, rows.map((r) => (React.createElement("div", { key: r.c, style: { display: "flex", alignItems: "center", gap: 8, padding: "4px 6px", borderRadius: 4,
+        React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(340px,1fr))", gap: 8 } }, rows.map((r) => (React.createElement("div", { key: r.c, style: { display: "flex", alignItems: "flex-start", gap: 9, padding: "7px 9px", borderRadius: 4,
                 border: `1px solid ${r.ok === false ? `${RES_C.bad}55` : RES_C.line}` } },
             React.createElement(ResStatus, { s: r.ok }),
             React.createElement("div", { style: { minWidth: 0 } },
-                React.createElement("div", { style: { fontSize: 9, color: RES_C.ink } }, r.c),
-                React.createElement("div", { style: { fontSize: 8, color: RES_C.muted, fontFamily: "monospace" } }, r.v))))))));
+                React.createElement("div", { style: { fontSize: 10.5, lineHeight: 1.4, color: RES_C.ink } }, r.c),
+                (Array.isArray(r.v) ? r.v : [r.v]).map((line, i) => (React.createElement("div", { key: i, style: { fontSize: 9.5, lineHeight: 1.5, color: RES_C.muted, fontFamily: "monospace", marginTop: i ? 1 : 3 } }, line))))))))));
 }
 /**
  * 🔬 GÜRÜLTÜ sekmesi — enjekte edilen gürültünün FİBER BB84 anahtar oturumuna etkisi (çekirdek v4.4).
@@ -10804,6 +10806,91 @@ const HYBRID_PASS = new LeoPassGeometry({ altitudeKm: SAT_ALTITUDE_KM, maxElevat
 const HYBRID_CHANNEL = new SatelliteDownlinkChannel();
 /** Hibrit kipte uydu atlamasının simülasyon darbe bütçesi: 2^24 darbe = 100 MHz kaynakta geçişin 0,17 s'si. */
 const HYBRID_MAX_PULSES = 16777216;
+// ── Gelişmiş kanal ayarları (arayüz) → SecureMessageSession seçenekleri (çekirdek v5.5 / v5.6) ──
+// Varsayılanlar hiçbir seçenek üretmez: oturum bugünkü varsayılan davranışla (darbe darbe, ideal tek-foton kaynağı) çalışır.
+const ADV_CHANNEL_DEFAULTS = Object.freeze({ fiberDbPerKm: null, eventMode: false, decoy: false, timingErrorProb: 0, afterpulseProb: 0 });
+// Decoy ayarları: 31 atlamalı varsayılan rotada ölçüldü (pZ 0,9 X bazını aç bırakıp φ_Z = 0,5 veriyordu; 0,5 / 0,5·0,3·0,2 teslim ediyor).
+const ADV_DECOY_SOURCE = Object.freeze({ kind: "decoy", mu: Object.freeze([0.5, 0.1, 0]), p: Object.freeze([0.5, 0.3, 0.2]), pZ: 0.5 });
+const ADV_DECOY_MAX_PULSES = 67108864, ADV_DECOY_ROUND_PULSES = 1048576;
+function advancedSessionOpts(adv, base) {
+    const o = { ...(base || {}) };
+    if (adv.fiberDbPerKm != null)
+        o.fiberDbPerKm = adv.fiberDbPerKm;
+    if (adv.eventMode || adv.decoy)
+        o.channelMode = "event";
+    if (adv.decoy) {
+        o.source = { kind: "decoy", mu: [...ADV_DECOY_SOURCE.mu], p: [...ADV_DECOY_SOURCE.p], pZ: ADV_DECOY_SOURCE.pZ };
+        o.maxPulses = Math.max(o.maxPulses || 0, ADV_DECOY_MAX_PULSES);
+        o.roundPulses = ADV_DECOY_ROUND_PULSES;
+    }
+    if (adv.timingErrorProb > 0)
+        o.timingErrorProb = adv.timingErrorProb;
+    if (adv.afterpulseProb > 0)
+        o.afterpulseProb = adv.afterpulseProb;
+    return Object.keys(o).length ? o : undefined;
+}
+function advancedSummary(adv) {
+    const parts = [];
+    if (adv.fiberDbPerKm != null)
+        parts.push(`${adv.fiberDbPerKm.toLocaleString("tr-TR")} dB/km`);
+    if (adv.decoy)
+        parts.push("decoy");
+    else if (adv.eventMode)
+        parts.push("olay modu");
+    if (adv.timingErrorProb > 0)
+        parts.push(`takip %${(adv.timingErrorProb * 100).toLocaleString("tr-TR")}`);
+    if (adv.afterpulseProb > 0)
+        parts.push(`ard-darbe %${(adv.afterpulseProb * 100).toLocaleString("tr-TR")}`);
+    return parts.length ? parts.join(" · ") : "varsayılan";
+}
+/** Üst çubuğun altındaki "Gelişmiş Kanal Ayarları" çekmecesi. Ayarlar bir sonraki GÖNDER'de oturuma geçer. */
+function AdvancedChannelDrawer({ adv, setAdv, running, onClose }) {
+    const set = (k, v) => setAdv((a) => ({ ...a, [k]: v }));
+    const setNum = (k, v, lo, hi) => { const x = Number(String(v).replace(",", ".")); if (Number.isFinite(x))
+        set(k, Math.min(hi, Math.max(lo, x))); };
+    const head = { fontSize: 8, color: "#64748b", letterSpacing: ".1em", marginBottom: 6, fontWeight: 700 };
+    const cell = { padding: "10px 14px", borderRight: "1px solid #0a162888", minWidth: 0 };
+    const note = { fontSize: 9, color: "#475569", lineHeight: 1.5, marginTop: 6 };
+    const row = { display: "flex", alignItems: "center", gap: 6, fontSize: 10, color: "#cbd5e1", lineHeight: 1.4 };
+    const inp = { width: 72, fontSize: 10, background: "#030610", color: "#00d4ff", border: "1px solid #0a1628", fontFamily: "inherit", padding: "2px 4px" };
+    return (React.createElement("div", { "data-testid": "adv-drawer", style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))",
+            background: "#040812", borderBottom: "1px solid #0a1628", fontFamily: "monospace" } },
+        React.createElement("div", { style: cell },
+            React.createElement("div", { style: head }, "F\u0130BER ZAYIFLAMASI"),
+            React.createElement("label", { style: row },
+                React.createElement("input", { type: "checkbox", "data-testid": "adv-fiber-default", checked: adv.fiberDbPerKm == null, disabled: running, onChange: (e) => set("fiberDbPerKm", e.target.checked ? null : 0.2) }),
+                " model varsay\u0131lan\u0131 (0,20 dB/km + sa\u00E7\u0131lma)"),
+            adv.fiberDbPerKm != null && (React.createElement("div", { style: { ...row, marginTop: 6 } },
+                React.createElement("input", { type: "number", "data-testid": "adv-fiber-dbkm", min: 0.1, max: 0.5, step: 0.005, value: adv.fiberDbPerKm, disabled: running, onChange: (e) => setNum("fiberDbPerKm", e.target.value, 0.1, 0.5), style: inp }),
+                " dB/km")),
+            React.createElement("div", { style: note }, "Verilirse her fiber atlamas\u0131nda kay\u0131p tam 10^(\u2212\u03B1\u00B7L/10). Ultra d\u00FC\u015F\u00FCk kay\u0131pl\u0131 fiber \u2248 0,16\u20130,17 dB/km.")),
+        React.createElement("div", { style: cell },
+            React.createElement("div", { style: head }, "KANAL MODU"),
+            React.createElement("label", { style: row },
+                React.createElement("input", { type: "checkbox", "data-testid": "adv-event", checked: adv.eventMode || adv.decoy, disabled: running || adv.decoy, onChange: (e) => set("eventMode", e.target.checked) }),
+                " olay d\u00FCzeyi (uzun mesafe)"),
+            React.createElement("div", { style: note }, "T\u0131klama say\u0131lar\u0131 binomla \u00F6rneklenir, bitler ger\u00E7ek \u00FCretilir; Cascade, Toeplitz ve MAC ayn\u0131 koddur. Darbe darbe modla da\u011F\u0131l\u0131mda e\u015Fde\u011Fer.")),
+        React.createElement("div", { style: cell },
+            React.createElement("div", { style: head }, "KAYNAK"),
+            React.createElement("label", { style: row },
+                React.createElement("input", { type: "checkbox", "data-testid": "adv-decoy", checked: adv.decoy, disabled: running, onChange: (e) => set("decoy", e.target.checked) }),
+                " zay\u0131f koherent + decoy (Lim 2014)"),
+            React.createElement("div", { style: note }, "\u03BC 0,5 / 0,1 / 0 \u00B7 olas\u0131l\u0131k 0,5 / 0,3 / 0,2 \u00B7 pZ 0,5. Olay modunu a\u00E7ar, ba\u011Flant\u0131 ba\u015F\u0131na en \u00E7ok 2\u00B2\u2076 darbe. 31 atlamal\u0131 rotada \u2248 20 s ve \u2248 1 GB bellek; telefonda yava\u015F olabilir.")),
+        React.createElement("div", { style: cell },
+            React.createElement("div", { style: head }, "G\u00DCR\u00DCLT\u00DC TER\u0130MLER\u0130"),
+            React.createElement("div", { style: row },
+                React.createElement("input", { type: "number", "data-testid": "adv-timing", min: 0, max: 0.05, step: 0.001, value: adv.timingErrorProb, disabled: running, onChange: (e) => setNum("timingErrorProb", e.target.value, 0, 0.05), style: inp }),
+                " zaman takibi hata olas\u0131l\u0131\u011F\u0131"),
+            React.createElement("div", { style: { ...row, marginTop: 6 } },
+                React.createElement("input", { type: "number", "data-testid": "adv-afterpulse", min: 0, max: 0.05, step: 0.001, value: adv.afterpulseProb, disabled: running, onChange: (e) => setNum("afterpulseProb", e.target.value, 0, 0.05), style: inp }),
+                " ard-darbe olas\u0131l\u0131\u011F\u0131"),
+            React.createElement("div", { style: note }, "Varsay\u0131lan 0. \u00D6l\u00E7\u00FClm\u00FC\u015F de\u011Fer yoksa 0 b\u0131rak\u0131n; de\u011Feri bir deneye e\u015Flemek parametre kalibrasyonudur, k\u00F6r tahmin de\u011Fildir.")),
+        React.createElement("div", { style: { ...cell, borderRight: "none", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8 } },
+            React.createElement("div", { style: { ...note, marginTop: 0 } }, "Hepsi iste\u011Fe ba\u011Fl\u0131 \u00E7ekirdek se\u00E7enekleri (v5.5 / v5.6). Kapal\u0131yken oturum varsay\u0131lan davran\u0131\u015Fla \u00E7al\u0131\u015F\u0131r. De\u011Fi\u015Fiklikler bir sonraki G\u00D6NDER'de uygulan\u0131r."),
+            React.createElement("div", { style: { display: "flex", gap: 8 } },
+                React.createElement("button", { "data-testid": "adv-reset", disabled: running, onClick: () => setAdv(ADV_CHANNEL_DEFAULTS), style: { fontSize: 9, background: "#030610", color: "#94a3b8", border: "1px solid #1e3a5f", padding: "3px 8px", cursor: "pointer", fontFamily: "inherit" } }, "Varsay\u0131lana d\u00F6n"),
+                React.createElement("button", { onClick: onClose, style: { fontSize: 9, background: "#030610", color: "#94a3b8", border: "1px solid #1e3a5f", padding: "3px 8px", cursor: "pointer", fontFamily: "inherit" } }, "Kapat")))));
+}
 function HybridPassControl({ hybridOn, setHybridOn, passTimeS, setPassTimeS, running, turbulenceStrength, pointingPrecision, nightMode }) {
     const st = HYBRID_PASS.state(passTimeS);
     const ln = st.visible ? HYBRID_CHANNEL.link(st, { turbulenceStrength, pointingPrecision }) : null;
@@ -11171,7 +11258,7 @@ function LeoPanel({ sats, activeSat, setActiveSat, onSend, running, msg, setMsg,
                             "QKD ",
                             result.rawKeyRate.label)),
                         result.securityProof && (React.createElement("span", { style: { color: result.securityProof.secure ? "#10b981" : "#f43f5e" }, title: result.securityProof.secure
-                                ? `Sonlu-anahtar (finite-key) GLLP/Serfling kanıtı: ${result.securityProof.n}bit sifted key, Q_ph≤%${(result.securityProof.qPhUpper * 100).toFixed(2)} → gizlilik yükseltme sonrası ${result.finalSecureKeyLen}bit KANITLANMIŞ güvenli anahtar${result.spareKeyLen != null ? ` (${result.finalSecureKeyLen - result.spareKeyLen} bit OTP'de harcandı, ${result.spareKeyLen} bit artan)` : ""}`
+                                ? `Sonlu-anahtar (finite-key) ${result.securityProof.phiZ != null ? `decoy + Lim 2014 kanıtı: ${result.securityProof.n}bit sifted key, φ_Z≤%${(result.securityProof.phiZ * 100).toFixed(2)}` : `GLLP/Serfling kanıtı: ${result.securityProof.n}bit sifted key, Q_ph≤%${(result.securityProof.qPhUpper * 100).toFixed(2)}`} → gizlilik yükseltme sonrası ${result.finalSecureKeyLen}bit KANITLANMIŞ güvenli anahtar${result.spareKeyLen != null ? ` (${result.finalSecureKeyLen - result.spareKeyLen} bit OTP'de harcandı, ${result.spareKeyLen} bit artan)` : ""}`
                                 : `Sonlu-anahtar kanıtı BAŞARISIZ: ${result.securityProof.reason}` },
                             "\uD83D\uDD10 ",
                             result.securityProof.secure ? `ℓ=${result.finalSecureKeyLen}bit kanıtlı${result.spareKeyLen != null ? ` · ${result.spareKeyLen} bit artan` : ""}` : "kanıt YOK"))),
@@ -11187,21 +11274,28 @@ function LeoPanel({ sats, activeSat, setActiveSat, onSend, running, msg, setMsg,
                         timeline ? timeline.length : 0,
                         ")")),
                 result.securityProof && (React.createElement("div", { style: { marginTop: 8, paddingTop: 8, borderTop: "1px solid #ffffff0f",
-                        display: "flex", gap: 14, flexWrap: "wrap", fontSize: 8, color: "#64748b", fontFamily: "monospace" } },
-                    React.createElement("span", { style: { color: "#94a3b8", fontWeight: 700 } }, "\uD83D\uDD10 SONLU-ANAHTAR KANITI (GLLP/Serfling):"),
+                        display: "flex", gap: "4px 16px", flexWrap: "wrap", alignItems: "baseline", fontSize: 9.5, lineHeight: 1.5, color: "#64748b", fontFamily: "monospace" } },
+                    React.createElement("span", { style: { color: "#94a3b8", fontWeight: 700 } },
+                        "\uD83D\uDD10 SONLU-ANAHTAR KANITI (",
+                        result.securityProof.phiZ != null ? "decoy + Lim 2014" : "GLLP/Serfling",
+                        "):"),
                     React.createElement("span", null,
                         "n=",
                         result.securityProof.n,
                         "bit"),
-                    React.createElement("span", null,
-                        "Q_bit=",
-                        result.securityProof.qBit != null ? (result.securityProof.qBit * 100).toFixed(2) + "%" : "—"),
-                    React.createElement("span", null,
-                        "Q_ph\u2264",
-                        result.securityProof.qPhUpper != null ? (result.securityProof.qPhUpper * 100).toFixed(2) + "%" : "—"),
-                    React.createElement("span", { title: "Sonsuz-\u00F6rneklem (asimptotik) GLLP anahtar oran\u0131 \u2014 kar\u015F\u0131la\u015Ft\u0131rma i\u00E7in" },
-                        "R_\u221E=",
-                        Number.isFinite(result.securityProof.asymptoticRate) ? (result.securityProof.asymptoticRate * 100).toFixed(1) + "%" : "—"),
+                    result.securityProof.phiZ != null ? (React.createElement("span", { title: "Tek-foton faz hatas\u0131n\u0131n sonlu-boyut \u00FCst s\u0131n\u0131r\u0131 (decoy, Lim ve ark. 2014)" },
+                        "\u03C6_Z\u2264",
+                        (result.securityProof.phiZ * 100).toFixed(2),
+                        "%")) : (React.createElement(React.Fragment, null,
+                        React.createElement("span", null,
+                            "Q_bit=",
+                            result.securityProof.qBit != null ? (result.securityProof.qBit * 100).toFixed(2) + "%" : "—"),
+                        React.createElement("span", null,
+                            "Q_ph\u2264",
+                            result.securityProof.qPhUpper != null ? (result.securityProof.qPhUpper * 100).toFixed(2) + "%" : "—"),
+                        React.createElement("span", { title: "Sonsuz-\u00F6rneklem (asimptotik) GLLP anahtar oran\u0131 \u2014 kar\u015F\u0131la\u015Ft\u0131rma i\u00E7in" },
+                            "R_\u221E=",
+                            Number.isFinite(result.securityProof.asymptoticRate) ? (result.securityProof.asymptoticRate * 100).toFixed(1) + "%" : "—"))),
                     React.createElement("span", { style: { color: result.securityProof.secure ? "#10b981" : "#f43f5e", fontWeight: 700 } },
                         "\u2113=",
                         result.securityProof.ell,
@@ -11354,6 +11448,8 @@ function PhotonNet() {
     const [pointingPrecision, setPointingPrecision] = useState(0.7); // [0,1] 1=mükemmel izleme, 0=kaba/titrek (PointingBudget)
     // ÇEKİRDEK v5: hibrit uydu + fiber anahtar kipi — 0. atlama LEO aşağı-bağlantısı (HYBRID_PASS geçişinde passTimeS anı)
     const [hybridOn, setHybridOn] = useState(false);
+    const [adv, setAdv] = useState(ADV_CHANNEL_DEFAULTS); // Gelişmiş kanal ayarları (çekirdek v5.5/v5.6 seçenekleri)
+    const [advOpen, setAdvOpen] = useState(false);
     const [passTimeS, setPassTimeS] = useState(0);
     const [nightMode, setNightMode] = useState(true); // gece=düşük arka plan gürültüsü (DetectorNoiseModel)
     // ÇEKİRDEK v3: dedektör profili config.json'dan (derlemede gömülü); ?detector=<kimlik> veya metrik
@@ -11612,6 +11708,8 @@ function PhotonNet() {
     const turbulenceStrengthRef = useRef(turbulenceStrength);
     const hybridOnRef = useRef(hybridOn);
     hybridOnRef.current = hybridOn;
+    const advRef = useRef(adv);
+    advRef.current = adv;
     const passTimeSRef = useRef(passTimeS);
     passTimeSRef.current = passTimeS;
     useEffect(() => { turbulenceStrengthRef.current = turbulenceStrength; }, [turbulenceStrength]);
@@ -12557,6 +12655,8 @@ function PhotonNet() {
         return null; return { x1: a.x, y1: a.y, x2: b.x, y2: b.y }; };
     const isOnPath = lk => path ? path.slice(1).some(p => p.link && ((p.link.a === lk.a && p.link.b === lk.b) || (p.link.a === lk.b && p.link.b === lk.a))) : false;
     const pathIds = path ? new Set(path.map(p => p.node)) : new Set();
+    // Aktif rota vurgusu: bir rota seçiliyken rotada olmayan kanallar ve düğümler geri plana çekilir (yalnız görünüm).
+    const routeFocus = !!(path && path.length > 1);
     // RETRO-CAUSALITY (Adım 5): aktif fork'un fiziksel yolu — retro-causality
     // rotayı değiştirmediği için forkun path'i kaynak kaydın path'iyle AYNIDIR,
     // ama haritada AYRI bir görsel katman olarak (kesikli çizgi + farklı renk)
@@ -12786,7 +12886,9 @@ function PhotonNet() {
                 addLog(`📡 OLAY KEY_DELIVERED: en zayıf atlamanın kanıtlı anahtarı ${ev.ell} bit, uçtan uca ${ev.endToEndKeyBits} bit, ${ev.nHops} atlama`, "OK");
         };
         const session = new SecureMessageSession({ msg, totalKm, nHops: hybrid ? nHopsQkd + 1 : nHopsQkd, evesdrop: hybrid ? (evesdrop ? [0] : false) : evesdrop,
-            hopChannels, detectorCtx: qkdCtx, entropyBits, publicSeed: entanglementSeed, onEvent, opts: hybrid ? { maxPulses: HYBRID_MAX_PULSES } : undefined });
+            hopChannels, detectorCtx: qkdCtx, entropyBits, publicSeed: entanglementSeed, onEvent, opts: advancedSessionOpts(advRef.current, hybrid ? { maxPulses: HYBRID_MAX_PULSES } : undefined) });
+        if (advancedSummary(advRef.current) !== "varsayılan")
+            addLog(`⚙ GELİŞMİŞ KANAL: ${advancedSummary(advRef.current)} — isteğe bağlı çekirdek seçenekleri (v5.5/v5.6)`, "SYS");
         if (hybrid) {
             const st = HYBRID_PASS.state(passT);
             const ln = st.visible ? HYBRID_CHANNEL.link(st, { turbulenceStrength, pointingPrecision }) : null;
@@ -12837,7 +12939,8 @@ function PhotonNet() {
             ? { proof: { ...sres.proof, n: sres.n }, finalKeyBits: sres.spareKeyBits }
             : { proof: { n: sres.lastCheck ? sres.lastCheck.n : 0, secure: false, ell: 0, qPhUpper: null, compressionRatio: 0, reason: sres.reason }, finalKeyBits: [] };
         if (secProof.proof.secure) {
-            addLog(`🔐 SONLU-ANAHTAR KANITI: n=${secProof.proof.n}bit sifted key, Q_ph≤${(secProof.proof.qPhUpper * 100).toFixed(2)}% (Serfling) → gizlilik yükseltme sonrası ℓ=${secProof.proof.ell}bit KANITLANMIŞ GÜVENLİ anahtar (sıkıştırma oranı ×${secProof.proof.compressionRatio.toFixed(3)})`, "OK");
+            const pr = secProof.proof, decoyProof = pr.phiZ != null; // çekirdek v5.6: decoy kanıtı φ_Z taşır, qPhUpper/compressionRatio taşımaz
+            addLog(`🔐 SONLU-ANAHTAR KANITI: n=${pr.n}bit sifted key, ${decoyProof ? `φ_Z≤${(pr.phiZ * 100).toFixed(2)}% (decoy, Lim 2014)` : `Q_ph≤${(pr.qPhUpper * 100).toFixed(2)}% (Serfling)`} → gizlilik yükseltme sonrası ℓ=${pr.ell}bit KANITLANMIŞ GÜVENLİ anahtar (sıkıştırma oranı ×${(decoyProof ? pr.ell / Math.max(1, pr.n) : pr.compressionRatio).toFixed(3)})`, "OK");
         }
         else {
             addLog(`🔓 SONLU-ANAHTAR KANITI: GÜVENLİ ANAHTAR ÜRETİLEMEDİ — ${secProof.proof.reason} (n=${secProof.proof.n}bit, QBER=${qber != null ? (qber * 100).toFixed(1) + "%" : "—"})`, "ERR");
@@ -14333,9 +14436,16 @@ function PhotonNet() {
                         (p.efficiency * 100).toFixed(0),
                         " \u00B7 Y0 ",
                         p.darkCountProbPerWindow.toExponential(1)))))),
+            React.createElement("div", { style: { display: "flex", flexDirection: "column", padding: "0 12px", borderRight: "1px solid #0a162888", justifyContent: "center", height: "100%", flexShrink: 0 } },
+                React.createElement("div", { style: { fontSize: 7, color: "#1e3a5f", letterSpacing: ".1em" } }, "GEL\u0130\u015EM\u0130\u015E KANAL"),
+                React.createElement("button", { "data-testid": "adv-channel-toggle", onClick: () => setAdvOpen((o) => !o), title: "Fiber zay\u0131flamas\u0131, olay modu, decoy kayna\u011F\u0131 ve g\u00FCr\u00FClt\u00FC terimleri (\u00E7ekirdek v5.5/v5.6)", style: { fontSize: 10, background: "#030610", color: advancedSummary(adv) !== "varsayılan" ? "#f59e0b" : "#00d4ff", border: "1px solid #0a1628", fontWeight: 700, fontFamily: "inherit", cursor: "pointer", padding: "1px 6px", textAlign: "left" } },
+                    advOpen ? "▾" : "▸",
+                    " ",
+                    advancedSummary(adv))),
             React.createElement("div", { style: { padding: "0 12px", minWidth: 120, display: "flex", flexDirection: "column", justifyContent: "center" } },
                 React.createElement("div", { style: { fontSize: 7, color: "#1e3a5f", letterSpacing: ".1em", marginBottom: 2 } }, "THROUGHPUT"),
                 React.createElement(Spark, { data: throughput, color: "#00d4ff", h: 16 }))),
+        advOpen && React.createElement(AdvancedChannelDrawer, { adv: adv, setAdv: setAdv, running: running, onClose: () => setAdvOpen(false) }),
         React.createElement(LeoPanel, { sats: sats, activeSat: activeSat, setActiveSat: setActiveSat, onSend: transmit, running: running, msg: msg, setMsg: setMsg, evesdrop: evesdrop, setEvesdrop: setEvesdrop, result: result, paQueue: paQueue, phase: phase, timeline: timeline, onOpenTimeline: () => setTab("TML"), mirrorOn: mirrorOn, setMirrorOn: setMirrorOn, mirrorResult: mirrorResult, onCollapse: collapseUniverse, onInterfere: interfereUniverses, collapsedTo: collapsedTo, entropyDelta: entropyDelta, isOnline: isOnline, observerFrame: observerFrame, atmosphericTurbidity: atmosphericTurbidity, setAtmosphericTurbidity: setAtmosphericTurbidity, turbulenceStrength: turbulenceStrength, setTurbulenceStrength: setTurbulenceStrength, pointingPrecision: pointingPrecision, setPointingPrecision: setPointingPrecision, nightMode: nightMode, setNightMode: setNightMode, hybridOn: hybridOn, setHybridOn: setHybridOn, passTimeS: passTimeS, setPassTimeS: setPassTimeS }),
         React.createElement("div", { style: { display: "flex", flex: 1, minHeight: 0 } },
             React.createElement("div", { style: { width: 180, flexShrink: 0, background: "#030610",
@@ -14474,11 +14584,11 @@ function PhotonNet() {
                             const wc = WL[lk.nm] || WL[1550];
                             const load = linkLoad[`${lk.a}-${lk.b}`] || 0;
                             const isH = hLink === i;
-                            return (React.createElement("g", { key: i, onMouseEnter: () => setHLink(i), onMouseLeave: () => setHLink(null), style: { cursor: "pointer" } },
+                            return (React.createElement("g", { key: i, onMouseEnter: () => setHLink(i), onMouseLeave: () => setHLink(null), opacity: routeFocus && !onP && !onFork && !isH ? 0.3 : 1, style: { cursor: "pointer" } },
                                 React.createElement("line", { ...co, stroke: "transparent", strokeWidth: 16 }),
                                 active && load > .25 && (React.createElement("line", { ...co, stroke: wc.hex, strokeWidth: load * 6, strokeOpacity: load * .1, style: { animation: "glow 2s ease-in-out infinite" } })),
-                                onP && React.createElement("line", { ...co, stroke: wc.hex, strokeWidth: 8, strokeOpacity: .1, filter: "url(#gl2)" }),
-                                React.createElement("line", { ...co, stroke: !active ? "#0a1628" : onP ? wc.hex : isH ? "#1e3a5f33" : "#0a1628", strokeWidth: onP ? 2 : 1, strokeOpacity: active ? 1 : .2, strokeDasharray: onP ? "10 5" : load > .6 ? "3 8" : "none", style: onP ? { animation: "flow .7s linear infinite" } : {} }),
+                                onP && React.createElement("line", { ...co, stroke: wc.hex, strokeWidth: 10, strokeOpacity: .22, filter: "url(#gl2)" }),
+                                React.createElement("line", { ...co, stroke: !active ? "#0a1628" : onP ? wc.hex : isH ? "#1e3a5f33" : "#0a1628", strokeWidth: onP ? 3 : 1, strokeOpacity: active ? 1 : .2, strokeDasharray: onP ? "10 5" : load > .6 ? "3 8" : "none", style: onP ? { animation: "flow .7s linear infinite" } : {} }),
                                 onFork && active && (React.createElement(React.Fragment, null,
                                     React.createElement("line", { ...co, stroke: "#ec4899", strokeWidth: 5, strokeOpacity: .15, filter: "url(#gl2)" }),
                                     React.createElement("line", { ...co, stroke: "#ec4899", strokeWidth: 2.5, strokeOpacity: .9, strokeDasharray: "3 4", strokeLinecap: "round", style: { animation: "flow .5s linear infinite reverse" } }))),
@@ -14500,12 +14610,13 @@ function PhotonNet() {
                             // GELECEKTEKİ YOĞUNLUĞU TAHMİN ETME: bu düğümde açık bir vakum
                             // koridoru var mı — varsa nabız gibi atan camgöbeği halka göster.
                             const corridorInfo = activeCorridorNodes.find(c => c.nodeId === n.id);
-                            return (React.createElement("g", { key: n.id },
+                            const dimNode = routeFocus && !onP && !isSrc && !isDst && !isH;
+                            return (React.createElement("g", { key: n.id, opacity: dimNode ? 0.35 : 1 },
                                 corridorInfo && (React.createElement("circle", { cx: n.x, cy: n.y, r: r + 8, fill: "none", stroke: "#22d3ee", strokeWidth: 1.2, strokeOpacity: 0.5 + (1 - corridorInfo.discount) * 0.5, strokeDasharray: "4 3", style: { animation: "blink 0.9s ease-in-out infinite" } })),
                                 mirrorOn && (React.createElement("circle", { cx: mirrorX, cy: mirrorY, r: r * 0.6, fill: "none", stroke: "#a855f7", strokeWidth: 0.8, strokeOpacity: 0.25, strokeDasharray: "2 3" })),
                                 React.createElement("g", { onClick: () => { toggleNode(n.id); setSelNode(n.id === selNode ? null : n.id); }, onMouseEnter: () => setHNode(n.id), onMouseLeave: () => setHNode(null), style: { cursor: "pointer" } },
-                                    (onP || isSrc || isDst) && n.on && (React.createElement("circle", { cx: n.x, cy: n.y, r: r + 12, fill: baseC, opacity: .05, filter: "url(#gl2)" })),
-                                    (onP || isH) && n.on && (React.createElement("circle", { cx: n.x, cy: n.y, r: r + 4, fill: "none", stroke: baseC, strokeWidth: .6, strokeOpacity: .2 })),
+                                    (onP || isSrc || isDst) && n.on && (React.createElement("circle", { cx: n.x, cy: n.y, r: r + 12, fill: baseC, opacity: .12, filter: "url(#gl2)" })),
+                                    (onP || isH) && n.on && (React.createElement("circle", { cx: n.x, cy: n.y, r: r + 4, fill: "none", stroke: baseC, strokeWidth: onP ? 1.2 : .6, strokeOpacity: onP ? .7 : .2 })),
                                     React.createElement("circle", { cx: n.x, cy: n.y, r: r, fill: n.on ? baseC + "14" : "#020409", stroke: !n.on ? "#0a1628" : onP ? baseC : isH ? baseC + "66" : baseC + "33", strokeWidth: onP ? 1.5 : .8, filter: onP ? "url(#gl)" : "none" }),
                                     React.createElement("circle", { cx: n.x, cy: n.y, r: n.type === "hub" ? 4 : 3, fill: n.on ? baseC : "#0a1628", style: onP ? { animation: "blink 1.2s ease-in-out infinite" } : {} }),
                                     n.on && n.reps > 0 && (React.createElement("text", { x: n.x + r + 3, y: n.y - r + 3, fill: "#1e3a5f", fontSize: 6, fontFamily: "monospace" },
