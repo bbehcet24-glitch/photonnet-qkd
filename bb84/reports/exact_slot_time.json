@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T00:08:28.629Z",
+  "generatedAt": "2026-11-29T01:45:15.469Z",
   "checks": [
     {
       "name": "(A) KÜÇÜK ÖLÇEKTE EŞLEŞME: gerçekçi (i,periodPs) çiftlerinde BigInt == Number formülü — mevcut davranış BOZULMADI",
@@ -29,7 +29,7 @@
     {
       "name": "ÇEKİRDEĞE VE timetag_acquisition_bridge.js'E DOKUNULMADI: her iki dosyanın SHA-256'sı değişmedi",
       "ok": true,
-      "detail": "core SHA-256 4ebd333066666254… öncesi=sonrası; bridge SHA-256 2cfa659cb35871ce… öncesi=sonrası"
+      "detail": "core SHA-256 6596a516eda82a53… öncesi=sonrası; bridge SHA-256 2cfa659cb35871ce… öncesi=sonrası"
     }
   ],
   "smallScaleMatch": [

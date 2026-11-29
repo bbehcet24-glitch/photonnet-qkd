@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-29T00:07:38.179Z",
-  "coreShaVerified": "4ebd333066666254d62a44e6468d4f431a07f628c7d8a1fe41a68b9c8dea769a",
+  "generatedAt": "2026-11-29T01:44:06.088Z",
+  "coreShaVerified": "6596a516eda82a53ba76222e9801af7321afb3be1fef0829f73aae8e4e841d3c",
   "totalCalls": 197,
-  "elapsedS": 7.8,
+  "elapsedS": 10.4,
   "counts": {
     "HANDLED": 84,
     "KONTROLLÜ_HATA": 113
@@ -166,7 +166,7 @@
       "argüman": "lambda",
       "girdi": "undefined",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 1,
+      "elapsedMs": 0,
       "detay": "poissonSample: lambda sonlu bir sayı olmalı (alınan: undefined)"
     },
     {
@@ -190,7 +190,7 @@
       "argüman": "lambda",
       "girdi": "-Infinity",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "poissonSample: lambda sonlu bir sayı olmalı (alınan: -Infinity)"
     },
     {
@@ -254,7 +254,7 @@
       "argüman": "seed",
       "girdi": "Infinity",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "0.26642920868471265"
     },
     {
@@ -270,7 +270,7 @@
       "argüman": "seed",
       "girdi": "negatif (-1)",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "0.8964226141106337"
     },
     {
@@ -318,7 +318,7 @@
       "argüman": "entanglementSeed",
       "girdi": "null",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "3291306242"
     },
     {
@@ -591,7 +591,7 @@
       "girdi": "undefined",
       "verdict": "HANDLED",
       "elapsedMs": 0,
-      "detay": "{\"aliceBases\":[\"DIAG\",\"REC\",\"REC\",\"REC\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"REC\",\"DIAG\",\"DIAG\",\"DIAG\",\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"DIAG\",\"DIAG\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"REC\",\"DIA…"
+      "detay": "{\"aliceBases\":[\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"REC\",\"DIAG\",\"REC\",\"…"
     },
     {
       "hedef": "bb84Reconcile",
@@ -599,7 +599,7 @@
       "girdi": "null",
       "verdict": "HANDLED",
       "elapsedMs": 0,
-      "detay": "{\"aliceBases\":[\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"DIAG…"
+      "detay": "{\"aliceBases\":[\"REC\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"REC\",\"REC\",\"DIAG\",\"REC\",\"DIAG\",\"DIAG\",\"DIAG\",\"REC\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"RE…"
     },
     {
       "hedef": "bb84Reconcile",
@@ -790,7 +790,7 @@
       "argüman": "km",
       "girdi": "Infinity",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "computeRepeaterGain: km sonlu bir sayı olmalı (alınan: Infinity)"
     },
     {
@@ -894,7 +894,7 @@
       "argüman": "reps",
       "girdi": "sayısal olmayan metin (\"abc\")",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "computeRepeaterGain: reps sonlu bir sayı olmalı (alınan: abc)"
     },
     {
@@ -1070,7 +1070,7 @@
       "argüman": "legaCtx",
       "girdi": "bozuk coeffOverride/atmosphericConditions",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "0.6309573444801932"
     },
     {
@@ -1086,7 +1086,7 @@
       "argüman": "km",
       "girdi": "undefined",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "propPhoton: km sonlu bir sayı olmalı (alınan: undefined)"
     },
     {
@@ -1102,7 +1102,7 @@
       "argüman": "km",
       "girdi": "Infinity",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "propPhoton: km sonlu bir sayı olmalı (alınan: Infinity)"
     },
     {
@@ -1110,7 +1110,7 @@
       "argüman": "km",
       "girdi": "-Infinity",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "propPhoton: km sonlu bir sayı olmalı (alınan: -Infinity)"
     },
     {
@@ -1118,7 +1118,7 @@
       "argüman": "km",
       "girdi": "negatif (-1)",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "propPhoton: km=-1 geçerli aralığın [0, 1000000] dışında"
     },
     {
@@ -1142,7 +1142,7 @@
       "argüman": "km",
       "girdi": "boş obje ({})",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "propPhoton: km sonlu bir sayı olmalı (alınan: [object Object])"
     },
     {
@@ -1150,7 +1150,7 @@
       "argüman": "reps",
       "girdi": "NaN",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 1,
+      "elapsedMs": 0,
       "detay": "propPhoton: reps sonlu bir sayı olmalı (alınan: NaN)"
     },
     {
@@ -1174,7 +1174,7 @@
       "argüman": "reps",
       "girdi": "Infinity",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 1,
+      "elapsedMs": 0,
       "detay": "propPhoton: reps sonlu bir sayı olmalı (alınan: Infinity)"
     },
     {
@@ -1190,7 +1190,7 @@
       "argüman": "reps",
       "girdi": "negatif (-1)",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "propPhoton: reps=-1 geçerli aralığın [0, 100000] dışında"
     },
     {
@@ -1198,7 +1198,7 @@
       "argüman": "reps",
       "girdi": "aşırı büyük (1e308)",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "propPhoton: reps=1e+308 geçerli aralığın [0, 100000] dışında"
     },
     {
@@ -1223,22 +1223,22 @@
       "girdi": "undefined",
       "verdict": "HANDLED",
       "elapsedMs": 1,
-      "detay": "{\"ok\":false,\"evs\":[{\"type\":\"AMPLIFY\",\"km\":0,\"gainDb\":\"2.7\"},{\"type\":\"ABSORB\",\"km\":30.26150304331511}]}"
+      "detay": "{\"ok\":true,\"evs\":[{\"type\":\"AMPLIFY\",\"km\":0,\"gainDb\":\"2.7\"}]}"
     },
     {
       "hedef": "propPhoton",
       "argüman": "rng",
       "girdi": "null",
       "verdict": "HANDLED",
-      "elapsedMs": 1,
-      "detay": "{\"ok\":false,\"evs\":[{\"type\":\"AMPLIFY\",\"km\":0,\"gainDb\":\"2.7\"},{\"type\":\"ABSORB\",\"km\":28.25317281025793}]}"
+      "elapsedMs": 0,
+      "detay": "{\"ok\":true,\"evs\":[{\"type\":\"AMPLIFY\",\"km\":0,\"gainDb\":\"2.7\"}]}"
     },
     {
       "hedef": "propPhoton",
       "argüman": "rng",
       "girdi": "fonksiyon değil (42)",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "rand is not a function"
     },
     {
@@ -1246,7 +1246,7 @@
       "argüman": "rng",
       "girdi": "fırlatan rng",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "rng kasıtlı olarak patlatıldı (fuzz)"
     },
     {
@@ -1255,15 +1255,15 @@
       "girdi": "undefined",
       "verdict": "HANDLED",
       "elapsedMs": 1,
-      "detay": "{\"ok\":true,\"evs\":[{\"type\":\"AMPLIFY\",\"km\":0,\"gainDb\":\"2.7\"}]}"
+      "detay": "{\"ok\":false,\"evs\":[{\"type\":\"AMPLIFY\",\"km\":0,\"gainDb\":\"2.7\"},{\"type\":\"ABSORB\",\"km\":30.87885048790952}]}"
     },
     {
       "hedef": "propPhoton",
       "argüman": "legaCtx",
       "girdi": "obje değil (metin)",
       "verdict": "HANDLED",
-      "elapsedMs": 1,
-      "detay": "{\"ok\":false,\"evs\":[{\"type\":\"AMPLIFY\",\"km\":0,\"gainDb\":\"2.7\"},{\"type\":\"ABSORB\",\"km\":47.118765434303604}]}"
+      "elapsedMs": 0,
+      "detay": "{\"ok\":false,\"evs\":[{\"type\":\"AMPLIFY\",\"km\":0,\"gainDb\":\"2.7\"},{\"type\":\"ABSORB\",\"km\":25.615732602575843}]}"
     },
     {
       "hedef": "propPhoton",
@@ -1326,7 +1326,7 @@
       "argüman": "el",
       "girdi": "aşırı büyük (1e308)",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "1"
     },
     {
@@ -1358,7 +1358,7 @@
       "argüman": "bits",
       "girdi": "null",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 1,
+      "elapsedMs": 0,
       "detay": "hEnc: bits bir dizi olmalı"
     },
     {
@@ -1390,7 +1390,7 @@
       "argüman": "bits",
       "girdi": "aşırı uzun dizi (50000 eleman)",
       "verdict": "HANDLED",
-      "elapsedMs": 5,
+      "elapsedMs": 6,
       "detay": "[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1…"
     },
     {
@@ -1406,7 +1406,7 @@
       "argüman": "bits",
       "girdi": "null",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "hDec: bits bir dizi olmalı"
     },
     {
@@ -1438,7 +1438,7 @@
       "argüman": "bits",
       "girdi": "aşırı uzun dizi (50000 eleman)",
       "verdict": "HANDLED",
-      "elapsedMs": 5,
+      "elapsedMs": 9,
       "detay": "[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1…"
     },
     {
@@ -1446,7 +1446,7 @@
       "argüman": "t",
       "girdi": "undefined",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "t2b: metin (string) bekleniyor"
     },
     {
@@ -1486,7 +1486,7 @@
       "argüman": "t",
       "girdi": "aşırı uzun metin (200000 karakter)",
       "verdict": "HANDLED",
-      "elapsedMs": 40,
+      "elapsedMs": 47,
       "detay": "[0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1,1,1,0,0,0…"
     },
     {
@@ -1494,7 +1494,7 @@
       "argüman": "b",
       "girdi": "undefined",
       "verdict": "KONTROLLÜ_HATA",
-      "elapsedMs": 1,
+      "elapsedMs": 0,
       "detay": "b2t: bit dizisi bekleniyor"
     },
     {
@@ -1510,7 +1510,7 @@
       "argüman": "b",
       "girdi": "boş dizi ([])",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "detay": "\"\""
     },
     {
@@ -1534,7 +1534,7 @@
       "argüman": "b",
       "girdi": "aşırı uzun dizi (50000 eleman)",
       "verdict": "HANDLED",
-      "elapsedMs": 10,
+      "elapsedMs": 3,
       "detay": "\"�����������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������…"
     },
     {
@@ -1582,7 +1582,7 @@
       "argüman": "bitsArray",
       "girdi": "aşırı uzun dizi (50000 eleman)",
       "verdict": "HANDLED",
-      "elapsedMs": 1,
+      "elapsedMs": 2,
       "detay": "{\"0\":4294967295,\"1\":4294967295,\"2\":4294967295,\"3\":4294967295,\"4\":4294967295,\"5\":4294967295,\"6\":4294967295,\"7\":4294967295,\"8\":4294967295,\"9\":4294967295,\"10\":4294967295,\"11\":4294967295,\"12\":4294967295,\"13\":4294967295,\"14\":4294967295,\"15\":4294…"
     }
   ]

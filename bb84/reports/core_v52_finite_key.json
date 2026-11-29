@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T00:07:53.893Z",
+  "generatedAt": "2026-11-29T01:44:24.729Z",
   "checks": [
     {
       "name": "G1 ε birleştirme: 31 atlamada atlama başına ε = hedef/31, uçtan uca ε tek atlamayla aynı; bölmeden 31 katı",
@@ -9,7 +9,7 @@
     {
       "name": "G2 Her atlama Q + μ'yü raporluyor; μ, atlamanın ε_PE'sinin en çok M değerlendirmeye bölünmüş payıyla (birleşim sınırı); değerlendirme sayısı ≤ M",
       "ok": true,
-      "detail": "M = 16, değerlendirme başına ε_PE 2.02e-13; atlama başına değerlendirme 2–3; en büyük Q_test %1.85, en büyük Q + μ %22.8, en küçük ℓ 116 bit"
+      "detail": "M = 16, değerlendirme başına ε_PE 2.02e-13; atlama başına değerlendirme 2–3; en büyük Q_test %2.20, en büyük Q + μ %22.7, en küçük ℓ 128 bit"
     },
     {
       "name": "G3 Gerçek QBER %12, ölçüm %11'in altına düşse bile ℓ = 0 (5 × 20 000 binom çekilişi)",
@@ -24,7 +24,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "4ebd333066666254…"
+      "detail": "6596a516eda82a53…"
     }
   ],
   "effectiveThreshold": [

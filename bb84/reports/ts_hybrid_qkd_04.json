@@ -1,31 +1,31 @@
 {
-  "generatedAt": "2026-11-29T00:22:57.970Z",
+  "generatedAt": "2026-11-29T02:04:22.983Z",
   "scenario": "TS-HYBRID-QKD-04",
   "checks": [
     {
       "name": "S1 taban: iki iletim teslim, 60 km'lik atlamalar, panel GÜVENLİ",
       "ok": true,
-      "detail": "1855km/6hop, 31 atlama, ℓ 115 / 1842km/5hop, 31 atlama, ℓ 142"
+      "detail": "1855km/6hop, 31 atlama, ℓ 133 / 1842km/5hop, 31 atlama, ℓ 135"
     },
     {
       "name": "S1 model tutarlılığı (karar kapısı): birleşik QBER beklenen değerden ≤ 4σ",
       "ok": true,
-      "detail": "birleşik %1.55, beklenen %1.50, σ ≤ %0.076 (k_top ≥ 31×820), sapma 0.66σ / birleşik %1.59, beklenen %1.50, σ ≤ %0.076 (k_top ≥ 31×833), sapma 1.19σ"
+      "detail": "birleşik %1.53, beklenen %1.50, σ ≤ %0.076 (k_top ≥ 31×821), sapma 0.39σ / birleşik %1.41, beklenen %1.50, σ ≤ %0.076 (k_top ≥ 31×836), sapma -1.19σ"
     },
     {
       "name": "S1 Kalman saat izleyicisi jitter/gezinmeyi sönümlüyor (HAL testi; arayüze bağlı değil)",
       "ok": true,
-      "detail": "izleme QBER %1.57, anahtar 37437, sıçrama 1 — kaynak: bb84/reports/hal_clock_tracker.json (2026-11-29T00:21:49.282Z)"
+      "detail": "izleme QBER %1.57, anahtar 37437, sıçrama 1 — kaynak: bb84/reports/hal_clock_tracker.json (2026-11-29T02:02:58.015Z)"
     },
     {
       "name": "S2 tepe noktası (t = 0, yükselti 75°): hibrit oturum teslim, 0. atlama uydu aşağı-bağlantısı, görünürlük ≥ 0,1",
       "ok": true,
-      "detail": "yükselti 75.0°, görünürlük 0.97, kayıp 25.9 dB, Doppler 0.0 ppm · ℓ 116 bit · 32 atlama"
+      "detail": "yükselti 75.0°, görünürlük 0.97, kayıp 25.9 dB, Doppler 0.0 ppm · ℓ 150 bit · 32 atlama"
     },
     {
       "name": "S2 yaklaşma (t = −60 s): Doppler kayması hesaba katılıyor (+14,8 ppm), oturum teslim",
       "ok": true,
-      "detail": "yükselti 48.2°, görünürlük 0.75, kayıp 28.2 dB, Doppler 14.8 ppm · ℓ 135 bit. Zamanlama tarafı: hal/test_hybrid_sync.py (senkron kipi ±22 ppm'i izliyor)"
+      "detail": "yükselti 48.2°, görünürlük 0.75, kayıp 28.2 dB, Doppler 14.8 ppm · ℓ 121 bit. Zamanlama tarafı: hal/test_hybrid_sync.py (senkron kipi ±22 ppm'i izliyor)"
     },
     {
       "name": "S2 görünürlük < 0,1 (t = +300 s): SAT_NOT_VISIBLE, anahtar üretilmedi, panel ALARM",
@@ -40,17 +40,17 @@
     {
       "name": "S2 🔬 GÜRÜLTÜ sekmesi: ham karanlık sayım oranı canlı güncelleniyor (2,2 s'lik kalibrasyon turu)",
       "ok": true,
-      "detail": "57 Hz → 51 Hz (en çok 12,5 s içinde)"
+      "detail": "54 Hz → 56 Hz (en çok 12,5 s içinde)"
     },
     {
       "name": "S3 InGaAs: yanlış alarm yok (teslim, panel GÜVENLİ, iptal eşiği %11)",
       "ok": true,
-      "detail": "dedektör InGaAs/InP, birleşik %1.42, en kötü %2.50, ℓ 129"
+      "detail": "dedektör InGaAs/InP, birleşik %1.70, en kötü %2.50, ℓ 115"
     },
     {
       "name": "S3 dinamik α: DCR arttıkça beklenen QBER ve uyarı bandı yükseliyor; iptal eşiği %11 sabit",
       "ok": true,
-      "detail": "beklenen QBER SNSPD %1.50 → InGaAs %1.58; satır: en yakın #2: %2.50 ≤ bant %2.62 (beklenen %1.58). Bant α = 10⁻³ sabit yanlış-alarm olasılığıyla hesaplanır (tam binom kuantili); iptal kararına katılmaz"
+      "detail": "beklenen QBER SNSPD %1.50 → InGaAs %1.59; satır: en yakın #3: %2.50 ≤ bant %2.62 (beklenen %1.59). Bant α = 10⁻³ sabit yanlış-alarm olasılığıyla hesaplanır (tam binom kuantili); iptal kararına katılmaz"
     },
     {
       "name": "S3 InGaAs + uydu atlaması: QBER alarmı yok (sonuç ölçülen haliyle raporlanır)",
@@ -60,7 +60,7 @@
     {
       "name": "S4 fail-closed: uydu atlamasında QBER ≥ %11 → HOP_QBER (hop #0, uydu aşağı-bağlantısı), panel ALARM",
       "ok": true,
-      "detail": "QBER %29.76 — ⛔ İLETİM İPTAL (HOP_QBER): hop #0 (uydu aşağı-bağlantısı) QBER_test %29.8 ≥ %11 (k=410 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı,"
+      "detail": "QBER %23.00 — ⛔ İLETİM İPTAL (HOP_QBER): hop #0 (uydu aşağı-bağlantısı) QBER_test %23.0 ≥ %11 (k=413 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı,"
     },
     {
       "name": "S4 sıfır sızıntı: ℓ = 0, OTP anahtarı 0 bit, mesaj gönderilmedi; olay akışında SESSION_ABORTED, KEY_DELIVERED yok",
@@ -70,12 +70,12 @@
     {
       "name": "S4 iptal gecikmesi: ihlali ölçen PE değerlendirmesi iptali aynı çağrıda döndürüyor (ms)",
       "ok": true,
-      "detail": "HOP_QBER, değerlendirme + iptal 3.80 ms (Node, çekirdek)"
+      "detail": "HOP_QBER, değerlendirme + iptal 4.15 ms (Node, çekirdek)"
     },
     {
       "name": "S5 toparlanma: saldırı kaldırılınca hibrit akışta taze anahtar (KEY_DELIVERED), panel GÜVENLİ",
       "ok": true,
-      "detail": "ℓ 123, birleşik %1.60 · olaylar: KEY_DELIVERED. Her iletim yeni bir oturumdur; iptal edilen anahtar yeniden kullanılmaz"
+      "detail": "ℓ 134, birleşik %1.67 · olaylar: KEY_DELIVERED. Her iletim yeni bir oturumdur; iptal edilen anahtar yeniden kullanılmaz"
     },
     {
       "name": "S6 KEY_BUDGET: QBER %11'e varmadan bütçe bitti, oturum iptal, ℓ = 0, anahtar bloke",
@@ -92,7 +92,7 @@
     {
       "name": "S1 belirtim bandı %1,17–%1,50 (gözlem metriği, karar kapısı değil)",
       "inBand": false,
-      "detail": "ölçülen birleşik %1.55 / %1.59; modelin beklediği ≈ %1,5 bandın üst kenarında olduğundan bu ölçüt koşuların yaklaşık yarısında geçer"
+      "detail": "ölçülen birleşik %1.53 / %1.41; modelin beklediği ≈ %1,5 bandın üst kenarında olduğundan bu ölçüt koşuların yaklaşık yarısında geçer"
     }
   ],
   "transmissions": [
@@ -103,16 +103,16 @@
       "alarm": null,
       "safe": true,
       "failClosed": false,
-      "ell": 115,
-      "worstQ": 0.0217,
-      "pooledQ": 0.0155,
+      "ell": 133,
+      "worstQ": 0.018799999999999997,
+      "pooledQ": 0.015300000000000001,
       "hops": 31,
       "abortLine": null,
-      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=115; uçtan uca anahtar 3450 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
+      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=133; uçtan uca anahtar 3990 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
       "events": [
         "KEY_DELIVERED"
       ],
-      "minK": 820,
+      "minK": 821,
       "expectedQ": 0.015
     },
     {
@@ -122,16 +122,16 @@
       "alarm": null,
       "safe": true,
       "failClosed": false,
-      "ell": 142,
-      "worstQ": 0.021099999999999997,
-      "pooledQ": 0.0159,
+      "ell": 135,
+      "worstQ": 0.0206,
+      "pooledQ": 0.0141,
       "hops": 31,
       "abortLine": null,
-      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=142; uçtan uca anahtar 4260 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
+      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=135; uçtan uca anahtar 4050 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
       "events": [
         "KEY_DELIVERED"
       ],
-      "minK": 833,
+      "minK": 836,
       "expectedQ": 0.015
     },
     {
@@ -141,16 +141,16 @@
       "alarm": null,
       "safe": true,
       "failClosed": false,
-      "ell": 116,
-      "worstQ": 0.0225,
-      "pooledQ": 0.0168,
+      "ell": 150,
+      "worstQ": 0.021,
+      "pooledQ": 0.016399999999999998,
       "hops": 32,
       "abortLine": null,
-      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (32 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=116; uçtan uca anahtar 3596 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
+      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (32 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=150; uçtan uca anahtar 4650 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
       "events": [
         "KEY_DELIVERED"
       ],
-      "minK": 820,
+      "minK": 823,
       "expectedQ": 0.015
     },
     {
@@ -160,17 +160,16 @@
       "alarm": null,
       "safe": true,
       "failClosed": false,
-      "ell": 135,
-      "worstQ": 0.021099999999999997,
-      "pooledQ": 0.0147,
+      "ell": 121,
+      "worstQ": 0.0187,
+      "pooledQ": 0.0149,
       "hops": 32,
       "abortLine": null,
-      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (32 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=135; uçtan uca anahtar 4185 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
+      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (32 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=121; uçtan uca anahtar 3751 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
       "events": [
-        "QBER_WARNING",
         "KEY_DELIVERED"
       ],
-      "minK": 820,
+      "minK": 836,
       "expectedQ": 0.015
     },
     {
@@ -194,22 +193,22 @@
     },
     {
       "label": "S3 InGaAs (karasal)",
-      "route": "1842km/5hop",
+      "route": "1855km/6hop",
       "detector": "InGaAs/InP",
       "alarm": null,
       "safe": true,
       "failClosed": false,
-      "ell": 129,
+      "ell": 115,
       "worstQ": 0.025,
-      "pooledQ": 0.014199999999999999,
+      "pooledQ": 0.017,
       "hops": 31,
       "abortLine": "⛔ İLETİM İPTAL (SAT_NOT_VISIBLE): hop #0 (uydu aşağı-bağlantısı): görünürlük 0.079 < 0.1 (yükselti 4.5°, geçişte t = 300.0 s) — atlama anahtarı tamamlanmadı; anahtar kullanılmadı, mesaj gönderilmedi",
-      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=129; uçtan uca anahtar 3870 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
+      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (31 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=115; uçtan uca anahtar 3450 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
       "events": [
         "KEY_DELIVERED"
       ],
-      "minK": 819,
-      "expectedQ": 0.0158
+      "minK": 820,
+      "expectedQ": 0.0159
     },
     {
       "label": "S3 InGaAs (hibrit, t = 0)",
@@ -228,7 +227,7 @@
         "SESSION_ABORTED"
       ],
       "minK": 410,
-      "expectedQ": 0.0159
+      "expectedQ": 0.0161
     },
     {
       "label": "S4 dinleme (uydu atlaması)",
@@ -238,15 +237,15 @@
       "safe": false,
       "failClosed": true,
       "ell": 0,
-      "worstQ": 0.29760000000000003,
-      "pooledQ": 0.0225,
+      "worstQ": 0.23,
+      "pooledQ": 0.0218,
       "hops": 32,
-      "abortLine": "⛔ İLETİM İPTAL (HOP_QBER): hop #0 (uydu aşağı-bağlantısı) QBER_test %29.8 ≥ %11 (k=410 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi",
+      "abortLine": "⛔ İLETİM İPTAL (HOP_QBER): hop #0 (uydu aşağı-bağlantısı) QBER_test %23.0 ≥ %11 (k=413 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi",
       "otpLine": "OTP: kanıtlanmış anahtar yok — mesaj şifrelenmedi ve GÖNDERİLMEDİ (bozuk metin teslim edilmez)",
       "events": [
         "SESSION_ABORTED"
       ],
-      "minK": 410,
+      "minK": 413,
       "expectedQ": null
     },
     {
@@ -256,17 +255,17 @@
       "alarm": null,
       "safe": true,
       "failClosed": false,
-      "ell": 123,
-      "worstQ": 0.0181,
-      "pooledQ": 0.016,
+      "ell": 134,
+      "worstQ": 0.0189,
+      "pooledQ": 0.0167,
       "hops": 32,
-      "abortLine": "⛔ İLETİM İPTAL (HOP_QBER): hop #0 (uydu aşağı-bağlantısı) QBER_test %29.8 ≥ %11 (k=410 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi",
-      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (32 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=123; uçtan uca anahtar 3813 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
+      "abortLine": "⛔ İLETİM İPTAL (HOP_QBER): hop #0 (uydu aşağı-bağlantısı) QBER_test %23.0 ≥ %11 (k=413 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi",
+      "otpLine": "OTP: mesaj 112 bitlik KANITLANMIŞ anahtarla (32 atlamanın her biri kendi ℓ'siyle, en zayıf ℓ=134; uçtan uca anahtar 4154 bitlik açık röle yayınıyla taşındı) şifrelendi, klasik kanaldan gönderildi, Bob kendi anahtarıyla çözdü → bütünlük ✓",
       "events": [
         "KEY_DELIVERED"
       ],
-      "minK": 822,
-      "expectedQ": 0.015
+      "minK": 829,
+      "expectedQ": 0.015700000000000002
     },
     {
       "label": "S6 Zagreb → Ljubljana",

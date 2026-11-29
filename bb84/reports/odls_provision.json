@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T00:11:53.601Z",
+  "generatedAt": "2026-11-29T01:50:08.235Z",
   "checks": [
     {
       "name": "(A) provisionOdls SMF/9-adım L5.6 senaryosuyla birebir (~2,36 dB, ~%58)",
@@ -29,7 +29,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 4ebd333066666254… öncesi = sonrası"
+      "detail": "SHA-256 6596a516eda82a53… öncesi = sonrası"
     }
   ],
   "smf9": {
@@ -105,7 +105,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "4ebd333066666254"
+    "sha256": "6596a516eda82a53"
   },
   "allChecksPassed": true
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T00:12:49.205Z",
+  "generatedAt": "2026-11-29T01:51:07.921Z",
   "part": "2/3 sensör arızaları",
   "checks": [
     {
@@ -43,9 +43,9 @@
       "detail": "driverError: \"USB sensör bağlantısı koptu\" · çerçeve: 0"
     },
     {
-      "name": "Çekirdek değişmedi (photonnet_core.js SHA-256 = 4ebd3330…ea769a)",
+      "name": "Çekirdek değişmedi (photonnet_core.js SHA-256 = 6596a516…841d3c)",
       "ok": true,
-      "detail": "4ebd333066666254…"
+      "detail": "6596a516eda82a53…"
     }
   ],
   "passed": 9,

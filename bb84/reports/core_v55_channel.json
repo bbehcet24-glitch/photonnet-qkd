@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T00:08:01.495Z",
+  "generatedAt": "2026-11-29T01:44:35.522Z",
   "checks": [
     {
       "name": "V1 v5.5 seçenekleri verilmezse oturum v5.4 ile bit bit aynı (8 tohumlanmış senaryonun özeti v5.4 çekirdeğindekiyle eşleşiyor)",
@@ -39,7 +39,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "4ebd333066666254…"
+      "detail": "6596a516eda82a53…"
     }
   ],
   "passed": 8,

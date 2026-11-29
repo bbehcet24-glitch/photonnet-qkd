@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T00:12:31.704Z",
+  "generatedAt": "2026-11-29T01:51:01.093Z",
   "checks": [
     {
       "name": "(A) KLASİK KANAL MAC: v5.2'ye kadarki çekirdek primitifi ZAYIF (tahrifat ~%41 kaçar); v5.3 çekirdeği ve katman MAC'i ~%0",
@@ -39,7 +39,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 4ebd333066666254… öncesi = sonrası — test çekirdeği değiştirmedi (MAC düzeltmesi v5.3'te çekirdeğe de taşındı)"
+      "detail": "SHA-256 6596a516eda82a53… öncesi = sonrası — test çekirdeği değiştirmedi (MAC düzeltmesi v5.3'te çekirdeğe de taşındı)"
     }
   ],
   "mac": {
@@ -131,7 +131,7 @@
   ],
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "4ebd333066666254"
+    "sha256": "6596a516eda82a53"
   },
   "allChecksPassed": true
 }

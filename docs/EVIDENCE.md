@@ -7,6 +7,27 @@ records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
 
+## Core v5.6, UI only (`4f13425`: advanced channel drawer, readable criteria cards, active route focus)
+
+The v5.5/v5.6 session options can now be set from the UI (top bar → "GELİŞMİŞ KANAL"). The protocol fingerprint is
+unchanged (`781b591b…be8227`); the core file hash moved `4ebd3330…ea769a` → `6596a516…841d3c` because the core is extracted
+from the UI source.
+
+### Full suite (`npm test`)
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run (UTC) |
+|---|---|---|---|---|---|---|
+| `4f13425` | UI drawer, criteria cards, map focus; pinned tests moved to the new core hash | clean | `6596a516…841d3c` | `df59b0ba…c6f3ce` (112 files) | **114/114** | 2026-11-29 01:42:37 → 02:03:51 |
+
+### UI scenarios and tools on the `4f13425` build (Playwright, Chromium 153)
+
+| Scenario / tool | Result |
+|---|---|
+| `bb84/tools/ui_advanced_channel.js` (new) | 4/4; decoy + 0.17 dB/km on the default 31-hop route delivered (ℓ 2017, φ_Z ≤ 13.0 %, 14.5 s); default send passes no option |
+| `bb84/tools/ts_hybrid_qkd_04.js` | 17/17; S2 at t = −60 s delivered (ℓ 121); S1 spec band observation: outside (1.53 % / 1.41 %) |
+| `bb84/tools/ui_abort_drill.js` | 9/9 |
+| `ell_audit.js`, `test_inventory.js`, `capture_screenshots.js` | regenerated; 665/665 checks in 77 reports |
+
 ## Core v5.6 (`dbd3b24`: decoy states in the session, finite-size phase-error bound after Lim et al. 2014)
 
 All new options are opt-in. `core_v56_decoy_test` D1 checks that without `opts.source` the session is bit-identical to v5.5;

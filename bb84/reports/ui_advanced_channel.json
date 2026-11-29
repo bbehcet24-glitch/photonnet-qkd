@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-11-29T02:09:10.226Z",
+  "checks": [
+    {
+      "name": "A1 Varsayılan: düğme 'varsayılan', iletim teslim, kayıtta GELİŞMİŞ KANAL satırı yok",
+      "ok": true,
+      "detail": "düğme \"▸ varsayılan\""
+    },
+    {
+      "name": "A2 Çekmece: decoy seçilince olay modu işaretli ve kilitli; düğme ayarları özetliyor",
+      "ok": true,
+      "detail": "olay modu işaretli/kilitli; düğme \"▾ 0,17 dB/km · decoy\""
+    },
+    {
+      "name": "A3 Decoy + 0,17 dB/km: teslim; kriterde decoy + Lim 2014 φ_Z, ℓ > 0; kayıtta GELİŞMİŞ KANAL satırı",
+      "ok": true,
+      "detail": "ℓ = 2017 bit, φ_Z ≤ %13.0, 14.5 s"
+    },
+    {
+      "name": "A4 Sayfada JavaScript hatası yok",
+      "ok": true,
+      "detail": "0 hata"
+    }
+  ],
+  "passed": 4,
+  "total": 4
+}
