@@ -3,26 +3,32 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR LicenseRef-PhotonicQuantumCore-Commercial
 /**
  * network_planner.js — QKD ağ planlayıcısı prototipi: haritadaki her bağlantı ve örnek rotalar için güvenli anahtar oranı
- * (bit/s) ve kullanılabilirlik (bir blok süresinde talebin karşılanma olasılığı). Çekirdek ve arayüz değişmez.
+ * (bit/s), kullanılabilirlik (bir blok süresinde talebin karşılanma olasılığı) ve %99,9 kullanılabilirliği analitik olarak
+ * garanti eden en küçük blok boyu. Çekirdek ve arayüz değişmez.
  *
- * Fizik çekirdekten (v5.7): dedektör profilleri (config.json; verim, karanlık sayım, pencere → NoiseGateMiddleware'in
- * kapı olasılığı), fiber iletimi QuantumKeyDistribution.fiberEta (oturumun kullandığı; 1550 nm), hizalama hatası
- * QKD_MISALIGNMENT_E_D, darbe hızı, f_EC ve ε'lar SecureMessageSession.DEFAULTS'tan, decoy kaynağı arayüz çekmecesinin
- * ADV_DECOY_SOURCE ayarı (PhotonNet2.jsx'ten okunur), sonlu-boyut sınırları QKDSecurityProof.decoyBounds / decoyKeyLength.
- * Atlama kuralı arayüzünki: rota ≤ 150 km tek atlama, üstü ⌈km / 60⌉ eşit atlama (güvenilir düğüm zinciri); ε'lar
- * atlama sayısına bölünür (epsSplitAcrossHops), değerlendirme başına ε_sec = (ε_PE + ε_PA) / atlama / M.
+ * Fizik çekirdekten (v5.8): dedektör profilleri (config.json; verim, karanlık sayım, pencere → NoiseGateMiddleware'in kapı
+ * olasılığı), atlama kanalı routeHopChannels (bağlantı dalga boyu; tamamı 1550 nm atlamada QuantumKeyDistribution.fiberEta),
+ * hizalama hatası QKD_MISALIGNMENT_E_D, darbe hızı, f_EC ve ε'lar SecureMessageSession.DEFAULTS'tan, decoy kaynağı arayüz
+ * çekmecesinin ADV_DECOY_SOURCE ayarı (PhotonNet2.jsx'ten okunur), sonlu-boyut sınırları QKDSecurityProof.decoyBounds /
+ * decoyKeyLength. Atlama kuralı arayüzünki: ⌈km / 60⌉ eşit atlama (güvenilir düğüm zinciri); ε'lar atlama sayısına bölünür,
+ * değerlendirme başına ε_sec = (ε_PE + ε_PA) / atlama / M.
  *
- * Örnekleyici (bu araçta): bir anahtar bloğu = beklenen n_Z anahtar biti verecek kadar darbe. Darbeler sınıflara ve baz
+ * Monte Carlo: bir anahtar bloğu = beklenen n_Z anahtar biti verecek kadar darbe (N sabit). Darbeler sınıflara ve baz
  * çiftlerine (ZZ anahtar, XX test) binomla bölünür; sınıf k'da sinyal tıklaması 1 − e^(−μ_k η η_det), sinyalsiz darbede
- * karanlık tıklama (kapı olasılığı); hata: sinyal e_d, karanlık 1/2. Bu, çekirdeğin _deriveDecoyEvents'iyle dağılımda
- * aynıdır (P1 bunu çekirdeğin kendi örnekleyicisine karşı denetler). Sızıntı f_EC · n_Z · h(QBER_X) (oturumun ön
- * tahmini; gerçek oturum Cascade'in sızıntısını kullanır).
+ * karanlık tıklama; hata: sinyal e_d, karanlık 1/2 (çekirdeğin _deriveDecoyEvents'iyle dağılımda aynı, P1). Sızıntı
+ * f_EC · n_Z · h(QBER_X) (oturumun ön tahmini). Atlama başına: ortalama oran E[ℓ] / blok süresi, P(blok oranı ≥ talep).
+ * Bağlantı / rota kullanılabilirliği = Π_atlama P (atlamalar bağımsız).
  *
- * Çıktılar, her (dedektör, blok boyu) için: atlama başına ortalama oran = E[ℓ] / blok süresi; P(ℓ > 0); P(blok oranı ≥
- * talep). Bağlantı / rota kullanılabilirliği = P_atlama^atlama_sayısı (atlamalar bağımsız, aynı uzunlukta).
- * İkinci değişken: bağlantının kendi dalga boyu (WL tablosu; 1310 nm 0,35 dB/km, 850 nm 2,5 dB/km). Oturum bugün dalga
- * boyunu kullanmıyor (her bağlantıyı 1550 nm sayıyor); bu değişken farkın büyüklüğünü gösterir.
- * Kullanım: node bb84/tools/network_planner.js [--demand=1000] [--trials=200]
+ * Analitik alt sınır (Monte Carlo'dan bağımsız): blokta gözlenen 9 sayımın (n_Z,k, n_X,k, m_X,k) her biri marjinal olarak
+ * Binom(N, p) dağılır. Bernstein eşitsizliği tek yönde P(X ≤ μ − t) ≤ exp(−t² / (2(σ² + t/3))) (üst kuyruk aynı); her
+ * sayıma δ/9 ayrılınca t = L/3 + √(L²/9 + 2σ²L), L = ln(9/δ). Her sayım ℓ'yi düşüren yönde μ ∓ t'ye çekilir (yön, beklenen
+ * noktada ℓ_raw'ın sonlu farkından) ve ℓ bu köşede hesaplanır. Köşe değeri talep · blok süresini karşılıyorsa atlama en çok δ
+ * olasılıkla başarısız olur (kutu içinde ℓ'nin koordinat bazında monoton olduğu varsayımıyla; P4 bunu rastgele noktalarla
+ * yoklar). Rota için birleşim sınırı: başarısızlık ≤ Σ δ_atlama, bağımsızlık gerekmez; δ_atlama = (1 − 0,999) / atlama.
+ * Sınır modelin içindedir: dedektör ve kanal parametrelerinin sürüklenmesini kapsamaz.
+ *
+ * İkinci değişken (yalnız Monte Carlo): v5.7 oturumu, yani her bağlantı 1550 nm (dalga boyu fazlası yok).
+ * Kullanım: node bb84/tools/network_planner.js [--demand=1000] [--trials=2000]
  * Çıktı: bb84/reports/network_planner.json (checks[]), docs/NETWORK_PLANNER.md
  */
 "use strict";
@@ -31,25 +37,27 @@ const path = require("path");
 const crypto = require("crypto");
 require("../detector_profile.js");
 const core = require("../photonnet_core.js");
-const { QKDSecurityProof: P, QuantumKeyDistribution: Q, SecureMessageSession: S, NoiseGateMiddleware, WL, fiberT } = core;
+const { QKDSecurityProof: P, QuantumKeyDistribution: Q, SecureMessageSession: S, NoiseGateMiddleware, routeHopChannels } = core;
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? Number(a.split("=")[1]) : d; };
 const DEMAND = arg("demand", 1000);      // bit/s, atlama başına
-const T = arg("trials", 2000);            // (dedektör, blok, bağlantı) başına deneme
-const BLOCKS = [1e5, 1e6, 1e7];          // anahtar bloğu n_Z (bit)
+const T = arg("trials", 2000);           // Monte Carlo blokları (ayar başına)
+const BLOCKS = [1e5, 1e6, 1e7];          // Monte Carlo blok boyları n_Z (bit)
+const GRID = [1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8]; // analitik sınır için aranan blok boyları
+const TARGET = 0.999;                    // garanti edilecek kullanılabilirlik
 const D = S.DEFAULTS;
 const E_D = core.QKD_MISALIGNMENT_E_D;
-const CHAIN_THRESHOLD_KM = 150, CHAIN_HOP_KM = 60; // PhotonNet2.jsx: QKD_CHAIN_THRESHOLD_KM, QKD_CHAIN_HOP_KM
+const CHAIN_HOP_KM = 60; // PhotonNet2.jsx: QKD_CHAIN_HOP_KM, nHopsQkd = max(1, ⌈km / 60⌉)
 
-// ── Arayüz kaynağından ağ ve decoy ayarı (yalnız veri değişmezleri) ──
+// ── Arayüz kaynağından ağ, decoy ayarı ve atlama kuralı (yalnız veri değişmezleri) ──
 const JSX = fs.readFileSync(path.join(ROOT, "PhotonNet2.jsx"), "utf8");
 const grabArray = (name) => { const i = JSX.indexOf(`const ${name}=[`), j = JSX.indexOf("\n];", i); return new Function(`return ${JSX.slice(i + `const ${name}=`.length, j + 3)}`)(); };
 const NODES = grabArray("NODES"), LINKS = grabArray("LINKS");
 const SRC = (() => { const m = JSX.match(/const ADV_DECOY_SOURCE = Object\.freeze\(\{ kind: "decoy", mu: Object\.freeze\(\[([^\]]+)\]\), p: Object\.freeze\(\[([^\]]+)\]\), pZ: ([\d.]+) \}\);/);
   if (!m) throw new Error("ADV_DECOY_SOURCE bulunamadı"); const nums = (s) => s.split(",").map(Number); return { mu: nums(m[1]), p: nums(m[2]), pZ: Number(m[3]) }; })();
-const chainOk = JSX.includes(`const QKD_CHAIN_THRESHOLD_KM = ${CHAIN_THRESHOLD_KM};`) && JSX.includes(`const QKD_CHAIN_HOP_KM = ${CHAIN_HOP_KM};`);
-const hopsFor = (km) => km > CHAIN_THRESHOLD_KM ? Math.max(2, Math.ceil(km / CHAIN_HOP_KM)) : 1;
+const ruleOk = JSX.includes(`const QKD_CHAIN_HOP_KM = ${CHAIN_HOP_KM};`) && JSX.includes("const nHopsQkd = Math.max(1, Math.ceil(totalKm / QKD_CHAIN_HOP_KM));");
+const hopsFor = (km) => Math.max(1, Math.ceil(km / CHAIN_HOP_KM));
 
 // ── RNG ve binom (lim2014_stress.js ile aynı) ──
 function rng32(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -64,92 +72,138 @@ function binom(n, p, r) {
   return Math.min(n, Math.max(0, Math.round(m + Math.sqrt(m * (1 - p)) * z)));
 }
 
-// ── Dedektör profilleri → kanal parametreleri ──
+// ── Dedektör profilleri ve atlama kanalı ──
 const PROFILES = core.listDetectorProfiles().map((pr) => { const ng = new NoiseGateMiddleware(pr);
   return { id: pr.id, efficiency: pr.efficiency, dark: ng.effectivePhantomProbability(true, false), miss: ng.realClickMissProbability() }; });
-const channel = (prof, hopKm, nm) => {
-  const eta = nm == null ? Q.fiberEta(hopKm) : fiberT(nm, hopKm);
+const hopEta = (hc, hopKm) => hc ? Math.pow(10, -hc.lossDb / 10) : Q.fiberEta(hopKm);
+function channel(prof, eta) {
   const etaEff = eta * prof.efficiency * (1 - prof.miss);
   const click = SRC.mu.map((m) => 1 - Math.exp(-m * etaEff));
   const yieldK = click.map((c) => c + (1 - c) * prof.dark);
-  const keyPerPulse = SRC.p.reduce((s, pk, k) => s + pk * yieldK[k], 0) * SRC.pZ * SRC.pZ;
-  return { eta, etaEff, click, keyPerPulse };
-};
+  const errK = click.map((c) => c * E_D + (1 - c) * prof.dark * 0.5);
+  const zz = SRC.pZ * SRC.pZ, xx = (1 - SRC.pZ) ** 2;
+  return { etaEff, click, keyPerPulse: SRC.p.reduce((s, pk, k) => s + pk * yieldK[k], 0) * zz,
+    pCount: { nZ: SRC.p.map((pk, k) => pk * zz * yieldK[k]), nX: SRC.p.map((pk, k) => pk * xx * yieldK[k]), mX: SRC.p.map((pk, k) => pk * xx * errK[k]) } };
+}
+// Sayımlardan ℓ (oturumun decoy değerlendirmesi gibi). raw: ℓ_raw (kırpılmamış), sonlu fark için.
+function ellOf(c, nHops) {
+  const n = c.nZ[0] + c.nZ[1] + c.nZ[2], k = c.nX[0] + c.nX[1] + c.nX[2], q = k > 0 ? (c.mX[0] + c.mX[1] + c.mX[2]) / k : 0.5;
+  if (k >= D.minTestBits && q >= D.theoreticalQberLimit) return { ell: 0, raw: -Infinity };
+  const epsSec = (D.epsPE + D.epsPA) / nHops / D.maxPeEvaluations;
+  const db = P.decoyBounds({ mu: SRC.mu, p: SRC.p, nZ: c.nZ, nX: c.nX, mX: c.mX, epsSec });
+  const kl = P.decoyKeyLength(db, D.fEC * n * P.h2(Math.min(q, 0.5)), epsSec, D.epsCor / nHops);
+  return { ell: kl.ell, raw: Number.isFinite(kl.ellRaw) ? kl.ellRaw : -Infinity };
+}
+const pulsesFor = (ch, nKey) => Math.round(nKey / ch.keyPerPulse);
 
-// ── Bir blok ──
-function block(ch, prof, nKeyTarget, nHops, r) {
-  const N = Math.round(nKeyTarget / ch.keyPerPulse);
-  const nZ = [0, 0, 0], nX = [0, 0, 0], mX = [0, 0, 0];
+// ── Monte Carlo: bir blok ──
+function block(ch, prof, N, nHops, r) {
+  const c = { nZ: [0, 0, 0], nX: [0, 0, 0], mX: [0, 0, 0] };
   let left = N, pl = 1;
   for (let k = 0; k < 3; k++) {
     const Nk = k === 2 ? left : binom(left, Math.min(1, SRC.p[k] / pl), r); left -= Nk; pl -= SRC.p[k];
     const zz = binom(Nk, SRC.pZ * SRC.pZ, r), xx = binom(Nk - zz, (1 - SRC.pZ) ** 2 / (1 - SRC.pZ * SRC.pZ), r);
     for (const [g, M] of [["Z", zz], ["X", xx]]) {
       const s = binom(M, ch.click[k], r), d = binom(M - s, prof.dark, r);
-      if (g === "Z") nZ[k] += s + d; else { nX[k] += s + d; mX[k] += binom(s, E_D, r) + binom(d, 0.5, r); }
+      if (g === "Z") c.nZ[k] += s + d; else { c.nX[k] += s + d; c.mX[k] += binom(s, E_D, r) + binom(d, 0.5, r); }
     }
   }
-  const n = nZ[0] + nZ[1] + nZ[2], k = nX[0] + nX[1] + nX[2], q = k > 0 ? (mX[0] + mX[1] + mX[2]) / k : 0.5;
-  if (k >= D.minTestBits && q >= D.theoreticalQberLimit) return { ell: 0, N, q };
-  const epsSec = (D.epsPE + D.epsPA) / nHops / D.maxPeEvaluations;
-  const db = P.decoyBounds({ mu: SRC.mu, p: SRC.p, nZ, nX, mX, epsSec });
-  const ell = P.decoyKeyLength(db, D.fEC * n * P.h2(Math.min(q, 0.5)), epsSec, D.epsCor / nHops).ell;
-  return { ell, N, q };
+  return ellOf(c, nHops).ell;
 }
 const wilson = (x, n, z = 1.96) => { const p = x / n, d = 1 + z * z / n, c = p + z * z / (2 * n), h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)); return [(c - h) / d, (c + h) / d]; };
-function hopStats(prof, hopKm, nHops, nKey, nm, tag) {
-  const ch = channel(prof, hopKm, nm);
-  if (!(ch.keyPerPulse > 0)) return { meanRate: 0, pKey: 0, pDemand: 0, blockS: Infinity, ci: [0, 0] };
-  let sumEll = 0, key = 0, dem = 0, N = 0;
-  for (let i = 0; i < T; i++) {
-    const b = block(ch, prof, nKey, nHops, rng32(seedOf(tag, hopKm, nHops, nKey, nm || 0, i)));
-    N = b.N; sumEll += b.ell; if (b.ell > 0) key++;
-    if (b.ell / (b.N / D.pulseRateHz) >= DEMAND) dem++;
+const mcCache = new Map();
+function hopMC(prof, eta, nHops, nKey, tag) {
+  const key = `${prof.id}|${eta}|${nHops}|${nKey}`;
+  if (mcCache.has(key)) return mcCache.get(key);
+  const ch = channel(prof, eta);
+  let res;
+  if (!(ch.keyPerPulse > 0)) res = { meanRate: 0, pKey: 0, pDemand: 0, ci: [0, 0], blockS: Infinity };
+  else {
+    const N = pulsesFor(ch, nKey), blockS = N / D.pulseRateHz, need = DEMAND * blockS;
+    let sum = 0, key = 0, dem = 0;
+    for (let i = 0; i < T; i++) { const ell = block(ch, prof, N, nHops, rng32(seedOf(tag, eta * 1e6, nHops, nKey, i))); sum += ell; if (ell > 0) key++; if (ell >= need) dem++; }
+    res = { meanRate: sum / T / blockS, pKey: key / T, pDemand: dem / T, ci: wilson(dem, T), blockS };
   }
-  const blockS = N / D.pulseRateHz;
-  return { meanRate: sumEll / T / blockS, pKey: key / T, pDemand: dem / T, ci: wilson(dem, T), blockS };
+  mcCache.set(key, res);
+  return res;
+}
+
+// ── Analitik: Bernstein köşesi ──
+const COUNT_KEYS = ["nZ", "nX", "mX"];
+function cornerEll(prof, eta, nHops, nKey, delta) {
+  const ch = channel(prof, eta);
+  if (!(ch.keyPerPulse > 0)) return { ell: 0, need: Infinity, blockS: Infinity, box: null };
+  const N = pulsesFor(ch, nKey), blockS = N / D.pulseRateHz, L = Math.log(9 / delta);
+  const mu = {}, tt = {};
+  for (const g of COUNT_KEYS) { mu[g] = ch.pCount[g].map((p) => N * p); tt[g] = ch.pCount[g].map((p) => { const s2 = N * p * (1 - p); return L / 3 + Math.sqrt(L * L / 9 + 2 * s2 * L); }); }
+  const base = ellOf(mu, nHops).raw, corner = { nZ: [], nX: [], mX: [] }, dir = { nZ: [], nX: [], mX: [] };
+  for (const g of COUNT_KEYS) for (let k = 0; k < 3; k++) {
+    const h = Math.max(1, mu[g][k] * 1e-6), up = { nZ: mu.nZ.slice(), nX: mu.nX.slice(), mX: mu.mX.slice() };
+    up[g][k] += h;
+    const d = ellOf(up, nHops).raw - base;           // ℓ_raw'ın bu sayıma göre eğimi
+    dir[g][k] = d >= 0 ? -1 : +1;                     // ℓ'yi düşüren yön
+    corner[g][k] = Math.max(0, mu[g][k] + dir[g][k] * tt[g][k]);
+  }
+  return { ell: ellOf(corner, nHops).ell, need: DEMAND * blockS, blockS, box: { mu, tt, dir, corner } };
+}
+// Bir rotanın atlamaları (eta listesi) için %99,9'u garanti eden en küçük blok boyu
+function minBlockFor(prof, etas, target = TARGET) {
+  const nHops = etas.length, delta = (1 - target) / nHops, uniq = [...new Set(etas)];
+  for (const n of GRID) {
+    const cs = uniq.map((eta) => cornerEll(prof, eta, nHops, n, delta));
+    if (cs.every((c) => c.ell >= c.need)) return { nKey: n, blockS: Math.max(...cs.map((c) => c.blockS)), worstCornerEll: Math.min(...cs.map((c) => c.ell)) };
+  }
+  return null;
 }
 
 // ── Bağlantılar ──
 const t0 = Date.now();
-const VARIANTS = [{ id: "session", label: "as the session runs (fiberEta, 1550 nm for every link)" }, { id: "wavelength", label: "link's own wavelength (WL table)" }];
-const links = LINKS.map((l) => ({ a: l.a, b: l.b, km: l.km, nm: l.nm, nHops: hopsFor(l.km), hopKm: l.km / hopsFor(l.km) }));
+const MODELS = [{ id: "v5.8", label: "session since core v5.8: each link's own wavelength (routeHopChannels)" }, { id: "v5.7", label: "session up to core v5.7: every link as 1550 nm" }];
+const links = LINKS.map((l) => { const nHops = hopsFor(l.km), hopKm = l.km / nHops, hc = routeHopChannels([{ km: l.km, nm: l.nm }], nHops)[0];
+  return { a: l.a, b: l.b, km: l.km, nm: l.nm, nHops, hopKm, eta: { "v5.8": hopEta(hc, hopKm), "v5.7": Q.fiberEta(hopKm) } }; });
 const results = {};
-for (const pr of PROFILES) for (const v of VARIANTS) for (const n of BLOCKS) {
-  const key = `${pr.id}|${v.id}|${n}`;
-  results[key] = links.map((l, li) => {
-    const h = hopStats(pr, l.hopKm, l.nHops, n, v.id === "wavelength" ? l.nm : null, li);
-    return { ...l, hopRate: h.meanRate, pHopKey: h.pKey, pHopDemand: h.pDemand, ciHop: h.ci, blockS: h.blockS,
+for (const pr of PROFILES) for (const m of MODELS) for (const n of BLOCKS) {
+  results[`${pr.id}|${m.id}|${n}`] = links.map((l, li) => {
+    const h = hopMC(pr, l.eta[m.id], l.nHops, n, li);
+    return { a: l.a, b: l.b, km: l.km, nm: l.nm, nHops: l.nHops, hopKm: l.hopKm, hopRate: h.meanRate, pHopKey: h.pKey, pHopDemand: h.pDemand, blockS: h.blockS,
       pLink: Math.pow(h.pDemand, l.nHops), ciLink: h.ci.map((x) => Math.pow(x, l.nHops)) };
   });
 }
+const linkMinBlock = {};
+for (const pr of PROFILES) linkMinBlock[pr.id] = links.map((l) => { const mb = minBlockFor(pr, Array(l.nHops).fill(l.eta["v5.8"]));
+  return { a: l.a, b: l.b, km: l.km, nm: l.nm, nHops: l.nHops, minBlock: mb ? mb.nKey : null, blockS: mb ? mb.blockS : null }; });
 
 // ── Örnek rotalar (çekirdeğin routeCalculation'ı, yük ve risk yokken) ──
 const nodeMap = new Map(NODES.map((x) => [x.id, x]));
-const PAIRS = [["IST", "ANK"], ["IST", "IZM"], ["IST", "TZN"], ["IST", "BAG"]];
+const PAIRS = [["IST", "ANK"], ["IST", "IZM"], ["IST", "TZN"], ["IST", "BAG"], ["ZAG", "LJU"]];
 const routes = PAIRS.map(([a, b]) => {
   const r = core.routeCalculation(NODES, LINKS, a, b, {}, (id) => nodeMap.get(id), {}, {}, {});
-  const nHops = hopsFor(r.totalKm), hopKm = r.totalKm / nHops;
+  const nHops = hopsFor(r.totalKm), hopKm = r.totalKm / nHops, hcs = routeHopChannels(r.segs, nHops);
+  const etas = { "v5.8": hcs.map((hc) => hopEta(hc, hopKm)), "v5.7": hcs.map(() => Q.fiberEta(hopKm)) };
   const per = {};
-  for (const pr of PROFILES) for (const n of BLOCKS) {
-    const h = hopStats(pr, hopKm, nHops, n, null, seedOf(a.charCodeAt(0), b.charCodeAt(0)));
-    per[`${pr.id}|${n}`] = { hopRate: h.meanRate, pHopKey: h.pKey, pHopDemand: h.pDemand, pRoute: Math.pow(h.pDemand, nHops), ciRoute: h.ci.map((x) => Math.pow(x, nHops)), blockS: h.blockS };
+  for (const pr of PROFILES) {
+    for (const n of BLOCKS) for (const m of MODELS) {
+      const hs = etas[m.id].map((eta) => hopMC(pr, eta, nHops, n, seedOf(a.charCodeAt(0), b.charCodeAt(1))));
+      per[`${pr.id}|${m.id}|${n}`] = { minHopRate: Math.min(...hs.map((h) => h.meanRate)), pRoute: hs.reduce((s, h) => s * h.pDemand, 1),
+        ciRoute: [hs.reduce((s, h) => s * h.ci[0], 1), hs.reduce((s, h) => s * h.ci[1], 1)], blockS: Math.max(...hs.map((h) => h.blockS)) };
+    }
+    per[`${pr.id}|minBlock`] = minBlockFor(pr, etas["v5.8"]);
   }
-  return { from: a, to: b, path: r.path.map((x) => x.node).join("→"), totalKm: r.totalKm, nHops, hopKm, per };
+  return { from: a, to: b, path: r.path.map((x) => x.node).join("→"), totalKm: r.totalKm, nHops, hopKm, excessHops: hcs.filter(Boolean).length, etas: etas["v5.8"], per };
 });
 
+const fn = (n) => n == null ? "none up to 10^8" : `${n >= 1e6 ? n / 1e6 + "·10^6" : n / 1e5 + "·10^5"}`;
 // ── Bütünlük denetimleri ──
-const out = { generatedAt: new Date().toISOString(), demandBps: DEMAND, trials: T, blocks: BLOCKS, source: SRC, misalignment: E_D,
-  pulseRateHz: D.pulseRateHz, profiles: PROFILES, variants: VARIANTS, hopRule: { thresholdKm: CHAIN_THRESHOLD_KM, hopKm: CHAIN_HOP_KM },
-  seconds: 0, routes, links: results, checks: [] };
+const out = { generatedAt: new Date().toISOString(), demandBps: DEMAND, trials: T, blocks: BLOCKS, grid: GRID, target: TARGET, source: SRC, misalignment: E_D,
+  pulseRateHz: D.pulseRateHz, profiles: PROFILES, models: MODELS, hopRule: { hopKm: CHAIN_HOP_KM }, seconds: 0, routes, linkMinBlock, links: results, checks: [] };
 const chk = (name, ok, detail) => { out.checks.push({ name, ok: !!ok, detail }); };
 { // P1: örnekleyici ↔ çekirdeğin decoy örnekleyicisi (aynı kanal, 40 km, SNSPD)
   const prof = PROFILES.find((x) => x.id === "snspd"), km = 40, Np = 1 << 22;
   const rbFor = (tag) => { let ctr = 0; return (n) => { const o = []; while (o.length < n) { const h = crypto.createHash("sha256").update(`${tag}:${ctr++}`).digest(); for (const x of h) for (let i = 7; i >= 0 && o.length < n; i--) o.push((x >> i) & 1); } return o; }; };
   const e = new Q(3).deriveSiftedKeyEvents(Np, km, false, core.mulberry32(4), { isNight: true, freeSpace: false, detectorProfile: "snspd" }, rbFor("p1"), { kind: "decoy", ...SRC });
-  const ch = channel(prof, km, null), rows = []; let ok = Math.abs(e.events.etaEff - ch.etaEff) < 1e-12;
+  const ch = channel(prof, Q.fiberEta(km)), rows = []; let ok = Math.abs(e.events.etaEff - ch.etaEff) < 1e-12;
   e.events.perClass.forEach((c, k) => { const exp = c.pulses * (ch.click[k] + (1 - ch.click[k]) * prof.dark), z = (c.nSig + c.nDark - exp) / Math.sqrt(exp);
-    ok = ok && Math.abs(z) < 5; rows.push(`sınıf ${k + 1}: ${c.nSig + c.nDark} tıklama, beklenen ${exp.toFixed(0)} (z ${z.toFixed(1)})`); });
+    ok = ok && Math.abs(z) < 5; rows.push(`class ${k + 1}: ${c.nSig + c.nDark} clicks, expected ${exp.toFixed(0)} (z ${z.toFixed(1)})`); });
   const xb = e.siftedBasis.map((b, i) => b === 1 ? i : -1).filter((i) => i >= 0);
   const qCore = xb.filter((i) => e.siftedKeyBits[i] !== e.bobKeyBits[i]).length / xb.length;
   const sig = SRC.p.reduce((s, pk, k) => s + pk * ch.click[k], 0), drk = SRC.p.reduce((s, pk, k) => s + pk * (1 - ch.click[k]) * prof.dark, 0);
@@ -158,11 +212,33 @@ const chk = (name, ok, detail) => { out.checks.push({ name, ok: !!ok, detail });
   chk("P1 The planner's sampler matches the core's decoy sampler (same η_eff; clicks per class and X-basis QBER within |z| < 5)",
     ok, rows.join(" · ") + ` · QBER_X ${(100 * qCore).toFixed(3)} %, expected ${(100 * qExp).toFixed(3)} % (z ${zq.toFixed(1)})`);
 }
-const ib = routes.find((r) => r.from === "IST" && r.to === "BAG");
-chk("P2 Hop rule and route match the UI: IST→BAG 1842 km in 31 hops; the UI's chain constants are as assumed",
-  chainOk && ib.totalKm === 1842 && ib.nHops === 31, `${ib.path}, ${ib.totalKm} km, ${ib.nHops} hops × ${ib.hopKm.toFixed(1)} km`);
+const ib = routes.find((r) => r.to === "BAG"), zl = routes.find((r) => r.to === "LJU");
+chk("P2 Hop rule, wavelength and routes match the UI: IST→BAG 1842 km in 31 hops, 10 of them crossing the 1310 nm GAZ–BAG link; ZAG→LJU 147 km in 3 hops",
+  ruleOk && ib.totalKm === 1842 && ib.nHops === 31 && ib.excessHops === 10 && zl.totalKm === 147 && zl.nHops === 3,
+  `${ib.path}, ${ib.totalKm} km, ${ib.nHops} hops × ${ib.hopKm.toFixed(1)} km, ${ib.excessHops} with wavelength excess · ${zl.path} ${zl.totalKm} km, ${zl.nHops} hops`);
 chk("P3 Every result is finite: rates ≥ 0, probabilities in [0, 1]", Object.values(results).every((arr) => arr.every((l) =>
-  Number.isFinite(l.hopRate) && l.hopRate >= 0 && l.pLink >= 0 && l.pLink <= 1)), `${links.length} links × ${PROFILES.length * VARIANTS.length * BLOCKS.length} combinations`);
+  Number.isFinite(l.hopRate) && l.hopRate >= 0 && l.pLink >= 0 && l.pLink <= 1)), `${links.length} links × ${PROFILES.length * MODELS.length * BLOCKS.length} combinations`);
+{ // P4: kutu içinde ℓ köşenin altına düşüyor mu? (monotonluk varsayımının yoklaması)
+  let worst = Infinity, tested = 0, below = 0, boxes = 0; const r = rng32(77);
+  for (const pr of PROFILES) for (const [eta, nHops, n] of [[Q.fiberEta(59.4), 31, 1e6], [Q.fiberEta(49), 3, 1e5], [Math.pow(10, -2.1), 31, 1e6]]) {
+    const c = cornerEll(pr, eta, nHops, n, 0.001 / nHops); if (!c.box || !(c.ell > 0)) continue; boxes++;
+    for (let i = 0; i < 500; i++) {
+      const pt = { nZ: [], nX: [], mX: [] };
+      for (const g of COUNT_KEYS) for (let k = 0; k < 3; k++) pt[g][k] = Math.max(0, c.box.mu[g][k] + (2 * r() - 1) * c.box.tt[g][k]);
+      const e = ellOf(pt, nHops).ell; tested++; if (e < c.ell) below++; worst = Math.min(worst, e - c.ell);
+    }
+  }
+  chk("P4 Monotonicity spot-check: no random point inside the Bernstein box gives a smaller ℓ than the corner", below === 0 && boxes >= 4,
+    `${tested} points in ${boxes} boxes with corner ℓ > 0, ${below} below the corner (smallest margin ${worst} bits)`);
+}
+{ // P5: analitik sınır Monte Carlo ile çelişmiyor — sınırın onayladığı blok boyunda Monte Carlo
+  const rows = []; let ok = true;
+  for (const rt of routes) for (const pr of PROFILES) { const mb = rt.per[`${pr.id}|minBlock`]; if (!mb) continue;
+    const hs = rt.etas.map((eta) => hopMC(pr, eta, rt.nHops, mb.nKey, 991));
+    const pr_ = hs.reduce((s, h) => s * h.pDemand, 1), fails = hs.reduce((s, h) => s + Math.round((1 - h.pDemand) * T), 0);
+    ok = ok && pr_ >= 0.99; rows.push(`${rt.from}→${rt.to} ${pr.id} at ${fn(mb.nKey)}: ${(100 * pr_).toFixed(2)} % (${fails} failed hop-blocks)`); }
+  chk("P5 Monte Carlo at the block size the bound certifies for 99.9 % shows ≥ 99 % route availability (the bound is not optimistic)", ok, rows.join(" · "));
+}
 out.seconds = (Date.now() - t0) / 1000;
 out.passed = out.checks.filter((c) => c.ok).length; out.total = out.checks.length;
 fs.writeFileSync(path.join(ROOT, "bb84", "reports", "network_planner.json"), JSON.stringify(out, (k, v) => typeof v === "number" && !Number.isInteger(v) ? Number(v.toPrecision(4)) : v));
@@ -170,54 +246,60 @@ fs.writeFileSync(path.join(ROOT, "bb84", "reports", "network_planner.json"), JSO
 // ── Rapor ──
 const fr = (x) => x >= 1e6 ? `${(x / 1e6).toFixed(2)} Mb/s` : x >= 1e3 ? `${(x / 1e3).toFixed(1)} kb/s` : `${x.toFixed(0)} b/s`;
 const fp = (x) => `${(100 * x).toFixed(1)} %`;
+const fs_ = (s) => s == null ? "—" : s < 1 ? `${(1000 * s).toFixed(0)} ms` : s < 120 ? `${s.toFixed(1)} s` : `${(s / 60).toFixed(1)} min`;
 const cls = (arr) => ({ green: arr.filter((l) => l.pLink >= 0.99).length, amber: arr.filter((l) => l.pLink >= 0.5 && l.pLink < 0.99).length, red: arr.filter((l) => l.pLink < 0.5).length });
 function reading() {
-  const c = (p, v, n) => cls(results[`${p}|${v}|${n}`]), [b5, b6, b7] = BLOCKS;
-  const ib = routes.find((r) => r.to === "BAG"), x5 = ib.per[`ingaas|${b5}`], x6 = ib.per[`ingaas|${b6}`];
-  const s5red = results[`snspd|session|${b5}`].filter((l) => l.pLink < 0.5);
-  const wl = results[`snspd|wavelength|${b7}`].filter((l) => l.pLink < 0.5), wl850 = wl.filter((l) => l.nm === 850).length;
-  return `**Reading.** (1) *Block size is the main lever, and it costs latency.* With SNSPDs every link meets ${fr(DEMAND)} in at least 99 % of blocks ` +
-    `from n_Z = 10^${Math.log10(b6)} on (${c("snspd", "session", b6).green} of ${links.length}); at 10^${Math.log10(b5)} ${s5red.length} links fail, all single hops of ` +
-    `${Math.min(...s5red.map((l) => l.km))}–${Math.max(...s5red.map((l) => l.km))} km: the UI chains a link only above ${CHAIN_THRESHOLD_KM} km, so these run as one long hop. ` +
-    `With InGaAs detectors (efficiency ${PROFILES.find((p) => p.id === "ingaas").efficiency}) only ${c("ingaas", "session", b5).green} links reach 99 % at 10^${Math.log10(b5)}, ` +
-    `${c("ingaas", "session", b6).green} at 10^${Math.log10(b6)}. On IST→BAG (${ib.nHops} hops) InGaAs with 10^${Math.log10(b5)} meets the demand on a hop ` +
-    `${fp(x5.pHopDemand)} of the time and on the whole route ${fp(x5.pRoute)}; with 10^${Math.log10(b6)} every block met it (route 95 % lower bound ` +
-    `${fp(x6.ciRoute[0])}), but a block then takes ${x6.blockS.toFixed(0)} s. (2) *The map overstates ${wl.length} links.* The session treats every ` +
-    `link as 1550 nm fiber; with the link's own wavelength ${wl.length} links (${wl850} at 850 nm, ${wl.length - wl850} at 1310 nm) do not meet the demand ` +
-    `even with SNSPDs and n_Z = 10^${Math.log10(b7)}. (3) *Resolution.* ${T} blocks per setting cannot show 99.9 %: when every block succeeds, the 95 % ` +
-    `lower bound for a ${ib.nHops}-hop route is ${fp(ib.per[`snspd|${b6}`].ciRoute[0])}. A planner warning such as "99.9 % needs n ≥ …" needs more trials ` +
-    `or an analytic tail bound. (4) *Scope.* Rates are for continuous key supply with the drawer's decoy setting (not optimised); the session ` +
-    `itself stops a hop once ℓ covers the message. Hops are assumed independent; trusted nodes are assumed honest.`;
+  const c = (p, m, n) => cls(results[`${p}|${m}|${n}`]), [b5, b6] = BLOCKS;
+  const ibS = ib.per["snspd|minBlock"], ibI = ib.per["ingaas|minBlock"];
+  const noneS = linkMinBlock.snspd.filter((l) => l.minBlock == null), noneI = linkMinBlock.ingaas.filter((l) => l.minBlock == null);
+  const red58 = results[`snspd|v5.8|${BLOCKS[2]}`].filter((l) => l.pLink < 0.5), red57 = results[`snspd|v5.7|${BLOCKS[2]}`].filter((l) => l.pLink < 0.5);
+  const x5 = ib.per[`ingaas|v5.8|${b5}`];
+  return `**Reading.** (1) *Guaranteed 99.9 %.* With SNSPDs IST→BAG (${ib.nHops} hops) is certified for ${fp(TARGET)} from n_Z = ${fn(ibS && ibS.nKey)} ` +
+    `(block ${fs_(ibS && ibS.blockS)}); with InGaAs from ${fn(ibI && ibI.nKey)} (block ${fs_(ibI && ibI.blockS)}). Below that the planner cannot promise ` +
+    `${fp(TARGET)}: InGaAs at 10^${Math.log10(b5)} meets the demand on the whole route in ${fp(x5.pRoute)} of blocks. ${noneS.length} links (SNSPD) and ` +
+    `${noneI.length} (InGaAs) cannot be certified with any block up to 10^8 (by wavelength, SNSPD: ` +
+    `${Object.entries(noneS.reduce((m, l) => ({ ...m, [l.nm]: (m[l.nm] || 0) + 1 }), {})).map(([nm, k]) => `${k} at ${nm} nm`).join(", ")}). (2) *Wavelength.* With each link's own wavelength ${red58.length} links miss ` +
+    `${fr(DEMAND)} even with SNSPDs and n_Z = 10^${Math.log10(BLOCKS[2])}; treated as 1550 nm (core ≤ v5.7) ${red57.length} did. (3) *Hop rule.* ` +
+    `Every hop is now at most ${CHAIN_HOP_KM} km; with SNSPDs ${c("snspd", "v5.8", b5).green} of ${links.length} links reach 99 % at 10^${Math.log10(b5)} ` +
+    `(${c("snspd", "v5.8", b6).green} at 10^${Math.log10(b6)}). (4) *What the bound is.* A Bernstein bound on each of the nine counts plus a union bound, ` +
+    `evaluated at the worst corner; it needs no independence between hops and no Monte Carlo, but it assumes ℓ is monotone in each count inside the ` +
+    `box (P4 checks this on random points) and that the model's detector and channel parameters hold; drift is not covered. At the block sizes it ` +
+    `certifies, Monte Carlo saw no failed hop-block in ${T} blocks per hop (P5).`;
 }
 let md = `# QKD network planner (prototype)\n\nGenerated by \`node bb84/tools/network_planner.js\` on ${out.generatedAt} (${out.seconds.toFixed(0)} s). ` +
   `Simulation software only; no hardware is involved.\n\n` +
-  `**What it computes.** For every link on the map (${links.length}) and for example routes: the secure key rate per hop (bits/s) and the ` +
-  `availability, the probability that one key block meets a demand of ${fr(DEMAND)} per hop. A link or route is available when all its hops ` +
-  `meet the demand in the same block period; hops are independent and equally long, so availability = P_hop^hops.\n\n` +
-  `**Model.** Physics from core v5.7: detector profiles from config.json (efficiency, dark count and window → the noise gate's click ` +
-  `probability), fiber transmission \`QuantumKeyDistribution.fiberEta\` (what the session uses, 1550 nm), misalignment ${E_D}, pulse rate ` +
-  `${D.pulseRateHz / 1e6} MHz, f_EC ${D.fEC} on the X-basis QBER, ε split over hops as in the session, Lim 2014 bounds from ` +
-  `\`QKDSecurityProof\`. Source: the UI drawer's decoy setting (μ ${SRC.mu.join(" / ")}, p ${SRC.p.join(" / ")}, pZ ${SRC.pZ}); ` +
-  `nothing is optimised. Hop rule of the UI: up to ${CHAIN_THRESHOLD_KM} km one hop, above that ⌈km / ${CHAIN_HOP_KM}⌉ equal hops through trusted ` +
-  `nodes. A key block is the number of pulses that gives n_Z key bits on average; its duration is that pulse count / pulse rate. ` +
-  `${T} blocks per link and setting; availabilities near 99 % or above are not resolved by ${T} trials (95 % Wilson intervals in the JSON).\n\n` +
-  `## Example routes (as the session runs)\n\nRoutes from the core's \`routeCalculation\` with no load or risk.\n\n` +
-  `| Route | km | Hops × km | Detector | Block n_Z | Block time | Rate per hop | P(hop ≥ demand) | P(route ≥ demand) [95 % lower bound] |\n|---|---|---|---|---|---|---|---|---|\n` +
-  routes.flatMap((r) => PROFILES.flatMap((pr) => BLOCKS.map((n) => { const x = r.per[`${pr.id}|${n}`];
-    return `| ${r.path} | ${r.totalKm} | ${r.nHops} × ${r.hopKm.toFixed(1)} | ${pr.id} | 10^${Math.log10(n)} | ${x.blockS < 1 ? (1000 * x.blockS).toFixed(0) + " ms" : x.blockS.toFixed(1) + " s"} | ${fr(x.hopRate)} | ${fp(x.pHopDemand)} | ${fp(x.pRoute)} [${fp(x.ciRoute[0])}] |`; }))).join("\n") +
-  `\n\n## All links\n\nLinks whose availability is ≥ 99 % / 50–99 % / < 50 %, per detector, block size and attenuation model.\n\n` +
-  `| Detector | Attenuation | Block n_Z | ≥ 99 % | 50–99 % | < 50 % |\n|---|---|---|---|---|---|\n` +
-  PROFILES.flatMap((pr) => VARIANTS.flatMap((v) => BLOCKS.map((n) => { const c = cls(results[`${pr.id}|${v.id}|${n}`]);
-    return `| ${pr.id} | ${v.id} | 10^${Math.log10(n)} | ${c.green} | ${c.amber} | ${c.red} |`; }))).join("\n") +
-  `\n\n` + VARIANTS.map((v) => `- **${v.id}**: ${v.label}`).join("\n") +
-  `\n\nLinks below 50 % as the session runs, SNSPD, n_Z = 10^5: ` + (results[`snspd|session|${BLOCKS[0]}`].filter((l) => l.pLink < 0.5)
-    .map((l) => `${l.a}–${l.b} ${l.km} km (${l.nHops} × ${l.hopKm.toFixed(0)} km, ${fp(l.pHopDemand)} per hop)`).join(", ") || "none") + `.` +
-  ` With the link's own wavelength, SNSPD, n_Z = 10^7 (largest block): ` + (results[`snspd|wavelength|${BLOCKS[2]}`].filter((l) => l.pLink < 0.5)
-    .map((l) => `${l.a}–${l.b} ${l.km} km at ${l.nm} nm`).join(", ") || "none") + `.` +
+  `**What it computes.** For every link on the map (${links.length}) and for example routes: the secure key rate per hop (bits/s); the ` +
+  `availability, i.e. the probability that one key block meets a demand of ${fr(DEMAND)} per hop on every hop (Monte Carlo, ${T} blocks per ` +
+  `setting); and the smallest block size for which an analytic bound guarantees ${fp(TARGET)} availability.\n\n` +
+  `**Model.** Physics from core v5.8: detector profiles from config.json (efficiency, dark count and window → the noise gate's click ` +
+  `probability), hop channels from \`routeHopChannels\` (each link's wavelength; all-1550 nm hops use \`fiberEta\`), misalignment ${E_D}, ` +
+  `pulse rate ${D.pulseRateHz / 1e6} MHz, f_EC ${D.fEC} on the X-basis QBER, ε split over hops as in the session, Lim 2014 bounds from ` +
+  `\`QKDSecurityProof\`. Source: the UI drawer's decoy setting (μ ${SRC.mu.join(" / ")}, p ${SRC.p.join(" / ")}, pZ ${SRC.pZ}); nothing is ` +
+  `optimised. Hop rule of the UI: ⌈km / ${CHAIN_HOP_KM}⌉ equal hops through trusted nodes. A key block is the number of pulses that gives n_Z key ` +
+  `bits on average; its duration is that pulse count / pulse rate.\n\n` +
+  `**Analytic bound.** Each of the nine counts a block reports (n_Z,k, n_X,k, m_X,k) is binomial in the pulse count. A one-sided Bernstein ` +
+  `bound with δ/9 per count gives a box that holds with probability ≥ 1 − δ; ℓ is evaluated at the box corner that lowers it. If that ℓ meets ` +
+  `demand × block time, the hop fails with probability ≤ δ; a route of h hops with δ = (1 − ${TARGET}) / h fails with probability ≤ ${(1 - TARGET).toFixed(3)} ` +
+  `(union bound). Block sizes searched: ${GRID.map((n) => `10^${Math.log10(n).toFixed(1).replace(".0", "")}`).join(", ")}.\n\n` +
+  `## Smallest block for a guaranteed ${fp(TARGET)} (analytic bound, core v5.8)\n\n` +
+  `| Route | km | Hops × km | Hops with wavelength excess | SNSPD: block n_Z / time | InGaAs: block n_Z / time |\n|---|---|---|---|---|---|\n` +
+  routes.map((r) => { const s = r.per["snspd|minBlock"], i = r.per["ingaas|minBlock"];
+    return `| ${r.path} | ${r.totalKm} | ${r.nHops} × ${r.hopKm.toFixed(1)} | ${r.excessHops} | ${fn(s && s.nKey)} / ${fs_(s && s.blockS)} | ${fn(i && i.nKey)} / ${fs_(i && i.blockS)} |`; }).join("\n") +
+  `\n\n## Example routes (Monte Carlo)\n\nRoutes from the core's \`routeCalculation\` with no load or risk. Rate = slowest hop.\n\n` +
+  `| Route | Detector | Block n_Z | Block time | Rate (slowest hop) | P(route ≥ demand), v5.8 [95 % lower bound] | Same, core ≤ v5.7 (1550 nm) |\n|---|---|---|---|---|---|---|\n` +
+  routes.flatMap((r) => PROFILES.flatMap((pr) => BLOCKS.map((n) => { const x = r.per[`${pr.id}|v5.8|${n}`], y = r.per[`${pr.id}|v5.7|${n}`];
+    return `| ${r.path} | ${pr.id} | 10^${Math.log10(n)} | ${fs_(x.blockS)} | ${fr(x.minHopRate)} | ${fp(x.pRoute)} [${fp(x.ciRoute[0])}] | ${fp(y.pRoute)} |`; }))).join("\n") +
+  `\n\n## All links\n\nLinks whose Monte Carlo availability is ≥ 99 % / 50–99 % / < 50 %, and links certified for ${fp(TARGET)} by the bound at that block size.\n\n` +
+  `| Detector | Model | Block n_Z | ≥ 99 % | 50–99 % | < 50 % | Certified ${fp(TARGET)} |\n|---|---|---|---|---|---|---|\n` +
+  PROFILES.flatMap((pr) => MODELS.flatMap((m) => BLOCKS.map((n) => { const c = cls(results[`${pr.id}|${m.id}|${n}`]);
+    const cert = m.id === "v5.8" ? linkMinBlock[pr.id].filter((l) => l.minBlock != null && l.minBlock <= n).length : "—";
+    return `| ${pr.id} | ${m.id} | 10^${Math.log10(n)} | ${c.green} | ${c.amber} | ${c.red} | ${cert} |`; }))).join("\n") +
+  `\n\n` + MODELS.map((m) => `- **${m.id}**: ${m.label}`).join("\n") +
+  `\n\nLinks that no block up to 10^8 certifies (SNSPD, v5.8): ` + (linkMinBlock.snspd.filter((l) => l.minBlock == null).map((l) => `${l.a}–${l.b} ${l.km} km at ${l.nm} nm`).join(", ") || "none") + `.` +
   `\n\n` + reading() + `\n\n## Integrity checks\n\n` + out.checks.map((c) => `- ${c.ok ? "pass" : "**fail**"}: ${c.name}${c.detail ? ` — ${c.detail}` : ""}`).join("\n") + `\n`;
 fs.writeFileSync(path.join(ROOT, "docs", "NETWORK_PLANNER.md"), md);
 for (const c of out.checks) console.log(`${c.ok ? "✓" : "✗"} ${c.name}\n    ${c.detail}`);
-for (const r of routes) console.log(r.path, r.totalKm, r.nHops, JSON.stringify(Object.fromEntries(Object.entries(r.per).map(([k, x]) => [k, [Math.round(x.hopRate), x.pHopDemand, +x.pRoute.toFixed(3), +x.blockS.toFixed(3)]]))));
+for (const r of routes) console.log(r.path, r.totalKm, r.nHops, r.excessHops, JSON.stringify(r.per["snspd|minBlock"]), JSON.stringify(r.per["ingaas|minBlock"]));
 for (const [k, arr] of Object.entries(results)) console.log(k, JSON.stringify(cls(arr)));
 console.log(`\n${out.passed}/${out.total} denetim geçti (${out.seconds.toFixed(0)} s) → bb84/reports/network_planner.json, docs/NETWORK_PLANNER.md`);
 process.exit(out.passed === out.total ? 0 : 1);
