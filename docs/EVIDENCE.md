@@ -28,6 +28,17 @@ from the UI source.
 | `bb84/tools/ui_abort_drill.js` | 9/9 |
 | `ell_audit.js`, `test_inventory.js`, `capture_screenshots.js` | regenerated; 665/665 checks in 77 reports |
 
+### GitHub Actions
+
+| Run | Event | Commit | Conclusion |
+|---|---|---|---|
+| 46239918486 | push | `fd2aa88` | **success**: gates 1, 2, 3a (3 m 44 s), 3b ephemeral, 3c, 3d, 5 (`npm test`, 16 m 28 s) and Mock IBM Client green; gate 3b (external) and gate 4 skipped (they run only on `workflow_dispatch`) |
+
+`fd2aa88` contains every change since `0aaefda` (Boaron reproduction, core v5.5, core v5.6, the v5.6 UI change). The run of
+`2dac625` was not seen here. Node 20 deprecation notices remain only for `mikepenz/action-junit-report@v4` and
+`actions/setup-python@v5`; `checkout`, `setup-node` and `upload-artifact` run on their Node 24 releases (`1054d48`). The
+result was read from `gh run watch` on the user's machine (no API access here).
+
 ## Core v5.6 (`dbd3b24`: decoy states in the session, finite-size phase-error bound after Lim et al. 2014)
 
 All new options are opt-in. `core_v56_decoy_test` D1 checks that without `opts.source` the session is bit-identical to v5.5;
