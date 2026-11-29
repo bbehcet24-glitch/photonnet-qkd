@@ -1,0 +1,406 @@
+{
+  "generatedAt": "2026-11-29T16:20:26.710Z",
+  "source": {
+    "cite": "Liao et al., Nature 549, 43 (2017); arXiv:1707.00542",
+    "url": "https://arxiv.org/abs/1707.00542"
+  },
+  "experiment": {
+    "altitudeKm": 500,
+    "rateHz": 100000000,
+    "wavelengthNm": 848.6,
+    "rxApertureM": 1,
+    "txApertureM": 0.3,
+    "divergenceFullRad": 0.00001,
+    "beamDiamAt1200M": 10,
+    "mu": [
+      0.8,
+      0.1,
+      0
+    ],
+    "p": [
+      0.5,
+      0.25,
+      0.25
+    ],
+    "detEff": 0.5,
+    "darkHz": 25,
+    "detectors": 4,
+    "windowS": 2e-9,
+    "rxOptics": 0.16,
+    "trackingRad": 0.0000012,
+    "loss1200": {
+      "diffractionDb": 22,
+      "atmosphereDb": [
+        3,
+        8
+      ],
+      "pointingDbMax": 3
+    },
+    "pass": {
+      "minKm": 645,
+      "maxKm": 1200,
+      "durationS": 273,
+      "detections": 3551136,
+      "sifted": 1671072,
+      "qber": 0.011,
+      "finalKey": 300939,
+      "eps": 1e-9
+    },
+    "anchors": [
+      {
+        "id": "A1",
+        "km": 645,
+        "siftedBps": 12000,
+        "approx": true,
+        "where": "19 Dec 2016 pass"
+      },
+      {
+        "id": "A2",
+        "km": 1200,
+        "siftedBps": 1000,
+        "approx": true,
+        "where": "19 Dec 2016 pass"
+      },
+      {
+        "id": "A3",
+        "km": 530,
+        "siftedBps": 40200,
+        "approx": false,
+        "where": "23-day summary (peak)"
+      },
+      {
+        "id": "A4",
+        "km": 1034.7,
+        "elevationDeg": 25,
+        "siftedBps": 1200,
+        "approx": false,
+        "where": "23-day summary"
+      }
+    ],
+    "geometry": [
+      {
+        "km": 507,
+        "elevationDeg": 85.7
+      },
+      {
+        "km": 1034.7,
+        "elevationDeg": 25
+      }
+    ]
+  },
+  "env": {
+    "turbulenceStrength": 0.4,
+    "pointingPrecision": 0.7
+  },
+  "variants": [
+    {
+      "id": "blind",
+      "label": "blind: model defaults (T_zenith 0.8, turbulence 0.4, tracking 0.7), θ = 5 µrad half-angle",
+      "theta": 0.000005,
+      "env": {
+        "turbulenceStrength": 0.4,
+        "pointingPrecision": 0.7
+      }
+    },
+    {
+      "id": "theta10",
+      "label": "θ = 10 µrad half-angle (if the paper's ~10 µrad were a half-angle)",
+      "theta": 0.00001,
+      "env": {
+        "turbulenceStrength": 0.4,
+        "pointingPrecision": 0.7
+      }
+    },
+    {
+      "id": "tracking",
+      "label": "tracking from the paper: σ = 1.2 µrad on a 5 µrad beam → precision 0.31",
+      "theta": 0.000005,
+      "env": {
+        "turbulenceStrength": 0.4,
+        "pointingPrecision": 0.3142857142857144
+      }
+    },
+    {
+      "id": "calibrated",
+      "label": "calibrated on A1 and A2 of the 19 Dec 2016 pass (model fit): T_zenith 0.486, extra loss 3.5 dB",
+      "theta": 0.000005,
+      "env": {
+        "turbulenceStrength": 0.4,
+        "pointingPrecision": 0.7
+      }
+    }
+  ],
+  "geometry": {
+    "altitudeFits": [
+      505.67793461987867,
+      501.5618619784823
+    ],
+    "altitude": 503.6198982991805,
+    "passMaxElevation": 49.55658067129502,
+    "windowS": 276.61668420303744
+  },
+  "siftedPerDetection": 0.47057392338676973,
+  "anchors": [
+    {
+      "id": "A1",
+      "km": 645,
+      "siftedBps": 12000,
+      "approx": true,
+      "where": "19 Dec 2016 pass",
+      "elevationDeg": 49.55658067129502,
+      "inferredEta": 0.0005996840827704874,
+      "inferredDb": 32.22077478353625,
+      "per": {
+        "blind": {
+          "etaTot": 0.002566016549793741,
+          "devDb": -6.313369314295262,
+          "siftedBps": 51278.2528504632
+        },
+        "theta10": {
+          "etaTot": 0.0006531149323443528,
+          "devDb": -0.37067091620765424,
+          "siftedBps": 13068.076691575678
+        },
+        "tracking": {
+          "etaTot": 0.0021918848006199166,
+          "devDb": -5.628952034534578,
+          "siftedBps": 43809.339920557635
+        },
+        "calibrated": {
+          "etaTot": 0.0005996840827704884,
+          "devDb": -7.105427357601002e-15,
+          "siftedBps": 12000.000000002477
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "km": 1200,
+      "siftedBps": 1000,
+      "approx": true,
+      "where": "19 Dec 2016 pass",
+      "elevationDeg": 20.004517869021974,
+      "inferredEta": 0.00004953186328981226,
+      "inferredDb": 43.05115334418858,
+      "per": {
+        "blind": {
+          "etaTot": 0.00047314631458251577,
+          "devDb": -9.801107960652551,
+          "siftedBps": 9470.35148175115
+        },
+        "theta10": {
+          "etaTot": 0.00011890336576644404,
+          "devDb": -3.8030948267174054,
+          "siftedBps": 2387.299194196221
+        },
+        "tracking": {
+          "etaTot": 0.00041022849740192445,
+          "devDb": -9.181411606962627,
+          "siftedBps": 8212.455075566684
+        },
+        "calibrated": {
+          "etaTot": 0.0000495318632898123,
+          "devDb": 0,
+          "siftedBps": 1000.0000000020266
+        }
+      }
+    },
+    {
+      "id": "A3",
+      "km": 530,
+      "siftedBps": 40200,
+      "approx": false,
+      "where": "23-day summary (peak)",
+      "elevationDeg": 71.11827338955939,
+      "inferredEta": 0.002011124303052535,
+      "inferredDb": 26.96561085812285,
+      "per": {
+        "blind": {
+          "etaTot": 0.004038985357446843,
+          "devDb": -3.0283336453524115,
+          "siftedBps": 80663.00803093339
+        },
+        "theta10": {
+          "etaTot": 0.001036864265156795,
+          "devDb": 2.877170071252962,
+          "siftedBps": 20737.910573626225
+        },
+        "tracking": {
+          "etaTot": 0.0034425215429772925,
+          "devDb": -2.3343775252392973,
+          "siftedBps": 68767.90524204473
+        },
+        "calibrated": {
+          "etaTot": 0.0010731501470282558,
+          "devDb": 2.7277842478101206,
+          "siftedBps": 21463.02541745521
+        }
+      }
+    },
+    {
+      "id": "A4",
+      "km": 1034.7,
+      "elevationDeg": 25,
+      "siftedBps": 1200,
+      "approx": false,
+      "where": "23-day summary",
+      "inferredEta": 0.00005953258125114006,
+      "inferredDb": 42.252452866264235,
+      "per": {
+        "blind": {
+          "etaTot": 0.0007396622034625453,
+          "devDb": -10.942787135653994,
+          "siftedBps": 14798.05505826111
+        },
+        "theta10": {
+          "etaTot": 0.00018621296610254922,
+          "devDb": -4.952552044679663,
+          "siftedBps": 3733.2944322348367
+        },
+        "tracking": {
+          "etaTot": 0.0006388500326507104,
+          "devDb": -10.306442079520231,
+          "siftedBps": 12782.927183557542
+        },
+        "calibrated": {
+          "etaTot": 0.0001022443683194184,
+          "devDb": -2.3488468276636567,
+          "siftedBps": 2054.15733192323
+        }
+      }
+    }
+  ],
+  "pass": {
+    "blind": {
+      "detections": 17459356.500537153,
+      "sifted": 8729678.250268577,
+      "qber": 0.015153658697495105,
+      "nZ": [
+        4107320.173846036,
+        257173.01378825374,
+        345.9375
+      ],
+      "nX": [
+        4107320.173846036,
+        257173.01378825374,
+        345.9375
+      ],
+      "mX": [
+        61944.9636396658,
+        4025.349982092429,
+        172.96875
+      ]
+    },
+    "theta10": {
+      "detections": 4430406.438038508,
+      "sifted": 2215203.219019254,
+      "qber": 0.015605823827886273,
+      "nZ": [
+        1041828.2258955209,
+        65427.4461141055,
+        345.9375
+      ],
+      "nX": [
+        1041828.2258955209,
+        65427.4461141055,
+        345.9375
+      ],
+      "mX": [
+        15962.881773186571,
+        1149.1850663039866,
+        172.96875
+      ]
+    },
+    "tracking": {
+      "detections": 14967351.218981806,
+      "sifted": 7483675.609490903,
+      "qber": 0.015179258418158415,
+      "nZ": [
+        3521006.9370145067,
+        220484.93023094695,
+        345.9375
+      ],
+      "nX": [
+        3521006.9370145067,
+        220484.93023094695,
+        345.9375
+      ],
+      "mX": [
+        53150.32195958818,
+        3475.0322874776352,
+        172.96875
+      ]
+    },
+    "calibrated": {
+      "detections": 3516074.4246368073,
+      "sifted": 1758037.2123184036,
+      "qber": 0.015763389551370174,
+      "nZ": [
+        826694.1033549575,
+        51978.565304243224,
+        345.9375
+      ],
+      "nX": [
+        826694.1033549575,
+        51978.565304243224,
+        345.9375
+      ],
+      "mX": [
+        12735.890803092201,
+        947.4531586977489,
+        172.96875
+      ]
+    }
+  },
+  "eDfit": 0.010845024914752855,
+  "passFit": {
+    "detections": 17459356.500537153,
+    "sifted": 8729678.250268577,
+    "qber": 0.011,
+    "nZ": [
+      4107320.173846036,
+      257173.01378825374,
+      345.9375
+    ],
+    "nX": [
+      4107320.173846036,
+      257173.01378825374,
+      345.9375
+    ],
+    "mX": [
+      44882.021961001396,
+      2958.239665475801,
+      172.96875
+    ]
+  },
+  "keyFit": {
+    "ell": 1101594,
+    "phiZ": 0.022162238380542647,
+    "nZ": 4364839.12513429
+  },
+  "budget1200": {
+    "diffractionDb": 18.603449396747482,
+    "atmosphereDb": 2.832845516513826,
+    "pointingDb": 0.8446503401941491,
+    "elevationDeg": 20.004517869021974
+  },
+  "checks": [
+    {
+      "name": "M1 The paper's numbers are internally consistent: final key / 273 s ≈ 1.1 kb/s; sifted / detections ≈ 1/2",
+      "ok": true,
+      "detail": "1102 b/s; sifted / detections 0.471"
+    },
+    {
+      "name": "M2 LeoPassGeometry reproduces the stated range/elevation pairs with one altitude: the two fits agree within 10 km and with ~500 km",
+      "ok": true,
+      "detail": "507.0 km @ 85.7° → 505.7 km; 1034.7 km @ 25.0° → 501.6 km"
+    },
+    {
+      "name": "M3 Every prediction is finite and positive",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": 3,
+  "total": 3
+}
