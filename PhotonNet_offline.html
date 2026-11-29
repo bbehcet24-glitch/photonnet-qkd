@@ -17348,7 +17348,7 @@ window.__PHOTONNET_CONFIG__ = {"schemaVersion":1,"detector":{"active":"snspd","p
 <script>
 /* ===== PhotonNet bileşeni — önceden derlenmiş (Babel/CDN gerektirmez) =====
    OTOMATİK ÜRETİLDİ — bb84/tools/build_photonnet_html.js tarafından
-   PhotonNet2.jsx kaynağından (16798 satır) TypeScript
+   PhotonNet2.jsx kaynağından (16844 satır) TypeScript
    transpileModule (JSX→React.createElement) ile yeniden derlendi.
    ELLE DÜZENLEMEYİN — değişiklikler PhotonNet2.jsx'te yapılıp bu script
    yeniden çalıştırılmalı (bkz. dosya başlığı). ===== */
@@ -17444,7 +17444,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v5.8";
+const PHOTONNET_CORE_VERSION = "v5.9";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -17695,6 +17695,23 @@ class ScintillationModel {
         const a = 0.49 * rytovVar / Math.pow(1 + 1.11 * Math.pow(rytovVar, 12 / 5), 7 / 6);
         const b = 0.51 * rytovVar / Math.pow(1 + 0.69 * Math.pow(rytovVar, 12 / 5), 5 / 6);
         return Math.exp(a + b) - 1;
+    }
+    /**
+     * ÇEKİRDEK v5.9 — eğik yol Fried parametresi r0 (metre), Kolmogorov: r0 = [0,423 k² sec ζ ∫ Cn²(h) dh]^(−3/5), aynı
+     * Hufnagel-Valley profili ve aynı 20 km üst sınırla (rytovVariance ile tutarlı). r0 ∝ λ^(6/5) · (sin el)^(3/5).
+     * ∫Cn² dh'ye yer katmanı (exp(−h/100 m)) hâkim olduğu için integral 1 m adımla alınır (rytovVariance'ın 24 adımı
+     * h^(5/6) ağırlığı sayesinde yeterli, burada değil: 833 m'lik ilk trapez yer katmanını ~4 kat büyütürdü).
+     */
+    static friedParameter(nm, elevationDeg, cn2Ground, windSpeedMps = 21) {
+        const k = 2 * Math.PI / (nm * 1e-9);
+        const secZeta = 1 / Math.sin(Math.max(5, elevationDeg) * Math.PI / 180);
+        const steps = TURBULENCE_TOP_M, dh = 1;
+        let integral = 0;
+        for (let i = 0; i < steps; i++) {
+            const h1 = i * dh, h2 = (i + 1) * dh;
+            integral += (ScintillationModel.cn2(h1, cn2Ground, windSpeedMps) + ScintillationModel.cn2(h2, cn2Ground, windSpeedMps)) / 2 * dh;
+        }
+        return Math.pow(0.423 * k * k * secZeta * integral, -3 / 5);
     }
     static regime(scintIndex) {
         if (scintIndex < 0.3)
@@ -19060,9 +19077,9 @@ const QKD_MISALIGNMENT_E_D = 0.015;
 //   (1550 nm, açık hava), η_opt 0,5. 550 km'de w = 8,25 m → η_geo 21,4 dB (Gauss); aynı w ile düz (top-hat) ışın
 //   varsayımı (a/w)² 24,4 dB verir — fark 2 çarpanı, 3,0 dB. θ sabittir, dalga boyuyla ölçeklenmez (kırınım sınırlı
 //   bir ışında θ ∝ λ/D olurdu).
-//   Dış karşılaştırma YOKTUR: Micius aşağı-bağlantısı (Liao ve ark., Nature 549, 43, 2017) 850 nm'de ve farklı
-//   ıraksama/teleskopla çalıştı; bu model 1550 nm'yi varsayar. Bildirilen 22–35 dB aralığıyla sayısal benzerlik
-//   bir doğrulama değildir. Açıklık ortalaması (aperture averaging) modellenmez: sönüm varyansı temkinli (fazla).
+//   Dış karşılaştırma: docs/REPRODUCTION_MICIUS2017.md (bb84/tools/repro_micius2017.js) — Micius aşağı-bağlantısı
+//   (Liao ve ark., Nature 549, 43, 2017) parametreleriyle (848,6 nm, 1 m, ıraksama, izleme) geçiş geometrisi tutar;
+//   kanal kaybı ufka doğru ölçülenden az kalır (raporda sayılarla). Varsayılanlar Micius değil, 1550 nm'dir. Açıklık ortalaması (aperture averaging) modellenmez: sönüm varyansı temkinli (fazla).
 //   Gökyüzü arka planı DetectorNoiseModel sabitlerinden gelir (gündüz 5 MHz, gece 200 Hz); gündüz serbest-uzay
 //   atlaması bu dedektör penceresiyle QBER eşiğini aşar — gerçek uydu QKD'sinin gece çalışmasıyla tutarlı.
 //
@@ -19132,7 +19149,16 @@ class LeoPassGeometry {
     }
 }
 class SatelliteDownlinkChannel {
-    constructor(o = {}) { this.o = { ...SatelliteDownlinkChannel.DEFAULTS, ...o }; }
+    constructor(o = {}) {
+        this.o = { ...SatelliteDownlinkChannel.DEFAULTS, ...o };
+        if (this.o.pointingSigmaRad != null)
+            _requireFiniteNumber("SatelliteDownlinkChannel", "pointingSigmaRad", this.o.pointingSigmaRad, 0, 1e-2);
+        if (this.o.rxFovRad != null) {
+            _requireFiniteNumber("SatelliteDownlinkChannel", "rxFovRad", this.o.rxFovRad, 0, 1);
+            if (!(this.o.rxFovRad > 0))
+                throw new RangeError("SatelliteDownlinkChannel: rxFovRad > 0 olmalı");
+        }
+    }
     /**
      * Ortalama kanal geçirgenliği (sönüm hariç) ve sönüm istatistiği.
      * @param {object} st LeoPassGeometry.state çıktısı
@@ -19148,12 +19174,36 @@ class SatelliteDownlinkChannel {
         const cn2Ground = Math.pow(10, -17 + 4 * Math.max(0, Math.min(1, (_a = env.turbulenceStrength) !== null && _a !== void 0 ? _a : 0.4)));
         const scintIndex = ScintillationModel.scintillationIndex(ScintillationModel.rytovVariance(o.wavelengthNm, el, cn2Ground));
         const chiVariance = scintIndex / 4;
-        const etaPoint = PointingBudget.lossFactor(st.rangeKm, (_b = env.pointingPrecision) !== null && _b !== void 0 ? _b : 0.7, chiVariance);
-        const eta = etaGeo * etaAtm * etaPoint * o.opticsEfficiency;
-        return { etaGeo, etaAtm, etaPoint, etaOpt: o.opticsEfficiency, eta, lossDb: -10 * Math.log10(eta), scintIndex, chiVariance };
+        let etaPoint;
+        if (o.pointingSigmaRad == null)
+            etaPoint = PointingBudget.lossFactor(st.rangeKm, (_b = env.pointingPrecision) !== null && _b !== void 0 ? _b : 0.7, chiVariance);
+        else { // v5.9: açısal; ışın kayması PointingBudget ile aynı ölçekte (θ · 0,5 · σ_χ)
+            const th = o.beamDivergenceRad, wander = th * 0.5 * Math.sqrt(Math.max(0, chiVariance));
+            etaPoint = th * th / (th * th + 4 * (o.pointingSigmaRad ** 2 + wander ** 2));
+        }
+        let etaCoupling = 1, r0 = null;
+        if (o.rxFovRad != null) { // v5.9: görüş-sınırlı bağlama
+            const lam = o.wavelengthNm * 1e-9;
+            r0 = ScintillationModel.friedParameter(o.wavelengthNm, el, cn2Ground);
+            const fwhm = Math.sqrt((1.03 * lam / o.rxApertureM) ** 2 + (0.98 * lam / r0) ** 2), sig = fwhm / 2.3548;
+            etaCoupling = 1 - Math.exp(-((o.rxFovRad / 2) ** 2) / (2 * sig * sig));
+        }
+        const eta = etaGeo * etaAtm * etaPoint * o.opticsEfficiency * etaCoupling;
+        return { etaGeo, etaAtm, etaPoint, etaOpt: o.opticsEfficiency, eta, lossDb: -10 * Math.log10(eta), scintIndex, chiVariance,
+            ...(o.rxFovRad != null ? { etaCoupling, r0 } : {}) };
     }
 }
-SatelliteDownlinkChannel.DEFAULTS = Object.freeze({ rxApertureM: 1.0, beamDivergenceRad: BEAM_DIVERGENCE_RAD, zenithTransmittance: 0.8, opticsEfficiency: 0.5, wavelengthNm: 1550 });
+/**
+ * v5.9 isteğe bağlı seçenekler (verilmezse v5.8 ile bit bit aynı):
+ *   pointingSigmaRad  açısal işaretleme hatası (eksen başına RMS, rad). Verilirse işaretleme kaybı açısal hesaplanır:
+ *                     η_point = θ² / (θ² + 4σ²) (+ ışın kayması aynı biçimde); UI kaydırıcısının sezgisel eşlemesinin yerine.
+ *   rxFovRad          alıcı görüş alanı (tam açı, rad; ör. fiber çekirdeği / odak uzaklığı). Verilirse görüş-sınırlı bağlama
+ *                     kaybı: uzun pozlama noktası Gauss, FWHM = √((1,03 λ/D)² + (0,98 λ/r0)²), r0 eğik yol Fried
+ *                     parametresi (ScintillationModel.friedParameter, aynı Cn² profili); η_c = 1 − exp(−(FOV/2)² / (2σ²)).
+ *                     Yükseltiye bağlıdır: ufka doğru r0 küçülür, nokta büyür.
+ */
+SatelliteDownlinkChannel.DEFAULTS = Object.freeze({ rxApertureM: 1.0, beamDivergenceRad: BEAM_DIVERGENCE_RAD, zenithTransmittance: 0.8, opticsEfficiency: 0.5, wavelengthNm: 1550,
+    pointingSigmaRad: null, rxFovRad: null });
 /** Ters standart normal (Acklam yaklaşıklığı, |hata| < 1.2e-9). */
 function _invNorm(p) {
     if (!(p > 0 && p < 1))

@@ -28,6 +28,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.7 | `d141cef67f152d3ed3d7cb8edca2dceed010f92a7e77097231ebf09563534d19` | `d141cef6…534d19` |
 | v5.8 | `b5fd9cf5d0abf2e9c4d14320a916440d64d27482e20516a9102282c5943231ab` | `b5fd9cf5…3231ab` |
 | v5.8 (yalnız arayüz: atlama kuralı) | `4970cfde2b082a65734474a76be28a6e828f542c9562f6733a2367d01b5f98d1` | `4970cfde…5f98d1` |
+| v5.9 | `66d3fc031e6eb79faeac59529a32edc3719fa421dd6b61e29cca128a04027c73` | `66d3fc03…027c73` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -64,6 +65,25 @@ Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokol
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v5.9 (2026-11-29) — uydu aşağı-bağlantısında açısal işaretleme ve görüş-sınırlı alıcı bağlaması (isteğe bağlı)
+
+**Algoritma eklendi, varsayılan davranış değişmedi.** Micius yeniden üretimi (`docs/REPRODUCTION_MICIUS2017.md`) kanal
+kaybının ufka doğru ölçülenden az kaldığını gösterdi; modelde yükseltiyle artan tek kayıp hava kütlesiydi ve işaretleme
+hatası yalnız UI kaydırıcısının sezgisel eşlemesiyle (ışın yarıçapının kesri) verilebiliyordu.
+
+- `ScintillationModel.friedParameter(nm, el, Cn²(0))`: eğik yol Fried parametresi, aynı Hufnagel-Valley profili ve 20 km
+  üst sınırla, 1 m adımlı integral (yer katmanı 100 m ölçekli olduğundan rytovVariance'ın 24 adımı burada yetmez).
+  Kolmogorov ölçeklemesi (λ^(6/5), (sin el)^(3/5)) testte 1e-9 göreli hatayla tutar.
+- `SatelliteDownlinkChannel` yeni seçenekler: `pointingSigmaRad` (eksen başına açısal RMS; η_point = θ² / (θ² + 4σ² + θ²σ_χ²))
+  ve `rxFovRad` (alıcı görüş alanı, tam açı; uzun pozlama noktası Gauss, FWHM = √((1,03 λ/D)² + (0,98 λ/r0)²),
+  η_c = 1 − exp(−(FOV/2)² / (2σ²))). `link()` bu durumda `etaCoupling` ve `r0` da döndürür. İkisi de verilmezse v5.8 ile
+  bit bit aynı (T1: link ızgarası ve hibrit oturum özeti).
+- Planlanan ama yapılmayan: ıraksamayı verici açıklığı ve dalga boyundan türetmek. Bunun için ışın kalitesi (M²) gerekir;
+  Micius makalesi onu değil ıraksamayı doğrudan verir. Iraksama parametre olarak kalır.
+- Test: `bb84/core_v59_satellite_test.js` (T1–T5). `PHOTONNET_CORE_VERSION` "v5.9".
+- Dosya SHA-256 `66d3fc031e6eb79faeac59529a32edc3719fa421dd6b61e29cca128a04027c73`, protokol parmak izi
+  `e1611f14544cd2decfd05370eb34794a2a23d120df999c4cce6b5505a9812cac`.
 
 ## v5.8, yalnız arayüz (2026-11-29) — atlama kuralı: hiçbir atlama 60 km'den uzun değil
 
