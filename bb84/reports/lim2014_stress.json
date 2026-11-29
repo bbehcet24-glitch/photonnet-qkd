@@ -1,0 +1,641 @@
+{
+  "generatedAt": "2026-11-29T10:27:35.028Z",
+  "parameters": {
+    "dbPerKm": 0.2,
+    "etaBob": 0.1,
+    "pdc": 6e-7,
+    "pap": 0.04,
+    "emis": 0.005,
+    "fEC": 1.16,
+    "mu3": 0.0002,
+    "kappa": 1e-15,
+    "epsCor": 1e-15
+  },
+  "scenarios": [
+    {
+      "id": "R",
+      "label": "Reference: no afterpulses, e_t = 0 (decoy assumptions hold)",
+      "ap": "none",
+      "et": 0
+    },
+    {
+      "id": "A",
+      "label": "Paper's afterpulse model (class-dependent), e_t = 0",
+      "ap": "class",
+      "et": 0
+    },
+    {
+      "id": "B",
+      "label": "Physical afterpulse model (class-independent), e_t = 0",
+      "ap": "avg",
+      "et": 0
+    },
+    {
+      "id": "B+T0.5",
+      "label": "Physical afterpulses + timing error e_t = 0.5 %",
+      "ap": "avg",
+      "et": 0.005
+    },
+    {
+      "id": "B+T1",
+      "label": "Physical afterpulses + timing error e_t = 1 %",
+      "ap": "avg",
+      "et": 0.01
+    }
+  ],
+  "trialsPerEdgePoint": 100,
+  "trialsPerValidityPoint": 300,
+  "seconds": 41.084,
+  "expectedEdgeKm": {
+    "4": 125.5,
+    "5": 159.5,
+    "6": 172,
+    "7": 178,
+    "8": 181.5,
+    "9": 184
+  },
+  "edgesExpectedCounts": {
+    "R": {
+      "4": 125.5,
+      "5": 159.5,
+      "6": 172,
+      "7": 178,
+      "8": 181.5,
+      "9": 184
+    },
+    "A": {
+      "4": 125.5,
+      "5": 159.5,
+      "6": 172,
+      "7": 178,
+      "8": 181.5,
+      "9": 184
+    },
+    "B": {
+      "4": 125.5,
+      "5": 159.5,
+      "6": 172,
+      "7": 178,
+      "8": 181.5,
+      "9": 184
+    },
+    "B+T0.5": {
+      "4": 125.5,
+      "5": 159.5,
+      "6": 172,
+      "7": 178,
+      "8": 181.5,
+      "9": 184
+    },
+    "B+T1": {
+      "4": 104,
+      "5": 159.5,
+      "6": 171.5,
+      "7": 177,
+      "8": 180,
+      "9": 181.5
+    }
+  },
+  "edges": {
+    "R": {
+      "4": {
+        "0.5": {
+          "L": 125.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 125.5,
+          "capped": true
+        }
+      },
+      "5": {
+        "0.5": {
+          "L": 159.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 159.5,
+          "capped": true
+        }
+      },
+      "6": {
+        "0.5": {
+          "L": 172,
+          "capped": true
+        },
+        "0.99": {
+          "L": 172,
+          "capped": true
+        }
+      },
+      "7": {
+        "0.5": {
+          "L": 178,
+          "capped": true
+        },
+        "0.99": {
+          "L": 178,
+          "capped": true
+        }
+      },
+      "8": {
+        "0.5": {
+          "L": 181.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 181.5,
+          "capped": true
+        }
+      },
+      "9": {
+        "0.5": {
+          "L": 184,
+          "capped": true
+        },
+        "0.99": {
+          "L": 184,
+          "capped": true
+        }
+      }
+    },
+    "A": {
+      "4": {
+        "0.5": {
+          "L": 125.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 111.5,
+          "capped": false
+        }
+      },
+      "5": {
+        "0.5": {
+          "L": 159.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 156,
+          "capped": false
+        }
+      },
+      "6": {
+        "0.5": {
+          "L": 172,
+          "capped": true
+        },
+        "0.99": {
+          "L": 170.5,
+          "capped": false
+        }
+      },
+      "7": {
+        "0.5": {
+          "L": 178,
+          "capped": true
+        },
+        "0.99": {
+          "L": 177.5,
+          "capped": false
+        }
+      },
+      "8": {
+        "0.5": {
+          "L": 181.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 181.5,
+          "capped": true
+        }
+      },
+      "9": {
+        "0.5": {
+          "L": 184,
+          "capped": true
+        },
+        "0.99": {
+          "L": 183.5,
+          "capped": false
+        }
+      }
+    },
+    "B": {
+      "4": {
+        "0.5": {
+          "L": 125.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 123.5,
+          "capped": false
+        }
+      },
+      "5": {
+        "0.5": {
+          "L": 159.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 159.5,
+          "capped": true
+        }
+      },
+      "6": {
+        "0.5": {
+          "L": 172,
+          "capped": true
+        },
+        "0.99": {
+          "L": 172,
+          "capped": true
+        }
+      },
+      "7": {
+        "0.5": {
+          "L": 178,
+          "capped": true
+        },
+        "0.99": {
+          "L": 178,
+          "capped": true
+        }
+      },
+      "8": {
+        "0.5": {
+          "L": 181.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 181.5,
+          "capped": true
+        }
+      },
+      "9": {
+        "0.5": {
+          "L": 184,
+          "capped": true
+        },
+        "0.99": {
+          "L": 184,
+          "capped": true
+        }
+      }
+    },
+    "B+T0.5": {
+      "4": {
+        "0.5": {
+          "L": 124.5,
+          "capped": false
+        },
+        "0.99": {
+          "L": 106.5,
+          "capped": false
+        }
+      },
+      "5": {
+        "0.5": {
+          "L": 159.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 159.5,
+          "capped": true
+        }
+      },
+      "6": {
+        "0.5": {
+          "L": 172,
+          "capped": true
+        },
+        "0.99": {
+          "L": 172,
+          "capped": true
+        }
+      },
+      "7": {
+        "0.5": {
+          "L": 178,
+          "capped": true
+        },
+        "0.99": {
+          "L": 178,
+          "capped": true
+        }
+      },
+      "8": {
+        "0.5": {
+          "L": 181.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 181.5,
+          "capped": true
+        }
+      },
+      "9": {
+        "0.5": {
+          "L": 184,
+          "capped": true
+        },
+        "0.99": {
+          "L": 184,
+          "capped": true
+        }
+      }
+    },
+    "B+T1": {
+      "4": {
+        "0.5": {
+          "L": 103,
+          "capped": false
+        },
+        "0.99": {
+          "L": 75.5,
+          "capped": false
+        }
+      },
+      "5": {
+        "0.5": {
+          "L": 159.5,
+          "capped": true
+        },
+        "0.99": {
+          "L": 155,
+          "capped": false
+        }
+      },
+      "6": {
+        "0.5": {
+          "L": 171.5,
+          "capped": false
+        },
+        "0.99": {
+          "L": 169.5,
+          "capped": false
+        }
+      },
+      "7": {
+        "0.5": {
+          "L": 177,
+          "capped": false
+        },
+        "0.99": {
+          "L": 176.5,
+          "capped": false
+        }
+      },
+      "8": {
+        "0.5": {
+          "L": 180,
+          "capped": false
+        },
+        "0.99": {
+          "L": 179.5,
+          "capped": false
+        }
+      },
+      "9": {
+        "0.5": {
+          "L": 181.5,
+          "capped": false
+        },
+        "0.99": {
+          "L": 181.5,
+          "capped": false
+        }
+      }
+    }
+  },
+  "systematicA": [
+    {
+      "s": 4,
+      "L": 125.5,
+      "viol": []
+    },
+    {
+      "s": 5,
+      "L": 159.5,
+      "viol": []
+    },
+    {
+      "s": 6,
+      "L": 172,
+      "viol": []
+    },
+    {
+      "s": 7,
+      "L": 178,
+      "viol": []
+    },
+    {
+      "s": 8,
+      "L": 181.5,
+      "viol": [
+        "sX1"
+      ]
+    },
+    {
+      "s": 9,
+      "L": 184,
+      "viol": [
+        "sX1"
+      ]
+    }
+  ],
+  "samplerConsistency": [
+    {
+      "s": 4,
+      "L": 63,
+      "ratio": 1.0008163265306123
+    },
+    {
+      "s": 5,
+      "L": 80,
+      "ratio": 1.000659362953946
+    },
+    {
+      "s": 6,
+      "L": 86,
+      "ratio": 1.0005261438324486
+    },
+    {
+      "s": 7,
+      "L": 89,
+      "ratio": 1.0004606880207427
+    },
+    {
+      "s": 8,
+      "L": 91,
+      "ratio": 1.0004198934415363
+    },
+    {
+      "s": 9,
+      "L": 92,
+      "ratio": 1.0003955670375677
+    }
+  ],
+  "validity": {
+    "R": {
+      "trials": 15000,
+      "keyed": 15000,
+      "viol": {
+        "sZ0": 0,
+        "sZ1": 0,
+        "sX1": 0,
+        "vX1": 0,
+        "phiZ": 0
+      },
+      "minMargin": {
+        "sZ1": 0.03569681073583603,
+        "vX1": 0.04719054116591056,
+        "phiZ": 0.0020307573315090297
+      },
+      "worst": {
+        "s": 9,
+        "L": 184,
+        "phiZ": 0.03392928402476075,
+        "phTrue": 0.03189852669325172,
+        "ell": 113580445
+      },
+      "finite": true,
+      "where": {}
+    },
+    "A": {
+      "trials": 15000,
+      "keyed": 14473,
+      "viol": {
+        "sZ0": 0,
+        "sZ1": 0,
+        "sX1": 543,
+        "vX1": 0,
+        "phiZ": 0
+      },
+      "minMargin": {
+        "sZ1": 0.012658083206755778,
+        "vX1": 0.3823721905689855,
+        "phiZ": 0.014474927877057862
+      },
+      "worst": {
+        "s": 9,
+        "L": 184,
+        "phiZ": 0.053480588657915384,
+        "phTrue": 0.03900566078085752,
+        "ell": 1292347
+      },
+      "finite": true,
+      "where": {
+        "sX1 n=10^8 181.5 km": 243,
+        "sX1 n=10^9 184 km": 300
+      }
+    },
+    "B": {
+      "trials": 15000,
+      "keyed": 14999,
+      "viol": {
+        "sZ0": 0,
+        "sZ1": 0,
+        "sX1": 0,
+        "vX1": 0,
+        "phiZ": 0
+      },
+      "minMargin": {
+        "sZ1": 0.035883773197351504,
+        "vX1": 0.04562036175359923,
+        "phiZ": 0.0023738631336335594
+      },
+      "worst": {
+        "s": 9,
+        "L": 184,
+        "phiZ": 0.04082481061099844,
+        "phTrue": 0.03845094747736488,
+        "ell": 47830413
+      },
+      "finite": true,
+      "where": {}
+    },
+    "B+T0.5": {
+      "trials": 15000,
+      "keyed": 14722,
+      "viol": {
+        "sZ0": 0,
+        "sZ1": 0,
+        "sX1": 0,
+        "vX1": 0,
+        "phiZ": 0
+      },
+      "minMargin": {
+        "sZ1": 0.036088790710893784,
+        "vX1": 0.048300464472431935,
+        "phiZ": 0.0027698814119796883
+      },
+      "worst": {
+        "s": 9,
+        "L": 184,
+        "phiZ": 0.04584685714531012,
+        "phTrue": 0.043076975733330435,
+        "ell": 19504628
+      },
+      "finite": true,
+      "where": {}
+    },
+    "B+T1": {
+      "trials": 15000,
+      "keyed": 13124,
+      "viol": {
+        "sZ0": 0,
+        "sZ1": 0,
+        "sX1": 0,
+        "vX1": 0,
+        "phiZ": 0
+      },
+      "minMargin": {
+        "sZ1": 0.03614776310917879,
+        "vX1": 0.0514932713245321,
+        "phiZ": 0.003249686478873401
+      },
+      "worst": {
+        "s": 9,
+        "L": 184,
+        "phiZ": 0.05093051189946141,
+        "phTrue": 0.04768082542058801,
+        "ell": 0
+      },
+      "finite": true,
+      "where": {}
+    }
+  },
+  "selection": {
+    "s": 6,
+    "L": 150,
+    "blocks": 39,
+    "keep": 25,
+    "reps": 100,
+    "etMax": 0.02,
+    "allMeanEll": 106838.93,
+    "keptMeanEll": 136499.6164000001,
+    "violAll": 0,
+    "violKept": 0,
+    "blocksTotal": 3900
+  },
+  "checks": [
+    {
+      "name": "X1 Reference scenario (decoy assumptions hold): no bound violation in any trial (sampler and bounds agree)",
+      "ok": true,
+      "detail": "15000 trials, 15000 with ℓ > 0, min φ_Z − φ_true = 0.203 pp"
+    },
+    {
+      "name": "X2 Physical afterpulse model: no bound violation in any trial",
+      "ok": true,
+      "detail": "15000 trials, min φ_Z − φ_true = 0.237 pp"
+    },
+    {
+      "name": "X3 Every trial gives a finite φ_Z in (0, 0.5] and ℓ ≥ 0",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": 3,
+  "total": 3
+}
