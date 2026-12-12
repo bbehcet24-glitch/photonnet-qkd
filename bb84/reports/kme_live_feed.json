@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:42:03.553Z",
+  "generatedAt": "2026-12-12T21:55:01.098Z",
   "checks": [
     {
       "name": "F1 Kapasite 100: 60 + 60 anahtarda en eski 20 sıfırlanıp düşürülüyor, kalan 100 FIFO veriliyor; düşürülen key_ID yeniden gelince diriltilmiyor",

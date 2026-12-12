@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:02:47.754Z",
+  "generatedAt": "2026-12-12T21:51:28.404Z",
   "checks": [
     {
       "name": "(A) TRANSIENT BAĞIŞIKLIK: kısa kötü okuma effectiveAllowed'ı HİÇ false yapmaz (SUSPECT'e geçer ama kilit AÇIK kalır), transient geçince OK'e döner",

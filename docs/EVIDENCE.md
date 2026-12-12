@@ -36,7 +36,7 @@ skipped (`gh run watch` on the user's machine). The public run page shows no ann
 notice, after `44c6573` moved `action-junit-report` and `setup-python` to their Node 24 releases. `download-artifact@v4`, used only by
 gate 4, was not exercised in this run. Scheduled runs #95–#106 (22–28 Nov) succeeded; #94 is the only failure on the first page of runs. Its failed-step log (`gh run view 44897487726 --log-failed`, read on the user's machine) shows `✗ core_v4_session_test.js (çıkış 1)` after 222 s. That run is one of the two named in `2ac75d4` (2026-11-23): T1–T5 drew session entropy from `crypto.randomBytes` and compared random outcomes with fixed thresholds (9 of 120 local runs failed); they now use a fixed-seed generator, pass conditions and core unchanged. The same log shows the Node.js 20 deprecation notice for `checkout@v4`, `setup-node@v4`, `setup-python@v5` and `upload-artifact@v4`, which `1054d48` and `44c6573` later moved to Node 24 releases.
 
-## Core v6.0 (`a469678`: free-space gate and blackout; `27c7fac`: HAL ephemeris feed-forward; `9a9c570`: KME key lifetime)
+## Core v6.0 (`a469678`: free-space gate and blackout; `27c7fac`: HAL ephemeris feed-forward; `9a9c570`: KME key lifetime; `ce21057`: KME live feeding)
 
 `a469678` adds an opt-in detection gate and an opt-in blackout of faded rounds to the free-space hop; without them the core is
 bit-identical to v5.9 (`core_v60_freespace_gate_test` G1, digests recorded on v5.9). `27c7fac` (HAL) and `9a9c570` (KME) do not touch
@@ -47,6 +47,7 @@ the core. They follow the LEO stress matrix (`5cae035`, docs/LEO_STRESS_MATRIX.m
 
 | Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run (UTC) |
 |---|---|---|---|---|---|---|
+| `ce21057` | KME live feeding (capacity, atomic import, replay guard, session bridge); new runner item `kme_live_feed_test.js` (4 checks); `buffer_starvation_test.js` gains a live-feeding phase | clean | `99fdfbb1…b488ef` | `b0eae9fd…` (119 files) | **121/121** | 2026-12-12 21:44:57 → 22:03:01 |
 | `a469678` | core v6.0 + HAL feed-forward + KME key lifetime; new runner items `core_v60_freespace_gate_test.js` (6 checks), `kme_key_age_test.js` (4), `hal/test_leo_holdover.py` (5) | clean | `99fdfbb1…b488ef` | `0b919b22…` (118 files) | **120/120** | 2026-12-12 20:55:47 → 21:14:31 |
 
 ### UI scenarios and tools on the `a469678` build (Playwright, Chromium)
