@@ -361,7 +361,9 @@ fs.writeFileSync(path.join(ROOT, "bb84", "reports", "leo_stress_matrix.json"), J
   L.push(`Continuity across the handover is an inventory problem: below D* a pool of D × ${f(K3.gapH)} h (the night-to-night gap) removes starvation, and the keys then wait about that long, ` +
     "which a key-age policy has to allow. Above D* no pool helps. The ETSI 014 server takes keys while running (`--keystore-inbox`) and can expire unused keys (`--key-max-age-s`, " +
     "age counted from `producedAtMs`); `bb84/kme_key_age_test.js` feeds the real `KMEKeyStore` with these passes for 7 days: at 0.9 × D* no request is refused with a 24 h lifetime, but 43 % are refused " +
-    "with 12 h, because keys expire before the night-to-night gap ends. What the server does when its pool is empty (HTTP 503, no empty or duplicate keys) is tested in `bb84/buffer_starvation_test.js`.", "");
+    "with 12 h, because keys expire before the night-to-night gap ends. `--max-key-count` caps the pool (oldest dropped), and `bb84/session_kme_bridge.js` hands a delivered pass's spare key to the inbox " +
+    "(`bb84/kme_live_feed_test.js`: an empty KME answering 503 serves the pass's real key with 200 right after the session). What the server does when its pool is empty and while keys arrive under " +
+    "concurrent requests (HTTP 503, no empty or duplicate keys) is tested in `bb84/buffer_starvation_test.js`.", "");
 
   L.push("## Layer 2 — Doppler and time-frequency synchronisation", "", "### D1 Spectral filter", "",
     `Largest Doppler on the 75° pass: ±${f(D1.maxDopplerPpm, 2)} ppm. Source: transform-limited Gaussian pulse of ${D1.pulseFwhmPs} ps FWHM (assumed). ` +

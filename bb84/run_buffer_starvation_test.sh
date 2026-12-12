@@ -44,11 +44,12 @@ PKI_DIR="$PKI_DIR" SUPPLY_KEYS="$SUPPLY_KEYS" ROUTE="$ROUTE" node -e '
   console.log("keystore rotası:", routeKey, "| anahtar sayısı:", n);
 '
 
-echo "[STARV-RUN] 3/5: KME sunucusu başlatılıyor (port $KME_PORT)"
+echo "[STARV-RUN] 3/5: KME sunucusu başlatılıyor (port $KME_PORT, canlı besleme: gelen kutusu)"
+mkdir -m 700 "$TMP_DIR/inbox"
 node "$SCRIPT_DIR/etsi014_kme_server.js" \
   --port="$KME_PORT" \
   --cert="$PKI_DIR/reqs/localhost-cert.pem" --key="$PKI_DIR/reqs/localhost-key.pem" --ca="$PKI_DIR/ca-cert.pem" \
-  --keystore="$PKI_DIR/keystore.json" \
+  --keystore="$PKI_DIR/keystore.json" --keystore-inbox="$TMP_DIR/inbox" \
   > "$TMP_DIR/kme_server.log" 2>&1 &
 BG_PIDS+=("$!")
 wait_for_port "localhost" "$KME_PORT" 15
@@ -60,7 +61,7 @@ node "$SCRIPT_DIR/buffer_starvation_test.js" \
   --kme-url="https://localhost:${KME_PORT}" --ca="$PKI_DIR/ca-cert.pem" \
   --master-cert="$PKI_DIR/reqs/SAE-IBM-QNET-cert.pem" --master-key="$PKI_DIR/reqs/SAE-IBM-QNET-key.pem" \
   --pki-dir="$PKI_DIR" --route="$ROUTE" \
-  --scale="$SCALE" --real-duration="$REAL_DURATION_S" --out="$OUT_REPORT"
+  --scale="$SCALE" --real-duration="$REAL_DURATION_S" --out="$OUT_REPORT" --inbox="$TMP_DIR/inbox"
 TEST_EXIT=$?
 set -e
 

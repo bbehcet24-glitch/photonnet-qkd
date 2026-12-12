@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-12-12T21:42:03.553Z",
+  "checks": [
+    {
+      "name": "F1 Kapasite 100: 60 + 60 anahtarda en eski 20 sıfırlanıp düşürülüyor, kalan 100 FIFO veriliyor; düşürülen key_ID yeniden gelince diriltilmiyor",
+      "ok": true,
+      "detail": "düşürülen 20 (Buffer'lar sıfır: true); ilk verilen = ilk dosyanın 21. anahtarı: true; kalan 99; diriltme reddi 1"
+    },
+    {
+      "name": "F2 Atomik içe aktarım: yarım anahtarlı, yinelenen key_ID'li ya da geçersiz etiketli dosya bütünüyle reddediliyor (400, hiçbir anahtar eklenmiyor); teslim edilmiş key_ID atlanıyor",
+      "ok": true,
+      "detail": "yarım anahtar → 400, yinelenen key_ID → 400, geçersiz etiket → 400; ret sonrası depo boş: true; teslim edilmiş + yeni → yalnız yeni eklendi (diriltme reddi 1)"
+    },
+    {
+      "name": "F3 KME boşken 503; LEO geçiş oturumunun anahtarı köprüyle gelen kutusuna, yeniden başlatmadan havuza giriyor; enc_keys 200 ile oturumun gerçek anahtar parçası, slave aynısını alıyor; fiber bloğu etiketiyle ekleniyor, kapasite 40 aşılınca en eski LEO anahtarları düşürülüyor",
+      "ok": true,
+      "detail": "boş: enc → 503, stok 0 · LEO oturumu DELIVERED (17.6 s, artan 7703 bit → 30 × 256 bit, atılan kuyruk 23 bit) → stok 30 {\"leo-pass\":30} · enc → 200, oturumun anahtarı: true, dec → 200 · fiber DELIVERED (6961 bit → 27 anahtar) → stok 40 / kapasite 40, düşürülen 16 (beklenen 16), {\"leo-pass\":13,\"fiber\":27}"
+    },
+    {
+      "name": "F4 Geçersiz kapasite (0) ile sunucu başlamıyor (fail-closed)",
+      "ok": true,
+      "detail": "çıkış 1"
+    }
+  ],
+  "f3": {
+    "leo": {
+      "status": "DELIVERED",
+      "acqS": 17.6,
+      "spareBits": 7703,
+      "keys": 30,
+      "discardedBits": 23
+    },
+    "fiber": {
+      "status": "DELIVERED",
+      "spareBits": 6961,
+      "keys": 27
+    },
+    "s0": {
+      "n": 0,
+      "max": 40,
+      "x": {
+        "photonnet_note": "Bu KME yalnızca CascadeReconciliation.reconcile() ile residualErrors=0 doğrulanmış VE QKDSecurityProof.secureKeyLengthWithMu() ile ℓ>0 finite-key-kanıtlı bloklardan üretilmiş anahtarları servis eder.",
+        "half_open_ttl_s": 300,
+        "destroyed_count": 0,
+        "expired_half_open_count": 0,
+        "key_max_age_s": 86400,
+        "expired_aged_count": 0,
+        "max_key_count_enforced": true,
+        "dropped_capacity_count": 0,
+        "rejected_replay_count": 0,
+        "rejected_import_count": 0,
+        "stored_by_source": {}
+      }
+    },
+    "s1": {
+      "n": 30,
+      "max": 40,
+      "x": {
+        "photonnet_note": "Bu KME yalnızca CascadeReconciliation.reconcile() ile residualErrors=0 doğrulanmış VE QKDSecurityProof.secureKeyLengthWithMu() ile ℓ>0 finite-key-kanıtlı bloklardan üretilmiş anahtarları servis eder.",
+        "half_open_ttl_s": 300,
+        "destroyed_count": 0,
+        "expired_half_open_count": 0,
+        "key_max_age_s": 86400,
+        "expired_aged_count": 0,
+        "max_key_count_enforced": true,
+        "dropped_capacity_count": 0,
+        "rejected_replay_count": 0,
+        "rejected_import_count": 0,
+        "stored_by_source": {
+          "leo-pass": 30
+        }
+      }
+    },
+    "s2": {
+      "n": 40,
+      "max": 40,
+      "x": {
+        "photonnet_note": "Bu KME yalnızca CascadeReconciliation.reconcile() ile residualErrors=0 doğrulanmış VE QKDSecurityProof.secureKeyLengthWithMu() ile ℓ>0 finite-key-kanıtlı bloklardan üretilmiş anahtarları servis eder.",
+        "half_open_ttl_s": 300,
+        "destroyed_count": 1,
+        "expired_half_open_count": 0,
+        "key_max_age_s": 86400,
+        "expired_aged_count": 0,
+        "max_key_count_enforced": true,
+        "dropped_capacity_count": 16,
+        "rejected_replay_count": 0,
+        "rejected_import_count": 0,
+        "stored_by_source": {
+          "leo-pass": 13,
+          "fiber": 27
+        }
+      }
+    }
+  },
+  "passed": 4,
+  "total": 4
+}

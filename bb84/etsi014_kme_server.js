@@ -135,6 +135,15 @@
  *                                    Dizine yazabilen herkes anahtar enjekte
  *                                    edebilir — --keystore dosyasıyla AYNI güven
  *                                    sınırı (tmpfs + yalnız KME kullanıcısı).
+ *   --max-key-count=<n>           → rota başına kullanılmamış anahtar kapasitesi; aşılınca
+ *                                    en eski anahtar düşürülür (drop-oldest). /status
+ *                                    max_key_count bunu bildirir. Verilmezse sınırsız.
+ *                                    Gelen kutusu dosyası ATOMİK içe aktarılır: tek bozuk
+ *                                    kayıt (yarım/dolgulu anahtar, geçersiz key_ID…)
+ *                                    dosyanın tamamını reddeder; teslim edilmiş ya da
+ *                                    silinmiş bir key_ID yeniden gelirse diriltilmez.
+ *                                    Kayıtta isteğe bağlı source etiketi (ör. leo-pass,
+ *                                    fiber): /status stored_by_source.
  *   --key-max-age-s=<s>           → kullanılmamış anahtar ömrü (0,1–604800 s). Kayıttaki
  *                                    producedAtMs'ten (yoksa geliş anından) bu süre
  *                                    geçen anahtar sıfırlanıp silinir, teslim edilmez;
@@ -205,6 +214,16 @@ const KEY_MAX_AGE_MS = (() => {
   if (!Number.isFinite(v) || v < 0.1 || v > 604800) throw new Error(`--key-max-age-s 0,1–604800 aralığında olmalı (alınan: ${args["key-max-age-s"]})`);
   return Math.round(v * 1000);
 })();
+// HAVUZ KAPASİTESİ (rota başına kullanılmamış anahtar sayısı). Verilirse yeni anahtar gelince fazlası EN ESKİDEN düşürülür
+// (sıfırlanır, silinir, bir daha kabul edilmez) ve /status max_key_count bu değeri bildirir. Varsayılan YOK (eski davranış;
+// max_key_count 100000 bildirilir ama uygulanmaz). LEO kesiminde kapasite ≥ talep × geceler arası boşluk / anahtar boyu
+// olmalı (docs/LEO_STRESS_MATRIX.md K3). --max-key-count 1–10000000.
+const MAX_KEY_COUNT = (() => {
+  if (args["max-key-count"] == null) return null;
+  const v = Number(args["max-key-count"]);
+  if (!Number.isInteger(v) || v < 1 || v > 1e7) throw new Error(`--max-key-count 1–10000000 aralığında bir tamsayı olmalı (alınan: ${args["max-key-count"]})`);
+  return v;
+})();
 let MTLS_ENABLED = false; // --cert/--key/--ca üçü birlikte verildiğinde true olur (bkz. sunucu başlatma bloğu, aşağıda)
 
 // ── Anahtar Deposu (KME'nin yerel belleği) ────────────────────────
@@ -213,6 +232,13 @@ let MTLS_ENABLED = false; // --cert/--key/--ca üçü birlikte verildiğinde tru
 class KMEKeyStore {
   /** @param {{keyMaxAgeMs?: number|null}} [opts] keyMaxAgeMs: kullanılmamış anahtar ömrü (ms); null = sınırsız (eski davranış) */
   constructor(opts = {}) {
+    this.maxKeyCount = opts.maxKeyCount == null ? null : opts.maxKeyCount; // rota başına kullanılmamış anahtar kapasitesi
+    this.droppedCapacityCount = 0; // kapasite aşıldığı için en eskiden düşürülen anahtar sayısı
+    this.rejectedReplayCount = 0;  // daha önce teslim edilmiş/sıfırlanmış key_ID'yi yeniden içe aktarma girişimi (atlandı)
+    this.rejectedFiles = 0;        // doğrulamadan geçemeyen içe aktarım (dosyanın TAMAMI reddedildi)
+    // Emekli key_ID'ler: teslim edilip silinen, süresi dolan ya da düşürülen her anahtar. Aynı key_ID yeniden gelirse
+    // (üreticinin tekrar göndermesi, eski bir dosyanın yeniden bırakılması) diriltilmez — çift teslim olmaz.
+    this.retired = new Set();
     // DURUM ŞİŞİRMESİ DÜZELTMESİ (state_poisoning_drill.js buldu).
     // Önceki tasarım rota deposunu DÜZ DİZİ tutuyordu; her dec_keys iki
     // kez `findIndex` (O(n)) + `splice` (O(n)) yapıyordu. Yarı-açık el
@@ -267,6 +293,7 @@ class KMEKeyStore {
   // Anahtar baytları bir Buffer'da tutulur ve silinirken sıfırlanır (fill(0)). Sınır: yanıt için üretilen base64
   // dizgisi ve içe aktarılan JSON'un dizgileri JavaScript'te yerinde silinemez; çöp toplanana kadar bellekte kalır.
   _zeroizeAndDelete(map, entry) {
+    this.retired.add(entry.key_ID);
     if (entry.keyBuf) entry.keyBuf.fill(0);
     entry.keyBuf = null;
     map.delete(entry.key_ID);
@@ -354,6 +381,28 @@ class KMEKeyStore {
     // anahtarları export'a KOYMAZ — dolayısıyla merge onları diriltmez.
     // merge:false yalnız eski davranışı yeniden üretmek (kıyas) içindir.
     const { merge = true } = opts;
+    // ATOMİK İÇE AKTARIM (canlı besleme): önce TÜM kayıtlar doğrulanır, sonra eklenir. Tek bir bozuk kayıt (yanlış base64
+    // uzunluğu — yarım ya da dolgulu anahtar —, geçersiz key_ID, gelecekteki producedAtMs) içe aktarımın TAMAMINI reddeder;
+    // depo yarım kalmaz. Node tek iş parçacıklıdır ve bu fonksiyon eşzamanlıdır: enc_keys/dec_keys işleyicileri içe aktarımın
+    // ortasında çalışamaz (rezervasyon ve ekleme birbirini bölemez).
+    const now = Date.now();
+    for (const [routeKey, entries] of Object.entries(exportObj.routes)) {
+      if (!/^[A-Za-z0-9._-]{1,128}$/.test(routeKey)) { this.rejectedFiles++; throw new KMEError(400, `içe aktarım reddedildi: geçersiz rota adı ${String(routeKey).slice(0, 40)}`); }
+      if (!Array.isArray(entries || [])) { this.rejectedFiles++; throw new KMEError(400, `içe aktarım reddedildi: rota ${routeKey} bir dizi değil`); }
+      const seen = new Set();
+      for (const e of entries || []) {
+        const why = !e || typeof e.key_ID !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(e.key_ID) ? "geçersiz key_ID"
+          : seen.has(e.key_ID) ? "dosyada yinelenen key_ID"
+          : typeof e.key !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(e.key) ? "key base64 değil"
+          : !Number.isInteger(e.sizeBits) || e.sizeBits < 1 ? "sizeBits pozitif tamsayı değil"
+          : Buffer.from(e.key, "base64").length !== Math.ceil(e.sizeBits / 8) ? `anahtar ${Buffer.from(e.key, "base64").length} bayt, sizeBits ${e.sizeBits} için ${Math.ceil(e.sizeBits / 8)} bayt gerekir (yarım/dolgulu anahtar)`
+          : e.producedAtMs != null && !(Number.isFinite(e.producedAtMs) && e.producedAtMs <= now + 60000) ? "producedAtMs geçersiz ya da gelecekte"
+          : e.source != null && !(typeof e.source === "string" && /^[A-Za-z0-9._:-]{1,64}$/.test(e.source)) ? "source etiketi geçersiz"
+          : null;
+        if (why) { this.rejectedFiles++; throw new KMEError(400, `içe aktarım reddedildi (${why}): rota ${routeKey}, kayıt ${e && typeof e.key_ID === "string" ? e.key_ID.slice(0, 40) : "?"} — hiçbir anahtar eklenmedi`); }
+        seen.add(e.key_ID);
+      }
+    }
     for (const [routeKey, entries] of Object.entries(exportObj.routes)) {
       if (!merge || !this.routes[routeKey]) {
         this.routes[routeKey] = new Map(); this.unissued[routeKey] = []; this.head[routeKey] = 0;
@@ -361,13 +410,35 @@ class KMEKeyStore {
       const map = this.routes[routeKey];
       for (const e of entries || []) {
         if (map.has(e.key_ID)) continue;          // var olan durumu KORU (merge)
+        if (this.retired.has(e.key_ID)) { this.rejectedReplayCount++; continue; } // teslim edilmiş/silinmiş anahtar diriltilmez
         this._add(routeKey, {
           key_ID: e.key_ID, key: e.key, sizeBits: e.sizeBits, blockIndex: e.blockIndex,
           issuedToMaster: false, issuedToSlave: false, ...(e.producedAtMs != null ? { producedAtMs: e.producedAtMs } : {}),
+          ...(e.source != null ? { source: e.source } : {}),
         });
       }
+      this._enforceCapacity(routeKey);
     }
     this.expireAged();   // ömrü zaten dolmuş olarak gelenler hemen silinir
+  }
+  /** Kapasite: rotadaki kullanılmamış anahtar sayısı maxKeyCount'u aşarsa EN ESKİ (kuyruğun başı) düşürülür. Döner: düşürülen. */
+  _enforceCapacity(routeKey) {
+    if (this.maxKeyCount == null) return 0;
+    let n = 0;
+    const map = this.routes[routeKey];
+    while (this._available(routeKey) > this.maxKeyCount) {
+      const [id] = this._dequeue(routeKey, 1);
+      const e = map.get(id);
+      if (e) { this._zeroizeAndDelete(map, e); this.droppedCapacityCount++; n++; }
+    }
+    return n;
+  }
+  /** Rotadaki kullanılmamış anahtarların kaynak etiketine göre sayısı (durum uzantısı; O(rota)). */
+  storedBySource(routeKey) {
+    const q = this.unissued[routeKey] || [], map = this.routes[routeKey], out = {};
+    if (!map) return out;
+    for (let i = this.head[routeKey] || 0; i < q.length; i++) { const e = map.get(q[i]); if (e) { const k = e.source || "unlabelled"; out[k] = (out[k] || 0) + 1; } }
+    return out;
   }
 
   seedDemo(routeKey = "ANK-IST", count = 5, sizeBits = DEFAULT_KEY_SIZE_BITS) {
@@ -448,7 +519,7 @@ class KMEError extends Error {
   constructor(statusCode, message) { super(message); this.statusCode = statusCode; }
 }
 
-const store = new KMEKeyStore({ keyMaxAgeMs: KEY_MAX_AGE_MS });
+const store = new KMEKeyStore({ keyMaxAgeMs: KEY_MAX_AGE_MS, maxKeyCount: MAX_KEY_COUNT });
 // Yarı-açık TTL süpürmesi: isteklerden bağımsız da çalışır (unref: süreci açık tutmaz).
 setInterval(() => store.expireHalfOpen(), Math.max(250, Math.min(5000, HALF_OPEN_TTL_MS / 4))).unref();
 if (KEY_MAX_AGE_MS != null) setInterval(() => store.expireAged(), Math.max(100, Math.min(5000, KEY_MAX_AGE_MS / 10))).unref();
@@ -747,7 +818,7 @@ async function handleStatus(req, res, counterpartSaeId) {
     slave_SAE_ID: counterpartSaeId,
     key_size: DEFAULT_KEY_SIZE_BITS,
     stored_key_count: avail,
-    max_key_count: 100000,
+    max_key_count: MAX_KEY_COUNT != null ? MAX_KEY_COUNT : 100000,
     max_key_per_request: 128,
     max_key_size: 4096,
     min_key_size: 8,
@@ -759,6 +830,11 @@ async function handleStatus(req, res, counterpartSaeId) {
       expired_half_open_count: store.expiredCount,
       key_max_age_s: KEY_MAX_AGE_MS == null ? null : KEY_MAX_AGE_MS / 1000,
       expired_aged_count: store.expiredAgedCount,
+      max_key_count_enforced: MAX_KEY_COUNT != null,
+      dropped_capacity_count: store.droppedCapacityCount,
+      rejected_replay_count: store.rejectedReplayCount,
+      rejected_import_count: store.rejectedFiles,
+      stored_by_source: store.storedBySource(routeKey),
     },
   });
 }

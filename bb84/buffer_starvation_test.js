@@ -37,6 +37,19 @@
  *   6) Tükenmeden ÖNCE master'a verilmiş ama slave'in henüz ÇEKMEDİĞİ
  *      anahtarlar, genel havuz tükenmesinden BAĞIMSIZ olarak hâlâ
  *      dec_keys ile doğru teslim edilebiliyor mu (durum karışması yok)?
+ *
+ * CANLI BESLEME AŞAMASI (--inbox verilirse; run_buffer_starvation_test.sh verir). Not: sunucu
+ * --keystore-inbox ile ÇALIŞIRKEN anahtar alabiliyor (yukarıdaki "hot-reload YOK" notu yalnız
+ * --keystore anlık görüntüsü içindir). Tükenmeden SONRA, sunucu yeniden başlatılmadan:
+ *   7) Gelen kutusuna atomik bırakılan 40 anahtar /status stored_key_count'u 0'dan 40'a çıkarır.
+ *   8) 60 enc_keys isteği 600 ms'ye yayılarak eşzamanlı ateşlenirken araya 20 anahtarlık ikinci blok bırakılır: her 200
+ *      yanıtı enjekte edilen bir anahtarı birebir taşır (yarım/dolgulu yok), hiçbir key_ID iki kez
+ *      verilmez (ana aşamayla birlikte), 200 olmayan her yanıt temiz 503; verilen + kalan = 60.
+ *      Ardından kalanlar sırayla çekilir ve havuz yeniden temiz 503'e döner.
+ *   9) Verilen anahtarlar slave tarafından EŞZAMANLI dec_keys ile çekilir (hepsi 200, aynı anahtar);
+ *      aynı key_ID'ler ikinci kez eşzamanlı istenince hepsi 400 (tekrar kullanım reddi).
+ *  10) Tek kaydı bozuk (yarım anahtar) bir dosya bütünüyle reddedilir: hiçbir anahtar eklenmez.
+ *  11) Teslim edilmiş key_ID'leri yeniden taşıyan dosya diriltilmez (stok 0, enc 503).
  * ═══════════════════════════════════════════════════════════════════
  */
 const https = require("https");
@@ -180,6 +193,79 @@ async function main() {
     }
   }
 
+  // ── CANLI BESLEME AŞAMASI (yalnız --inbox ile) ──
+  let live = null;
+  if (args.inbox) {
+    const crypto = require("crypto");
+    const strip = (x) => String(x).replace(/^SAE-/i, "");
+    const routeKey = [strip(counterpart), strip(masterCn)].sort().join("-");
+    const injected = new Map();
+    const mk = (n, bad = false) => ({ routes: { [routeKey]: Array.from({ length: n }, (_, i) => {
+      const id = crypto.randomUUID(), key = crypto.randomBytes(bad && i === n - 1 ? 15 : 16).toString("base64");
+      if (!(bad && i === n - 1)) injected.set(id, key);
+      return { key_ID: id, key, sizeBits: 128, blockIndex: i + 1, producedAtMs: Date.now(), source: "live-test" }; }) } });
+    const drop = (obj) => { const id = `${Date.now()}-${crypto.randomUUID()}`, tmp = path.join(args.inbox, `.${id}.tmp`);
+      fs.writeFileSync(tmp, JSON.stringify(obj), { mode: 0o600 }); fs.renameSync(tmp, path.join(args.inbox, `${id}.json`)); };
+    const inboxEmpty = () => fs.readdirSync(args.inbox).filter((n) => n.endsWith(".json")).length === 0;
+    const settle = async () => { for (let i = 0; i < 50 && !inboxEmpty(); i++) await sleep(100); await sleep(50); };
+    const count = async () => { const r = await master.status(counterpart); return { n: r.body && r.body.stored_key_count, x: (r.body && r.body.status_extension) || {} }; };
+    const isClean503 = (r) => r.statusCode === 503 && r.body && typeof r.body.message === "string" && !r.parseError;
+
+    const s0 = await count();
+    const fileA = mk(40); drop(fileA); await settle();
+    const s1 = await count();
+    // 8) eşzamanlı enc_keys + araya ikinci blok
+    const fileB = mk(20);
+    // istekler 600 ms'ye yayılır (10 ms arayla), ikinci blok 50 ms'de bırakılır: sunucu gelen kutusunu 200 ms'de bir yoklar,
+    // yani ikinci blok isteklerin ortasında havuza girer
+    const burst = Array.from({ length: 60 }, (_, i) => sleep(10 * i).then(() => master.encKeys(counterpart)).catch((e) => ({ statusCode: 0, error: e.message })));
+    setTimeout(() => drop(fileB), 50);
+    const rs = await Promise.all(burst);
+    await settle();
+    const s2 = await count();
+    const served = [];
+    let bad200 = 0, dupLive = 0, unclean = 0;
+    const take = (r) => {
+      if (r.statusCode === 200) {
+        const k = r.body && r.body.keys && r.body.keys[0];
+        if (!k || !injected.has(k.key_ID) || injected.get(k.key_ID) !== k.key) bad200++;
+        else if (seenKeyIds.has(k.key_ID)) dupLive++;
+        else { seenKeyIds.add(k.key_ID); served.push(k); }
+      } else if (!isClean503(r)) unclean++;
+    };
+    rs.forEach(take);
+    const burst200 = served.length;
+    const bIds = new Set(fileB.routes[routeKey].map((e) => e.key_ID));
+    const burstFromSecondBlock = served.filter((k) => bIds.has(k.key_ID)).length;
+    // kalanları sırayla çek, sonra temiz 503
+    let last = null;
+    for (let i = 0; i < 80; i++) { last = await master.encKeys(counterpart); if (last.statusCode !== 200) break; take(last); }
+    const backTo503 = last && isClean503(last);
+    // 9) eşzamanlı dec_keys ve tekrar
+    const dec1 = await Promise.all(served.map((k) => slave.decKeys(masterCn, [k.key_ID])));
+    const dec2 = await Promise.all(served.slice(0, 10).map((k) => slave.decKeys(masterCn, [k.key_ID])));
+    const decOk = dec1.every((r, i) => r.statusCode === 200 && r.body.keys[0].key === served[i].key);
+    const replayRefused = dec2.every((r) => r.statusCode === 400);
+    // 10) tek kaydı bozuk dosya
+    drop(mk(6, true)); await settle();
+    const s3 = await count();
+    // 11) teslim edilmiş key_ID'lerin yeniden bırakılması
+    drop({ routes: { [routeKey]: served.slice(0, 3).map((k, i) => ({ key_ID: k.key_ID, key: k.key, sizeBits: 128, blockIndex: i + 1 })) } }); await settle();
+    const s4 = await count(), e4 = await master.encKeys(counterpart);
+    live = {
+      stockBefore: s0.n, stockAfterInject: s1.n, increasedWithoutRestart: s0.n === 0 && s1.n === 40,
+      burstRequests: rs.length, burst200, burstFromSecondBlock, burst503: rs.filter(isClean503).length, stockAfterBurst: s2.n, conservedAfterBurst: burst200 + s2.n === 60,
+      totalServed: served.length, allServed: served.length === 60, bad200, duplicateKeyIds: dupLive, uncleanNon200: unclean, backTo503,
+      concurrentDecOk: decOk, concurrentReplayRefused: replayRefused,
+      corruptFileRejected: s3.n === 0 && s3.x.rejected_import_count >= 1, replayNotResurrected: s4.n === 0 && s4.x.rejected_replay_count >= 3 && isClean503(e4),
+    };
+    live.ok = live.increasedWithoutRestart && live.conservedAfterBurst && live.allServed && bad200 === 0 && dupLive === 0 && unclean === 0 && backTo503 &&
+      decOk && replayRefused && live.corruptFileRejected && live.replayNotResurrected;
+    console.log(`[STARVATION] CANLI BESLEME: stok ${s0.n} → ${s1.n} (yeniden başlatmadan); 60 eşzamanlı enc: ${burst200} × 200 (${burstFromSecondBlock} tanesi istekler sürerken gelen ikinci bloktan), ${live.burst503} × 503, kalan ${s2.n} (korunum ${live.conservedAfterBurst}); ` +
+      `toplam verilen ${served.length}/60, mükerrer ${dupLive}, hatalı 200 ${bad200}, temiz-olmayan ${unclean}, sonra 503: ${backTo503}; eşzamanlı dec ${decOk}, tekrar reddi ${replayRefused}; ` +
+      `bozuk dosya reddi ${live.corruptFileRejected}, diriltme yok ${live.replayNotResurrected} → ${live.ok ? "GEÇTİ" : "KALDI"}`);
+  }
+
   // ── Sunucu hâlâ hayatta mı (basit canlılık probu) ──
   let serverAliveAfter = false;
   try { const s = await master.status(counterpart); serverAliveAfter = s.statusCode === 200; } catch { serverAliveAfter = false; }
@@ -198,6 +284,7 @@ async function main() {
     finalStoredKeyCountReportedByServer: postStatus.body && postStatus.body.stored_key_count,
     finalStoredKeyCountIsExactlyZero: (postStatus.body && postStatus.body.stored_key_count) === 0,
     crossContaminationTestPassed: crossContaminationOk,
+    liveFeed: live,
     verdict: null,
   };
   report.verdict =
@@ -207,7 +294,8 @@ async function main() {
     report.connErrorsAfterDepletion === 0 &&
     report.serverAliveAfterDepletion &&
     report.finalStoredKeyCountIsExactlyZero &&
-    (crossContaminationOk !== false)
+    (crossContaminationOk !== false) &&
+    (live === null || live.ok)
       ? "GÜVENLİ: havuz tükenmesi doğru/temiz hata kodlarıyla ele alınıyor, çökme/sahte-anahtar/çift-harcama yok"
       : "SORUN TESPİT EDİLDİ — ayrıntılar için raporun ilgili alanlarına bakın";
 
