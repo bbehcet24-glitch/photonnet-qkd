@@ -60,6 +60,30 @@ class LeoPass:
                 "range_km": rng, "range_rate_km_s": rr, "doppler_ppm": -rr / LIGHT_SPEED_KM_S * 1e6}
 
 
+def _rr(lp: "LeoPass", t: float) -> float:
+    return lp.state(t)["range_rate_km_s"]
+
+
+def max_delay_accel_ps_per_s2(lp: "LeoPass", other: "LeoPass | None" = None, step_s: float = 0.5) -> float:
+    """Geçiş boyunca gecikme ivmesinin (ρ̈/c, ps/s²) en büyük mutlak değeri — sayısal türev, görünürlük penceresinde.
+    other verilirse iki geçişin FARKININ ivmesi (efemeris hatasının kalıntısı)."""
+    lo, hi = 0.0, lp.period_s / 4
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if lp.state(mid)["visible"]:
+            lo = mid
+        else:
+            hi = mid
+    best, t, h = 0.0, -lo, 0.01
+    while t <= lo:
+        a = (_rr(lp, t + h) - _rr(lp, t - h)) / (2 * h)
+        if other is not None:
+            a -= (_rr(other, t + h) - _rr(other, t - h)) / (2 * h)
+        best = max(best, abs(a))
+        t += step_s
+    return best * PS_PER_KM
+
+
 class HybridSyncSimulator:
     """Geçişin t_p anında başlayan bir edinim için Bob saat bozulması f(t) (ps) üretir."""
 
@@ -71,6 +95,15 @@ class HybridSyncSimulator:
         rho0 = self.leo_pass.range_km(pass_time_s)
         lp, base = self.leo_pass, self.base_offset_ps
         return lambda t_ps: base + (lp.range_km(pass_time_s + t_ps * 1e-12) - rho0) * PS_PER_KM
+
+    def ephemeris(self, pass_time_s: float, t0_ps: float, ephemeris_pass: "LeoPass | None" = None):
+        """Bob'un yörünge tahmininden ofset öngörüsü (ClockKalman feedforward / correlate_tracked(ephemeris=...)): t_Bob_ps → ps.
+        ephemeris_pass gerçek geçişten farklı bir LeoPass ise (ör. irtifa +100 m) efemeris hatası temsil edilir; verilmezse kusursuz
+        yörünge. Mutlak taban bilinmez (Kalman soğurur); yalnız değişen kısım öngörülür. t_Bob ekseni ile t_Alice arasındaki fark
+        (≤ birkaç µs) ihmal edilir: ρ̇/c · µs ≈ ps mertebesinde, yavaş değişen ve Kalman'ın soğurduğu bir hata."""
+        lp = ephemeris_pass or self.leo_pass
+        r0 = lp.range_km(pass_time_s)
+        return lambda t_ps: (lp.range_km(pass_time_s + (t_ps - t0_ps) * 1e-12) - r0) * PS_PER_KM
 
     def linear_residual_ps(self, pass_time_s: float, duration_s: float, n: int = 200) -> float:
         """Edinim boyunca f(t)'nin en iyi doğrusal uyuma göre en büyük kalıntısı (ps) — ivmenin (ρ̈) etkisi."""

@@ -15,7 +15,8 @@ Varsayımlar (ölçülmedi): darbe 100 ps FWHM (σ 42,5 ps), dedektör jitter'ı
 InGaAs 150 ps; senkron jitter'ı 30 ps (HAL varsayılanı); Kalman parametreleri correlate_tracked varsayılanları
 (q = 1e-19 /ps, ilk kayma belirsizliği 50 ppm, sıçrama kapısı 6σ ve ±250 ps).
 
-Üç izleyici: HAL varsayılanı (q = 1e-19 /ps), geçiş dinamiğine ayarlı Kalman (q ivmeden) ve efemeris destekli.
+Üç izleyici: HAL varsayılanı (q = 1e-19 /ps), geçiş dinamiğine ayarlı Kalman (q = clock_tracker.q_for_delay_accel) ve
+efemeris destekli (ClockKalman(feedforward=...) — HAL'in üretim yolu; Kalman yalnız kalıntıyı izler).
 Efemeris destekli izleme: Bob gecikmenin geometrik kısmını yörünge tahmininden öngörür ve Kalman yalnız kalıntıyı izler.
 Efemeris hatası, gerçekten farklı bir geçişle temsil edilir: irtifa +100 m, tepe yükseltisi +0,01° (varsayım; GNSS'li
 LEO yörünge belirlemesinin metre mertebesi hatasından kaba). Kalıntının ivmesi gerçek ivmenin küçük bir kesridir.
@@ -29,8 +30,8 @@ import math
 import random
 import sys
 
-from .clock_tracker import ClockKalman
-from .hybrid_sync import LIGHT_SPEED_KM_S, PS_PER_KM, LeoPass
+from .clock_tracker import ClockKalman, q_for_delay_accel
+from .hybrid_sync import LIGHT_SPEED_KM_S, PS_PER_KM, LeoPass, max_delay_accel_ps_per_s2
 
 ALT_KM, MAX_EL = 500.0, 75.0
 SYNC_SIGMA_PS = 30.0
@@ -72,8 +73,7 @@ def track(lp: LeoPass, t_s: float, t_e: float, f_sync: float, *, fades=(), eph: 
     def g_true(t):
         return base + (lp.range_km(t) - r0) * PS_PER_KM
 
-    def g_eph(t):
-        return (eph.range_km(t) - r0e) * PS_PER_KM if eph else 0.0
+    ff = (lambda t_ps: (eph.range_km(t_ps * 1e-12) - r0e) * PS_PER_KM) if eph else None   # HAL ClockKalman feedforward
 
     n = int(round((t_e - t_s) * f_sync))
     kf = None
@@ -86,12 +86,12 @@ def track(lp: LeoPass, t_s: float, t_e: float, f_sync: float, *, fades=(), eph: 
         if fading:
             in_fade_prev = True
             continue
-        z = g_true(t) + rng.gauss(0, SYNC_SIGMA_PS) - g_eph(t)
+        z = g_true(t) + rng.gauss(0, SYNC_SIGMA_PS)
         if kf is None:
-            kf = ClockKalman(tp, z, 0.0, SYNC_SIGMA_PS ** 2, (50e-6) ** 2, q)
+            kf = ClockKalman(tp, z, 0.0, SYNC_SIGMA_PS ** 2, (50e-6) ** 2, q, feedforward=ff)
             continue
         kf.predict(tp)
-        e = kf.g + g_eph(t) - g_true(t)
+        e = kf.offset_at(tp) - g_true(t)
         if t - t_s >= skip_s:
             errs.append((t, e))
         nu, s = kf.innovation(z, SYNC_SIGMA_PS ** 2)
@@ -103,7 +103,7 @@ def track(lp: LeoPass, t_s: float, t_e: float, f_sync: float, *, fades=(), eph: 
             kf.update(z, SYNC_SIGMA_PS ** 2)
         if in_fade_prev:
             ends.append({"t": t, "coast_error_ps": e, "reacquired_by_jump": jumped,
-                         "error_after_first_sync_ps": kf.g + g_eph(t) - g_true(t)})
+                         "error_after_first_sync_ps": kf.offset_at(tp) - g_true(t)})
             in_fade_prev = False
     return errs, ends, jumps
 
@@ -136,12 +136,10 @@ def run() -> dict:
     # Kalman süreç gürültüsü: HAL varsayılanı (q = 1e-19 /ps, ms edinimleri için sıkıştırılmış sıcaklık gezinmesine göre ayarlı) ve
     # geçişin kendi dinamiğine göre: kayma d = ρ̇/c en çok a_d = ρ̈_max/c (1/s) hızla değişir; 1 s'de (a_d·1 s)² varyans → q = a_d²·1 s / 1e12 ps.
     # Efemeris destekli: Kalman yalnız kalıntıyı izler; kalıntının ivmesi aynı yolla (alt sınır: osilatör, (1e-12)²/1e12).
-    a_d = acc_max / LIGHT_SPEED_KM_S
-    res_acc = max(abs((lp.state(t + 0.01)["range_rate_km_s"] - eph.state(t + 0.01)["range_rate_km_s"])
-                      - (lp.state(t - 0.01)["range_rate_km_s"] - eph.state(t - 0.01)["range_rate_km_s"])) / 0.02 for t in ts)
-    a_res = res_acc / LIGHT_SPEED_KM_S
-    METHODS = {"hal-default": (None, Q), "kalman-tuned": (None, a_d ** 2 / 1e12), "ephemeris": (eph, max(a_res ** 2, 1e-24) / 1e12)}
-    geo["residual_accel_ps_per_s2"] = res_acc * PS_PER_KM
+    # Süreç gürültüsü HAL'in q_for_delay_accel'i ile (hal/clock_tracker.py); ivmeler hybrid_sync.max_delay_accel_ps_per_s2'den
+    acc_ps, res_ps = max_delay_accel_ps_per_s2(lp), max_delay_accel_ps_per_s2(lp, eph)
+    METHODS = {"hal-default": (None, Q), "kalman-tuned": (None, q_for_delay_accel(acc_ps)), "ephemeris": (eph, max(q_for_delay_accel(res_ps), 1e-36))}
+    geo["residual_accel_ps_per_s2"] = res_ps
     geo["q_per_ps"] = {k: v[1] for k, v in METHODS.items()}
     # Bütün geçiş boyunca izleme
     full = {}

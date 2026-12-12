@@ -39,14 +39,25 @@ QBER_EAVESDROP_THRESHOLD = 0.11
 
 
 class ClockKalman:
-    """Sabit-hızlı Kalman filtresi: durum [g, d] (ps, boyutsuz), zaman ekseni Bob saati (ps)."""
+    """Sabit-hızlı Kalman filtresi: durum [g, d] (ps, boyutsuz), zaman ekseni Bob saati (ps).
 
-    def __init__(self, t_ps: float, g_ps: float, d: float, var_g: float, var_d: float, q: float):
+    feedforward (isteğe bağlı): t_Bob_ps → ps; ofsetin ÖNGÖRÜLEBİLİR kısmı (ör. LEO geçişinde yörünge efemerisinden geometrik
+    gecikme, hybrid_sync.HybridSyncSimulator.ephemeris). Verilirse durum [g, d] KALINTIYI izler: toplam ofset = ff(t) + g + d·Δt.
+    Ölçümler (z) ve reset_offset toplam ofsettir; offset_at toplamı döndürür. Verilmezse ff ≡ 0 ve davranış öncekiyle bit bit aynı.
+    Neden: sabit-hızlı model ivmeyi bilmez; LEO geçişinin tepesinde gecikme ivmesi ~350 ns/s² olduğundan senkron 0,1 s kesilince
+    öngörü 1 ns'lik kapının dışına çıkar. Efemeris ivmeyi taşır, Kalman yalnız küçük ve yavaş kalıntıyı izler
+    (bb84/tools/leo_stress_matrix.js D2b, hal/test_leo_holdover.py)."""
+
+    def __init__(self, t_ps: float, g_ps: float, d: float, var_g: float, var_d: float, q: float, feedforward=None):
         self.t = float(t_ps)
-        self.g = float(g_ps)
+        self.ff = feedforward
+        self.g = float(g_ps) - (feedforward(float(t_ps)) if feedforward else 0.0)
         self.d = float(d)
         self.P = [[float(var_g), 0.0], [0.0, float(var_d)]]
         self.q = float(q)
+
+    def _ff(self, t_ps: float) -> float:
+        return self.ff(float(t_ps)) if self.ff else 0.0
 
     def predict(self, t_ps: float) -> None:
         dt = float(t_ps) - self.t
@@ -63,7 +74,7 @@ class ClockKalman:
         self.t = float(t_ps)
 
     def innovation(self, z: float, r: float) -> tuple[float, float]:
-        return z - self.g, self.P[0][0] + r
+        return z - self._ff(self.t) - self.g, self.P[0][0] + r
 
     def update(self, z: float, r: float) -> None:
         nu, s = self.innovation(z, r)
@@ -74,12 +85,21 @@ class ClockKalman:
         self.P = [[(1 - k0) * p00, (1 - k0) * p01], [(1 - k0) * p01, p11 - k1 * p01]]
 
     def reset_offset(self, g_ps: float, var_g: float) -> None:
-        """Sıçrama sonrası: ofseti ölçüme kur, kaymayı koru, ofset belirsizliğini büyüt."""
-        self.g = float(g_ps)
+        """Sıçrama sonrası: ofseti ölçüme (toplam) kur, kaymayı koru, ofset belirsizliğini büyüt."""
+        self.g = float(g_ps) - self._ff(self.t)
         self.P = [[float(var_g), 0.0], [0.0, self.P[1][1]]]
 
     def offset_at(self, t_ps: float) -> float:
-        return self.g + self.d * (float(t_ps) - self.t)
+        """Toplam ofset (feedforward dahil)."""
+        return self._ff(t_ps) + self.g + self.d * (float(t_ps) - self.t)
+
+
+def q_for_delay_accel(accel_ps_per_s2: float) -> float:
+    """Süreç gürültüsü (1/ps) bilinen en büyük gecikme ivmesinden: kayma d = dg/dt en çok a = ivme / 1e12 (1/s) hızla değişir;
+    1 s'de (a · 1 s)² varyans → q = a² · 1 s / 1e12 ps. LEO geçişi için hybrid_sync.LeoPass.max_delay_accel_ps_per_s2();
+    efemeris beslemesinde kalıntının ivmesi (hybrid_sync.HybridSyncSimulator.ephemeris_residual_accel_ps_per_s2)."""
+    a = float(accel_ps_per_s2) / 1e12
+    return a * a / 1e12
 
 
 @dataclass
@@ -131,6 +151,7 @@ def correlate_tracked(
     pe_seed: bytes | None = None,
     pe_fraction: float | None = None,
     observer=None,
+    ephemeris=None,
 ) -> tuple[TrackingReport, SiftingResult | None]:
     """Dinamik saat izlemeli korelasyon. Dönüş (TrackingReport, SiftingResult | None); kilit kurulamazsa
     SiftingResult None'dır (fail-closed). `sync`: [(t_Bob_ps, t_Alice_ps), ...] — verilirse "sync" kipi.
@@ -141,7 +162,9 @@ def correlate_tracked(
     TrackingReport.pe_key_pairs / pe_test_pairs ile çekirdeğe (bb84/hal_pe_bridge.js) aktarılır.
 
     `observer` (isteğe bağlı, ör. hal/innovation_observer.KalmanInnovationObserver): her Kalman yeniliğinde
-    observer.observe(t_ps, nu, s, kind, jumped) çağrılır. Gözlemci izlemeyi DEĞİŞTİRMEZ; yalnız kaydeder."""
+    observer.observe(t_ps, nu, s, kind, jumped) çağrılır. Gözlemci izlemeyi DEĞİŞTİRMEZ; yalnız kaydeder.
+
+    `ephemeris` (isteğe bağlı): t_Bob_ps → ps, ofsetin öngörülebilir kısmı (ClockKalman feedforward). Verilmezse davranış aynı."""
     window = correlator.coincidence_window_ps
     mode = "sync" if sync else "data"
     rep = TrackingReport(found=False, mode=mode)
@@ -186,7 +209,7 @@ def correlate_tracked(
     if mode == "sync":
         sync = sorted(sync)
         tb, ta = sync[0]
-        kf = ClockKalman(tb, tb - ta, 0.0, sync_sigma_ps ** 2, (50e-6) ** 2, q)
+        kf = ClockKalman(tb, tb - ta, 0.0, sync_sigma_ps ** 2, (50e-6) ** 2, q, feedforward=ephemeris)
         si = 1
         if max_sync_gap_ps is None:
             gaps = [sync[k + 1][0] - sync[k][0] for k in range(len(sync) - 1)]
@@ -206,7 +229,7 @@ def correlate_tracked(
         # estimate_timing modeli: t_B = t_A + ofset + kayma·(t_A − t0)  →  Bob ekseninde g(t_B) ve dg/dt_B
         tb0 = times[0]   # filtre yalnız ileri yönde çalışır: ilk click'te başlat
         g0 = (est.offset_ps + est.drift * (tb0 - t0)) / (1 + est.drift)
-        kf = ClockKalman(tb0, g0, est.drift / (1 + est.drift), 25.0 ** 2, (0.2e-6) ** 2, q)
+        kf = ClockKalman(tb0, g0, est.drift / (1 + est.drift), 25.0 ** 2, (0.2e-6) ** 2, q, feedforward=ephemeris)
         start = 0
         si = 0
 
@@ -268,7 +291,7 @@ def correlate_tracked(
             if k < 0:
                 continue
             tk, gk, dk = sync_states[k]
-            ai, dt = alice_index(t, gk + dk * (t - tk))
+            ai, dt = alice_index(t, kf._ff(t) + gk + dk * (t - tk))
             if 0 <= ai < n_a and abs(dt) <= window:
                 out.append((ai, abs(dt), i))
         return out
@@ -308,9 +331,9 @@ def correlate_tracked(
                 measured, why = False, "senkron ölçümü yok (boşluk)"
         else:
             kf.predict(t_mid)
-            g_pred, d_pred = kf.g, kf.d
+            g_pred = kf.offset_at(t_mid)   # toplam (feedforward dahil); feedforward yoksa kf.g
             # periyot-altı faz ölçümü: öngörülen ofsetle katla, tepe çevresinin ortalaması
-            res = [_wrap(times[i] - (g_pred + d_pred * (times[i] - t_mid)) - t0, P) for i in seg]
+            res = [_wrap(times[i] - kf.offset_at(times[i]) - t0, P) for i in seg]
             nb = max(8, P // 250)
             hist = [0] * nb
             for r in res:
@@ -339,7 +362,7 @@ def correlate_tracked(
                 else:
                     kf.update(z, r_meas)
 
-        rep.trajectory.append((t_mid, kf.g, kf.d, math.sqrt(max(kf.P[0][0], 0.0))))
+        rep.trajectory.append((t_mid, kf.g + kf._ff(kf.t), kf.d, math.sqrt(max(kf.P[0][0], 0.0))))
         if not measured:
             rep.discarded_segments += 1
             bad_run += 1
