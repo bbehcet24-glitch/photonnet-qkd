@@ -1,0 +1,2684 @@
+{
+  "generatedAt": "2026-12-12T20:29:30.453Z",
+  "seconds": 205.116,
+  "model": {
+    "altitudeKm": 500,
+    "rateHz": 100000000,
+    "source": {
+      "mu": [
+        0.8,
+        0.1,
+        0
+      ],
+      "p": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "pZ": 0.5
+    },
+    "eps": 1e-9,
+    "fEC": 1.16,
+    "eD": 0.015,
+    "env": {
+      "turbulenceStrength": 0.8091572117145731,
+      "pointingPrecision": 0.7
+    },
+    "seeing": {
+      "arcsec": 2.05,
+      "cite": "Zhang et al. 2016, arXiv:1601.08114, Table 5 (Xinglong, December 2014 median)"
+    },
+    "channel": {
+      "rxApertureM": 1,
+      "beamDivergenceRad": 0.0000075,
+      "pointingSigmaRad": 0.0000012,
+      "rxFovRad": 0.000010500000000000001,
+      "opticsEfficiency": 0.16
+    },
+    "scenarios": [
+      {
+        "id": "A",
+        "label": "848.6 nm, Micius detectors",
+        "nm": 848.6,
+        "eff": 0.5,
+        "y0": 2.0000000000000002e-7,
+        "y0Day": null,
+        "prof": null
+      },
+      {
+        "id": "B",
+        "label": "1550 nm, core SNSPD profile",
+        "nm": 1550,
+        "eff": 0.8,
+        "y0": 0.0000031249951172318546,
+        "y0Day": 0.06058752431950498,
+        "prof": "snspd"
+      },
+      {
+        "id": "B1",
+        "label": "1550 nm, core SNSPD profile, 1 ns gate (tracked as in D2)",
+        "nm": 1550,
+        "eff": 0.8,
+        "y0": 2.499996093785484e-7,
+        "y0Day": 0.004847001945560399,
+        "prof": "snspd",
+        "inGate": 1,
+        "windowS": 1.25e-8
+      },
+      {
+        "id": "C",
+        "label": "1550 nm, core InGaAs profile",
+        "nm": 1550,
+        "eff": 0.1,
+        "y0": 0.00001019999798002047,
+        "y0Day": 0.00499747093210956,
+        "prof": "ingaas"
+      }
+    ]
+  },
+  "K1": [
+    {
+      "id": "A",
+      "label": "848.6 nm, Micius detectors",
+      "y0": 2.0000000000000002e-7,
+      "at10": {
+        "el": 10.02660931828354,
+        "lossDb": 48.93940440909045,
+        "sigHz": 271.27979070062923,
+        "noiseHz": 19.999945744041863,
+        "snr": 13.564026331493704,
+        "qber": 0.04830123064603508,
+        "asymBps": 7.666176915087926
+      },
+      "at15": {
+        "el": 15.057267449600483,
+        "lossDb": 43.82434571777683,
+        "sigHz": 880.8885141819989,
+        "noiseHz": 19.999823822297163,
+        "snr": 44.04481369480487,
+        "qber": 0.02576705529933042,
+        "asymBps": 45.446956322349095
+      },
+      "at20": {
+        "el": 20.072319022387713,
+        "lossDb": 40.20856649674717,
+        "sigHz": 2025.3236414802257,
+        "noiseHz": 19.999594935271706,
+        "snr": 101.26823308347723,
+        "qber": 0.0197424306197225,
+        "asymBps": 117.51409485934583
+      },
+      "tca": {
+        "el": 74.91751576407653,
+        "lossDb": 26.589183370847564,
+        "sigHz": 46586.48212796102,
+        "noiseHz": 19.990682703574407,
+        "snr": 2330.4097623254847,
+        "qber": 0.015208028639082403,
+        "asymBps": 2934.4292725882874
+      },
+      "elSnr1": 5.7391704772668115,
+      "elSnr10": 9.10678951057819,
+      "elQber": 6.943997816247095,
+      "elAsym": 8.135602018142682
+    },
+    {
+      "id": "B",
+      "label": "1550 nm, core SNSPD profile",
+      "y0": 0.0000031249951172318546,
+      "at10": {
+        "el": 10.02660931828354,
+        "lossDb": 48.23770088217338,
+        "sigHz": 510.16052496355434,
+        "noiseHz": 312.49791747403594,
+        "snr": 1.6325245591626745,
+        "qber": 0.1992337988118385,
+        "asymBps": 0
+      },
+      "at15": {
+        "el": 15.057267449600483,
+        "lossDb": 42.87525735177176,
+        "sigHz": 1753.663983780629,
+        "noiseHz": 312.4940315317989,
+        "snr": 5.6118319290273515,
+        "qber": 0.08835334672842284,
+        "asymBps": 0
+      },
+      "at20": {
+        "el": 20.072319022387713,
+        "lossDb": 39.10631313678783,
+        "sigHz": 4176.681988918296,
+        "noiseHz": 312.4864596123639,
+        "snr": 13.365961501498099,
+        "qber": 0.04876035776995668,
+        "asymBps": 116.09169547202377
+      },
+      "tca": {
+        "el": 74.91751576407653,
+        "lossDb": 25.996977737916627,
+        "sigHz": 85398.42145612597,
+        "noiseHz": 312.23264207311576,
+        "snr": 273.5089479726087,
+        "qber": 0.01676679122331704,
+        "asymBps": 5236.563464004147
+      },
+      "elSnr1": 8.566375911178069,
+      "elSnr10": 18.278234965817695,
+      "elQber": 13.601307416669876,
+      "elAsym": 16.192596790846757
+    },
+    {
+      "id": "B1",
+      "label": "1550 nm, core SNSPD profile, 1 ns gate (tracked as in D2)",
+      "y0": 2.499996093785484e-7,
+      "at10": {
+        "el": 10.02660931828354,
+        "lossDb": 48.23770088217338,
+        "sigHz": 510.16052496355434,
+        "noiseHz": 24.999833397922878,
+        "snr": 20.406556989533428,
+        "qber": 0.03765660938548582,
+        "asymBps": 19.988534424126932
+      },
+      "at15": {
+        "el": 15.057267449600483,
+        "lossDb": 42.87525735177176,
+        "sigHz": 1753.663983780629,
+        "noiseHz": 24.999522522543913,
+        "snr": 70.14789911284188,
+        "qber": 0.02181678596343064,
+        "asymBps": 97.845395071632
+      },
+      "at20": {
+        "el": 20.072319022387713,
+        "lossDb": 39.10631313678783,
+        "sigHz": 4176.681988918296,
+        "noiseHz": 24.998916768989112,
+        "snr": 167.07451876872622,
+        "qber": 0.01788562480233764,
+        "asymBps": 250.73392871283335
+      },
+      "tca": {
+        "el": 74.91751576407653,
+        "lossDb": 25.996977737916627,
+        "sigHz": 85398.42145612597,
+        "noiseHz": 24.97861136584926,
+        "snr": 3418.8618496576087,
+        "qber": 0.01514181859423607,
+        "asymBps": 5388.1851365780685
+      },
+      "elSnr1": 5.7391704772668115,
+      "elSnr10": 7.994190633506238,
+      "elQber": 6.160838605630176,
+      "elAsym": 7.167381962787551
+    },
+    {
+      "id": "C",
+      "label": "1550 nm, core InGaAs profile",
+      "y0": 0.00001019999798002047,
+      "at10": {
+        "el": 10.02660931828354,
+        "lossDb": 48.23770088217338,
+        "sigHz": 63.77031974980074,
+        "noiseHz": 1019.9991475449144,
+        "snr": 0.06251997357379428,
+        "qber": 0.47146200736226973,
+        "asymBps": 0
+      },
+      "at15": {
+        "el": 15.057267449600483,
+        "lossDb": 42.87525735177176,
+        "sigHz": 219.21100087363143,
+        "noiseHz": 1019.9975620502809,
+        "snr": 0.21491325962877686,
+        "qber": 0.4142054545097271,
+        "asymBps": 0
+      },
+      "at20": {
+        "el": 20.072319022387713,
+        "lossDb": 39.10631313678783,
+        "sigHz": 522.102282840553,
+        "noiseHz": 1019.9944725598166,
+        "snr": 0.51186775701859,
+        "qber": 0.33579525325443954,
+        "asymBps": 0
+      },
+      "tca": {
+        "el": 74.91751576407653,
+        "lossDb": 25.996977737916627,
+        "sigHz": 10681.930260741934,
+        "noiseHz": 1019.8908423349648,
+        "snr": 10.47360150453596,
+        "qber": 0.057270946904357856,
+        "asymBps": 204.42614837506935
+      },
+      "elSnr1": 25.350048132557752,
+      "elSnr10": 71.82205187865333,
+      "elQber": 43.68598304766039,
+      "elAsym": 56.29978080208936
+    }
+  ],
+  "K2": [
+    {
+      "id": "A",
+      "passes": [
+        {
+          "el": 75,
+          "windowS": 532.7625442390157,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 442,
+              "nZ": 1422303.1654887986,
+              "qX": 0.015753504792044147,
+              "ell": 231660,
+              "rateBps": 524.1176470588235
+            },
+            {
+              "mask": 15,
+              "durationS": 358,
+              "nZ": 1411003.5415695477,
+              "qX": 0.015615174434851924,
+              "ell": 231151,
+              "rateBps": 645.6731843575419
+            },
+            {
+              "mask": 20,
+              "durationS": 294,
+              "nZ": 1389057.099553074,
+              "qX": 0.015513164940630429,
+              "ell": 227910,
+              "rateBps": 775.204081632653
+            },
+            {
+              "mask": 25,
+              "durationS": 244,
+              "nZ": 1353537.092792069,
+              "qX": 0.01543705401822087,
+              "ell": 221463,
+              "rateBps": 907.6352459016393
+            },
+            {
+              "mask": 30,
+              "durationS": 204,
+              "nZ": 1302413.8135692328,
+              "qX": 0.015379736270931803,
+              "ell": 211493,
+              "rateBps": 1036.7303921568628
+            },
+            {
+              "mask": 40,
+              "durationS": 145,
+              "nZ": 1155992.7412856356,
+              "qX": 0.015304078846218138,
+              "ell": 181956,
+              "rateBps": 1254.8689655172413
+            }
+          ],
+          "best": {
+            "mask": 10,
+            "durationS": 442,
+            "nZ": 1422303.1654887986,
+            "qX": 0.015753504792044147,
+            "ell": 231660,
+            "rateBps": 524.1176470588235
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 53,
+              "finitePositive": 0,
+              "asymPositive": 48
+            },
+            {
+              "blockS": 30,
+              "blocks": 17,
+              "finitePositive": 4,
+              "asymPositive": 16
+            },
+            {
+              "blockS": 60,
+              "blocks": 8,
+              "finitePositive": 3,
+              "asymPositive": 8
+            }
+          ],
+          "asymKeyBits": 354536.36858657066
+        },
+        {
+          "el": 45,
+          "windowS": 519.0048359568752,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 424,
+              "nZ": 690046.1457499783,
+              "qX": 0.016489948574429168,
+              "ell": 80966,
+              "rateBps": 190.95754716981133
+            },
+            {
+              "mask": 15,
+              "durationS": 336,
+              "nZ": 678038.9479881134,
+              "qX": 0.016201604119625315,
+              "ell": 80672,
+              "rateBps": 240.0952380952381
+            },
+            {
+              "mask": 20,
+              "durationS": 268,
+              "nZ": 654616.6811935678,
+              "qX": 0.015992697941892346,
+              "ell": 77737,
+              "rateBps": 290.0634328358209
+            },
+            {
+              "mask": 25,
+              "durationS": 212,
+              "nZ": 614924.6609893906,
+              "qX": 0.015835940543169804,
+              "ell": 71467,
+              "rateBps": 337.10849056603774
+            },
+            {
+              "mask": 30,
+              "durationS": 164,
+              "nZ": 553668.3416629519,
+              "qX": 0.015718203198156137,
+              "ell": 61089,
+              "rateBps": 372.4939024390244
+            },
+            {
+              "mask": 40,
+              "durationS": 78,
+              "nZ": 335018.6864314995,
+              "qX": 0.015564498485219848,
+              "ell": 24642,
+              "rateBps": 315.9230769230769
+            }
+          ],
+          "best": {
+            "mask": 10,
+            "durationS": 424,
+            "nZ": 690046.1457499783,
+            "qX": 0.016489948574429168,
+            "ell": 80966,
+            "rateBps": 190.95754716981133
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 52,
+              "finitePositive": 0,
+              "asymPositive": 46
+            },
+            {
+              "blockS": 30,
+              "blocks": 17,
+              "finitePositive": 0,
+              "asymPositive": 15
+            },
+            {
+              "blockS": 60,
+              "blocks": 8,
+              "finitePositive": 2,
+              "asymPositive": 8
+            }
+          ],
+          "asymKeyBits": 169604.55561297454
+        },
+        {
+          "el": 25,
+          "windowS": 475.1509978613624,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 369,
+              "nZ": 178638.82782122018,
+              "qX": 0.020009033377059462,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 15,
+              "durationS": 262,
+              "nZ": 163941.4531778976,
+              "qX": 0.018875372655483703,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 20,
+              "durationS": 164,
+              "nZ": 129485.40760604733,
+              "qX": 0.01807129217728464,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 25,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 30,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 40,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            }
+          ],
+          "best": {
+            "mask": 10,
+            "durationS": 369,
+            "nZ": 178638.82782122018,
+            "qX": 0.020009033377059462,
+            "ell": 0,
+            "rateBps": 0
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 47,
+              "finitePositive": 0,
+              "asymPositive": 42
+            },
+            {
+              "blockS": 30,
+              "blocks": 15,
+              "finitePositive": 0,
+              "asymPositive": 14
+            },
+            {
+              "blockS": 60,
+              "blocks": 7,
+              "finitePositive": 0,
+              "asymPositive": 7
+            }
+          ],
+          "asymKeyBits": 41037.65985475608
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "passes": [
+        {
+          "el": 75,
+          "windowS": 532.7625442390157,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 442,
+              "nZ": 2711374.3584375633,
+              "qX": 0.02117530844944486,
+              "ell": 388060,
+              "rateBps": 877.9638009049773
+            },
+            {
+              "mask": 15,
+              "durationS": 358,
+              "nZ": 2683795.94607656,
+              "qX": 0.02005284216204999,
+              "ell": 404450,
+              "rateBps": 1129.7486033519554
+            },
+            {
+              "mask": 20,
+              "durationS": 294,
+              "nZ": 2634689.1795623866,
+              "qX": 0.019226634411193228,
+              "ell": 410919,
+              "rateBps": 1397.6836734693877
+            },
+            {
+              "mask": 25,
+              "durationS": 244,
+              "nZ": 2558287.0497104595,
+              "qX": 0.018612358330590682,
+              "ell": 409843,
+              "rateBps": 1679.6844262295083
+            },
+            {
+              "mask": 30,
+              "durationS": 204,
+              "nZ": 2452245.922468072,
+              "qX": 0.018150574261710666,
+              "ell": 399299,
+              "rateBps": 1957.3480392156862
+            },
+            {
+              "mask": 40,
+              "durationS": 145,
+              "nZ": 2160679.056306506,
+              "qX": 0.01754127257323782,
+              "ell": 353744,
+              "rateBps": 2439.613793103448
+            }
+          ],
+          "best": {
+            "mask": 20,
+            "durationS": 294,
+            "nZ": 2634689.1795623866,
+            "qX": 0.019226634411193228,
+            "ell": 410919,
+            "rateBps": 1397.6836734693877
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 53,
+              "finitePositive": 5,
+              "asymPositive": 34
+            },
+            {
+              "blockS": 30,
+              "blocks": 17,
+              "finitePositive": 4,
+              "asymPositive": 12
+            },
+            {
+              "blockS": 60,
+              "blocks": 8,
+              "finitePositive": 3,
+              "asymPositive": 5
+            }
+          ],
+          "asymKeyBits": 615674.2110545415
+        },
+        {
+          "el": 45,
+          "windowS": 519.0048359568752,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 424,
+              "nZ": 1376756.9852323385,
+              "qX": 0.026667682550010913,
+              "ell": 103934,
+              "rateBps": 245.12735849056602
+            },
+            {
+              "mask": 15,
+              "durationS": 336,
+              "nZ": 1347521.1031463307,
+              "qX": 0.02444640311990233,
+              "ell": 120294,
+              "rateBps": 358.01785714285717
+            },
+            {
+              "mask": 20,
+              "durationS": 268,
+              "nZ": 1295122.597793541,
+              "qX": 0.02283921187143665,
+              "ell": 127278,
+              "rateBps": 474.9179104477612
+            },
+            {
+              "mask": 25,
+              "durationS": 212,
+              "nZ": 1209734.0631022218,
+              "qX": 0.02163864215308177,
+              "ell": 124715,
+              "rateBps": 588.2783018867924
+            },
+            {
+              "mask": 30,
+              "durationS": 164,
+              "nZ": 1082663.3900287983,
+              "qX": 0.020738100459027388,
+              "ell": 113075,
+              "rateBps": 689.4817073170732
+            },
+            {
+              "mask": 40,
+              "durationS": 78,
+              "nZ": 647878.2790262435,
+              "qX": 0.01956025695189458,
+              "ell": 55051,
+              "rateBps": 705.7820512820513
+            }
+          ],
+          "best": {
+            "mask": 20,
+            "durationS": 268,
+            "nZ": 1295122.597793541,
+            "qX": 0.02283921187143665,
+            "ell": 127278,
+            "rateBps": 474.9179104477612
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 52,
+              "finitePositive": 0,
+              "asymPositive": 32
+            },
+            {
+              "blockS": 30,
+              "blocks": 17,
+              "finitePositive": 2,
+              "asymPositive": 11
+            },
+            {
+              "blockS": 60,
+              "blocks": 8,
+              "finitePositive": 2,
+              "asymPositive": 5
+            }
+          ],
+          "asymKeyBits": 282010.85231478355
+        },
+        {
+          "el": 25,
+          "windowS": 475.1509978613624,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 369,
+              "nZ": 389473.0964931702,
+              "qX": 0.05089740164677307,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 15,
+              "durationS": 262,
+              "nZ": 353724.48886275094,
+              "qX": 0.04306371472615549,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 20,
+              "durationS": 164,
+              "nZ": 276725.4248509228,
+              "qX": 0.03745421720928207,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 25,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 30,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 40,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            }
+          ],
+          "best": {
+            "mask": 10,
+            "durationS": 369,
+            "nZ": 389473.0964931702,
+            "qX": 0.05089740164677307,
+            "ell": 0,
+            "rateBps": 0
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 47,
+              "finitePositive": 0,
+              "asymPositive": 24
+            },
+            {
+              "blockS": 30,
+              "blocks": 15,
+              "finitePositive": 0,
+              "asymPositive": 8
+            },
+            {
+              "blockS": 60,
+              "blocks": 7,
+              "finitePositive": 0,
+              "asymPositive": 4
+            }
+          ],
+          "asymKeyBits": 45608.34809799614
+        }
+      ]
+    },
+    {
+      "id": "B1",
+      "passes": [
+        {
+          "el": 75,
+          "windowS": 532.7625442390157,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 442,
+              "nZ": 2679613.354011905,
+              "qX": 0.015499880266985505,
+              "ell": 508945,
+              "rateBps": 1151.4592760180994
+            },
+            {
+              "mask": 15,
+              "durationS": 358,
+              "nZ": 2658072.3717965223,
+              "qX": 0.015408139295364899,
+              "ell": 506404,
+              "rateBps": 1414.536312849162
+            },
+            {
+              "mask": 20,
+              "durationS": 294,
+              "nZ": 2613565.4712877404,
+              "qX": 0.015340863638473142,
+              "ell": 498088,
+              "rateBps": 1694.1768707482993
+            },
+            {
+              "mask": 25,
+              "durationS": 244,
+              "nZ": 2540756.877394632,
+              "qX": 0.015290982568801775,
+              "ell": 482975,
+              "rateBps": 1979.405737704918
+            },
+            {
+              "mask": 30,
+              "durationS": 204,
+              "nZ": 2437590.4497757535,
+              "qX": 0.015253561311332613,
+              "ell": 460757,
+              "rateBps": 2258.6127450980393
+            },
+            {
+              "mask": 40,
+              "durationS": 145,
+              "nZ": 2150263.376984172,
+              "qX": 0.015204286581230327,
+              "ell": 397829,
+              "rateBps": 2743.648275862069
+            }
+          ],
+          "best": {
+            "mask": 10,
+            "durationS": 442,
+            "nZ": 2679613.354011905,
+            "qX": 0.015499880266985505,
+            "ell": 508945,
+            "rateBps": 1151.4592760180994
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 53,
+              "finitePositive": 7,
+              "asymPositive": 50
+            },
+            {
+              "blockS": 30,
+              "blocks": 17,
+              "finitePositive": 6,
+              "asymPositive": 16
+            },
+            {
+              "blockS": 60,
+              "blocks": 8,
+              "finitePositive": 3,
+              "asymPositive": 8
+            }
+          ],
+          "asymKeyBits": 671660.6996466765
+        },
+        {
+          "el": 45,
+          "windowS": 519.0048359568752,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 424,
+              "nZ": 1346285.8957972364,
+              "qX": 0.01595454099325248,
+              "ell": 213342,
+              "rateBps": 503.16509433962267
+            },
+            {
+              "mask": 15,
+              "durationS": 336,
+              "nZ": 1323374.939540838,
+              "qX": 0.01576950089789746,
+              "ell": 210963,
+              "rateBps": 627.8660714285714
+            },
+            {
+              "mask": 20,
+              "durationS": 268,
+              "nZ": 1275863.7911788982,
+              "qX": 0.015636603406337476,
+              "ell": 202810,
+              "rateBps": 756.7537313432836
+            },
+            {
+              "mask": 25,
+              "durationS": 212,
+              "nZ": 1194500.0172842771,
+              "qX": 0.015537864641548564,
+              "ell": 187233,
+              "rateBps": 883.1745283018868
+            },
+            {
+              "mask": 30,
+              "durationS": 164,
+              "nZ": 1070878.9842727715,
+              "qX": 0.015464099595680486,
+              "ell": 162791,
+              "rateBps": 992.6280487804878
+            },
+            {
+              "mask": 40,
+              "durationS": 78,
+              "nZ": 642273.8829193607,
+              "qX": 0.015368003931591526,
+              "ell": 79412,
+              "rateBps": 1018.1025641025641
+            }
+          ],
+          "best": {
+            "mask": 10,
+            "durationS": 424,
+            "nZ": 1346285.8957972364,
+            "qX": 0.01595454099325248,
+            "ell": 213342,
+            "rateBps": 503.16509433962267
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 52,
+              "finitePositive": 0,
+              "asymPositive": 48
+            },
+            {
+              "blockS": 30,
+              "blocks": 17,
+              "finitePositive": 4,
+              "asymPositive": 16
+            },
+            {
+              "blockS": 60,
+              "blocks": 8,
+              "finitePositive": 3,
+              "asymPositive": 8
+            }
+          ],
+          "asymKeyBits": 334633.49055494677
+        },
+        {
+          "el": 25,
+          "windowS": 475.1509978613624,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 369,
+              "nZ": 362952.29978926625,
+              "qX": 0.01808163297128472,
+              "ell": 20308,
+              "rateBps": 55.03523035230352
+            },
+            {
+              "mask": 15,
+              "durationS": 262,
+              "nZ": 334894.22639815015,
+              "qX": 0.017371333361906945,
+              "ell": 18740,
+              "rateBps": 71.52671755725191
+            },
+            {
+              "mask": 20,
+              "durationS": 164,
+              "nZ": 264938.70201962633,
+              "qX": 0.016876253714407697,
+              "ell": 10583,
+              "rateBps": 64.53048780487805
+            },
+            {
+              "mask": 25,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 30,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 40,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            }
+          ],
+          "best": {
+            "mask": 10,
+            "durationS": 369,
+            "nZ": 362952.29978926625,
+            "qX": 0.01808163297128472,
+            "ell": 20308,
+            "rateBps": 55.03523035230352
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 47,
+              "finitePositive": 0,
+              "asymPositive": 44
+            },
+            {
+              "blockS": 30,
+              "blocks": 15,
+              "finitePositive": 0,
+              "asymPositive": 14
+            },
+            {
+              "blockS": 60,
+              "blocks": 7,
+              "finitePositive": 0,
+              "asymPositive": 7
+            }
+          ],
+          "asymKeyBits": 86937.43776172142
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "passes": [
+        {
+          "el": 75,
+          "windowS": 532.7625442390157,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 442,
+              "nZ": 447457.5934322066,
+              "qX": 0.13716282383793799,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 15,
+              "durationS": 358,
+              "nZ": 423410.60289172764,
+              "qX": 0.11956516183641742,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 20,
+              "durationS": 294,
+              "nZ": 401577.17228618514,
+              "qX": 0.10554007440306248,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 25,
+              "durationS": 244,
+              "nZ": 379764.8282569303,
+              "qX": 0.09445739275633235,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 30,
+              "durationS": 204,
+              "nZ": 356699.34811201604,
+              "qX": 0.08572675594516758,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 40,
+              "durationS": 145,
+              "nZ": 305779.22225657816,
+              "qX": 0.0736421193973506,
+              "ell": 0,
+              "rateBps": 0
+            }
+          ],
+          "best": {
+            "mask": 10,
+            "durationS": 442,
+            "nZ": 447457.5934322066,
+            "qX": 0.13716282383793799,
+            "ell": 0,
+            "rateBps": 0
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 53,
+              "finitePositive": 0,
+              "asymPositive": 8
+            },
+            {
+              "blockS": 30,
+              "blocks": 17,
+              "finitePositive": 0,
+              "asymPositive": 2
+            },
+            {
+              "blockS": 60,
+              "blocks": 8,
+              "finitePositive": 0,
+              "asymPositive": 1
+            }
+          ],
+          "asymKeyBits": 10053.91741637089
+        },
+        {
+          "el": 45,
+          "windowS": 519.0048359568752,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 424,
+              "nZ": 276104.1497249708,
+              "qX": 0.20491876305195708,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 15,
+              "durationS": 336,
+              "nZ": 250869.0374749749,
+              "qX": 0.1806401084423289,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 20,
+              "durationS": 268,
+              "nZ": 227643.1959098073,
+              "qX": 0.16059673186256263,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 25,
+              "durationS": 212,
+              "nZ": 203236.10405231477,
+              "qX": 0.14400442541091416,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 30,
+              "durationS": 164,
+              "nZ": 175579.86618069734,
+              "qX": 0.13051457867999555,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 40,
+              "durationS": 78,
+              "nZ": 100133.25653375089,
+              "qX": 0.11133413968687798,
+              "ell": 0,
+              "rateBps": 0
+            }
+          ],
+          "best": {
+            "mask": 10,
+            "durationS": 424,
+            "nZ": 276104.1497249708,
+            "qX": 0.20491876305195708,
+            "ell": 0,
+            "rateBps": 0
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 52,
+              "finitePositive": 0,
+              "asymPositive": 0
+            },
+            {
+              "blockS": 30,
+              "blocks": 17,
+              "finitePositive": 0,
+              "asymPositive": 0
+            },
+            {
+              "blockS": 60,
+              "blocks": 8,
+              "finitePositive": 0,
+              "asymPositive": 0
+            }
+          ],
+          "asymKeyBits": 0
+        },
+        {
+          "el": 25,
+          "windowS": 475.1509978613624,
+          "byMask": [
+            {
+              "mask": 10,
+              "durationS": 369,
+              "nZ": 139177.23810124653,
+              "qX": 0.3428973168371534,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 15,
+              "durationS": 262,
+              "nZ": 108468.58133975355,
+              "qX": 0.3137283238674191,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 20,
+              "durationS": 164,
+              "nZ": 74810.5911939507,
+              "qX": 0.2861184666962341,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 25,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 30,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            },
+            {
+              "mask": 40,
+              "durationS": 0,
+              "nZ": 0,
+              "qX": null,
+              "ell": 0,
+              "rateBps": 0
+            }
+          ],
+          "best": {
+            "mask": 10,
+            "durationS": 369,
+            "nZ": 139177.23810124653,
+            "qX": 0.3428973168371534,
+            "ell": 0,
+            "rateBps": 0
+          },
+          "blocks": [
+            {
+              "blockS": 10,
+              "blocks": 47,
+              "finitePositive": 0,
+              "asymPositive": 0
+            },
+            {
+              "blockS": 30,
+              "blocks": 15,
+              "finitePositive": 0,
+              "asymPositive": 0
+            },
+            {
+              "blockS": 60,
+              "blocks": 7,
+              "finitePositive": 0,
+              "asymPositive": 0
+            }
+          ],
+          "asymKeyBits": 0
+        }
+      ]
+    }
+  ],
+  "K2mc": [
+    [
+      {
+        "el": 75,
+        "mask": 10,
+        "trials": 400,
+        "positive": 400,
+        "p01": 223245,
+        "median": 231689,
+        "expected": 231660
+      },
+      {
+        "el": 45,
+        "mask": 10,
+        "trials": 400,
+        "positive": 400,
+        "p01": 76082,
+        "median": 80920,
+        "expected": 80966
+      }
+    ],
+    [
+      {
+        "el": 75,
+        "mask": 20,
+        "trials": 400,
+        "positive": 400,
+        "p01": 399467,
+        "median": 411121,
+        "expected": 410919
+      },
+      {
+        "el": 45,
+        "mask": 20,
+        "trials": 400,
+        "positive": 400,
+        "p01": 117873,
+        "median": 126967,
+        "expected": 127278
+      }
+    ],
+    [
+      {
+        "el": 75,
+        "mask": 10,
+        "trials": 400,
+        "positive": 400,
+        "p01": 496841,
+        "median": 508995,
+        "expected": 508945
+      },
+      {
+        "el": 45,
+        "mask": 10,
+        "trials": 400,
+        "positive": 400,
+        "p01": 206424,
+        "median": 213247,
+        "expected": 213342
+      },
+      {
+        "el": 25,
+        "mask": 10,
+        "trials": 400,
+        "positive": 400,
+        "p01": 16895,
+        "median": 20215,
+        "expected": 20308
+      }
+    ],
+    []
+  ],
+  "K3": {
+    "fiber": {
+      "km": 60,
+      "blockS": 10,
+      "ell": 1079373,
+      "rateBps": 107937.3,
+      "qX": 0.015015148625058075
+    },
+    "dayKeyBits": 538197,
+    "dStarBps": 6.229131944444444,
+    "dayKeyBitsB1": 742595,
+    "schedule": {
+      "passes": [
+        75,
+        45,
+        25
+      ],
+      "startS": 0,
+      "note": "assumption: three night passes per day (max elevation 75°, 45°, 25°), one orbit apart, no daytime key (core: daytime free-space QBER exceeds 11 %); Earth rotation not modelled"
+    },
+    "periodS": 5668.144369061166,
+    "gapH": 22.429126564149676,
+    "runs": [
+      {
+        "multiple": 0.25,
+        "minCapBits": 125741.25758798048,
+        "analyticCapBits": 125742.589890059,
+        "demandBps": 1.557282986111111,
+        "cap": 125741.25758798048,
+        "starvedFraction": 0,
+        "unmetBits": 0,
+        "servedFraction": 1,
+        "maxPoolBits": 125741.25758798048,
+        "maxKeyAgeH": 22.428848786371898,
+        "droppedBits": 2825534.249844112
+      },
+      {
+        "multiple": 0.5,
+        "minCapBits": 251482.51517596096,
+        "analyticCapBits": 251485.179780118,
+        "demandBps": 3.114565972222222,
+        "cap": 251482.51517596096,
+        "starvedFraction": 0,
+        "unmetBits": 0,
+        "servedFraction": 1,
+        "maxPoolBits": 251482.51517596096,
+        "maxKeyAgeH": 22.428848786371898,
+        "droppedBits": 1883689.4996882246
+      },
+      {
+        "multiple": 0.9,
+        "minCapBits": 452668.52751722373,
+        "analyticCapBits": 452673.3236042124,
+        "demandBps": 5.60621875,
+        "cap": 452668.52751722373,
+        "starvedFraction": 0,
+        "unmetBits": 0,
+        "servedFraction": 0.9999999999994229,
+        "maxPoolBits": 452668.52751722373,
+        "maxKeyAgeH": 22.429126564149676,
+        "droppedBits": 376737.8992298627
+      },
+      {
+        "multiple": 1.1,
+        "minCapBits": null,
+        "analyticCapBits": 553267.3955162596,
+        "demandBps": 6.852045138888889,
+        "cap": null,
+        "starvedFraction": 0.09091435185185186,
+        "unmetBits": 322918.20087357203,
+        "servedFraction": 0.9090909090844534,
+        "maxPoolBits": 499441.83269443596,
+        "maxKeyAgeH": 20.247182119705233,
+        "droppedBits": 0
+      },
+      {
+        "multiple": 2,
+        "minCapBits": null,
+        "analyticCapBits": 1005940.719120472,
+        "demandBps": 12.458263888888888,
+        "cap": null,
+        "starvedFraction": 0.500011574074074,
+        "unmetBits": 3229182.129315575,
+        "servedFraction": 0.5000000000013906,
+        "maxPoolBits": 467733.0594443991,
+        "maxKeyAgeH": 10.4288487863719,
+        "droppedBits": 0
+      }
+    ]
+  },
+  "D1": {
+    "maxDopplerPpm": 23.387051853413364,
+    "pulseFwhmPs": 100,
+    "ephemerisRangeRateErrorMS": 1,
+    "rows": [
+      {
+        "nm": 848.6,
+        "sourceFwhmPm": 10.593121203869647,
+        "shiftPm": 19.846252202806582,
+        "residualPm": 0.0028306249118515182,
+        "minFilterFor01dBNm": 0.21751990312389397,
+        "filters": [
+          {
+            "fwhmNm": 0.01,
+            "penaltyDb": 22.348701787333294,
+            "compensatedPenaltyDb": 4.546319335514702e-7,
+            "passbandDb": 1.6338723758729174
+          },
+          {
+            "fwhmNm": 0.02,
+            "penaltyDb": 9.259235865117454,
+            "compensatedPenaltyDb": 1.8835744199673592e-7,
+            "passbandDb": 0.5369581854925692
+          },
+          {
+            "fwhmNm": 0.05,
+            "penaltyDb": 1.815590856451389,
+            "compensatedPenaltyDb": 3.693393884884371e-8,
+            "passbandDb": 0.09534390039149856
+          },
+          {
+            "fwhmNm": 0.1,
+            "penaltyDb": 0.4690082849796394,
+            "compensatedPenaltyDb": 9.54087370666706e-9,
+            "passbandDb": 0.024231305584584584
+          },
+          {
+            "fwhmNm": 0.2,
+            "penaltyDb": 0.11823611186229924,
+            "compensatedPenaltyDb": 2.405236657509116e-9,
+            "passbandDb": 0.006083223078165635
+          },
+          {
+            "fwhmNm": 0.5,
+            "penaltyDb": 0.0189623376132883,
+            "compensatedPenaltyDb": 3.8574448722297766e-10,
+            "passbandDb": 0.0009744616227538158
+          },
+          {
+            "fwhmNm": 1,
+            "penaltyDb": 0.004742180107159908,
+            "compensatedPenaltyDb": 9.64684267726626e-11,
+            "passbandDb": 0.00024365640522314616
+          },
+          {
+            "fwhmNm": 3,
+            "penaltyDb": 0.0005269614571798197,
+            "compensatedPenaltyDb": 1.0719946281952846e-11,
+            "passbandDb": 0.000027074284084956167
+          }
+        ]
+      },
+      {
+        "nm": 1550,
+        "sourceFwhmPm": 35.34119927726801,
+        "shiftPm": 36.249930372790715,
+        "residualPm": 0.005170243475571357,
+        "minFilterFor01dBNm": 0.39620611210408135,
+        "filters": [
+          {
+            "fwhmNm": 0.01,
+            "penaltyDb": 11.729298789032452,
+            "compensatedPenaltyDb": 2.386050805450609e-7,
+            "passbandDb": 5.6500603380785
+          },
+          {
+            "fwhmNm": 0.02,
+            "penaltyDb": 9.595406214777567,
+            "compensatedPenaltyDb": 1.9519603947719272e-7,
+            "passbandDb": 3.0758038040151177
+          },
+          {
+            "fwhmNm": 0.05,
+            "penaltyDb": 4.220545963531125,
+            "compensatedPenaltyDb": 8.585711089877266e-8,
+            "passbandDb": 0.8798773709457439
+          },
+          {
+            "fwhmNm": 0.1,
+            "penaltyDb": 1.4065986174934193,
+            "compensatedPenaltyDb": 2.8613950432408633e-8,
+            "passbandDb": 0.2555696546081594
+          },
+          {
+            "fwhmNm": 0.2,
+            "penaltyDb": 0.3835930137207515,
+            "compensatedPenaltyDb": 7.803300257588396e-9,
+            "passbandDb": 0.06676718468250069
+          },
+          {
+            "fwhmNm": 0.5,
+            "penaltyDb": 0.06297668185913904,
+            "compensatedPenaltyDb": 1.281112896814864e-9,
+            "passbandDb": 0.010821669255386654
+          },
+          {
+            "fwhmNm": 1,
+            "penaltyDb": 0.015803090297927255,
+            "compensatedPenaltyDb": 3.2147688320930105e-10,
+            "passbandDb": 0.002710477493468243
+          },
+          {
+            "fwhmNm": 3,
+            "penaltyDb": 0.0017578480900653623,
+            "compensatedPenaltyDb": 3.5759191114876206e-11,
+            "passbandDb": 0.0003013312953242573
+          }
+        ]
+      }
+    ]
+  },
+  "D2": {
+    "assumptions": {
+      "sync_sigma_ps": 30,
+      "q_per_ps": 1e-19,
+      "pulse_fwhm_ps": 100,
+      "jitter_ps": {
+        "snspd": 30,
+        "ingaas": 150
+      },
+      "gates_ps": [
+        200,
+        500,
+        1000,
+        2000
+      ],
+      "ephemeris_error": {
+        "altitude_m": 100,
+        "max_elevation_deg": 0.01
+      },
+      "jump_gate": "6.0σ and ±250.0 ps"
+    },
+    "geometry": {
+      "altitude_km": 500,
+      "max_elevation_deg": 75,
+      "visible_half_window_s": 266.38127211950786,
+      "max_doppler_ppm": 23.387051853413364,
+      "max_delay_rate_ps_per_s": 23387051.853413366,
+      "max_delay_accel_ps_per_s2": 347459.9459156948,
+      "accel_at_tca": true,
+      "untracked_exit_us": {
+        "200": 4.27587028184593,
+        "500": 10.689675704614826,
+        "1000": 21.379351409229653,
+        "2000": 42.758702818459305
+      },
+      "linear_hold_ms": {
+        "200": 23.991788485387723,
+        "500": 37.93434837741328,
+        "1000": 53.64726995512367,
+        "2000": 75.86869675482656
+      },
+      "residual_accel_ps_per_s2": 64.37211710833236,
+      "q_per_ps": {
+        "hal-default": 1e-19,
+        "kalman-tuned": 1.2072841401573754e-25,
+        "ephemeris": 4.143769461008856e-33
+      }
+    },
+    "full_pass": {
+      "hal-default@100Hz": {
+        "sync_hz": 100,
+        "method": "hal-default",
+        "samples": 53177,
+        "rms_ps": 85.47554888313,
+        "max_ps": 361.7488102912903,
+        "jumps": 0,
+        "gate": {
+          "snspd": {
+            "200": {
+              "mean_in_gate": 0.6824534691248016,
+              "worst_in_gate": 2.3993678616163194e-7
+            },
+            "500": {
+              "mean_in_gate": 0.9875114875722428,
+              "worst_in_gate": 0.015807125650255216
+            },
+            "1000": {
+              "mean_in_gate": 0.9999997535877074,
+              "worst_in_gate": 0.996081026053758
+            },
+            "2000": {
+              "mean_in_gate": 1,
+              "worst_in_gate": 1
+            }
+          },
+          "ingaas": {
+            "200": {
+              "mean_in_gate": 0.4261990273222309,
+              "worst_in_gate": 0.045047159112394264
+            },
+            "500": {
+              "mean_in_gate": 0.8403213424948984,
+              "worst_in_gate": 0.2366994227929241
+            },
+            "1000": {
+              "mean_in_gate": 0.9950805448074806,
+              "worst_in_gate": 0.8124120117076751
+            },
+            "2000": {
+              "mean_in_gate": 0.9999999819361187,
+              "worst_in_gate": 0.9999788091497526
+            }
+          }
+        }
+      },
+      "kalman-tuned@100Hz": {
+        "sync_hz": 100,
+        "method": "kalman-tuned",
+        "samples": 53177,
+        "rms_ps": 79.5419439012707,
+        "max_ps": 346.83046436309814,
+        "jumps": 0,
+        "gate": {
+          "snspd": {
+            "200": {
+              "mean_in_gate": 0.7065537980645932,
+              "worst_in_gate": 0.0000010309191987856181
+            },
+            "500": {
+              "mean_in_gate": 0.9916940692714226,
+              "worst_in_gate": 0.03127821599685071
+            },
+            "1000": {
+              "mean_in_gate": 0.9999999052235732,
+              "worst_in_gate": 0.9983898921528956
+            },
+            "2000": {
+              "mean_in_gate": 1,
+              "worst_in_gate": 1
+            }
+          },
+          "ingaas": {
+            "200": {
+              "mean_in_gate": 0.43218909452645643,
+              "worst_in_gate": 0.054598667655405775
+            },
+            "500": {
+              "mean_in_gate": 0.8468153239563074,
+              "worst_in_gate": 0.2671944406530535
+            },
+            "1000": {
+              "mean_in_gate": 0.9957332658294734,
+              "worst_in_gate": 0.8370767028728275
+            },
+            "2000": {
+              "mean_in_gate": 0.9999999891528836,
+              "worst_in_gate": 0.9999860394533633
+            }
+          }
+        }
+      },
+      "ephemeris@100Hz": {
+        "sync_hz": 100,
+        "method": "ephemeris",
+        "samples": 53177,
+        "rms_ps": 6.876347547468316,
+        "max_ps": 29.48318576812744,
+        "jumps": 0,
+        "gate": {
+          "snspd": {
+            "200": {
+              "mean_in_gate": 0.9434389140198404,
+              "worst_in_gate": 0.9061080104834511
+            },
+            "500": {
+              "mean_in_gate": 0.9999981269317085,
+              "worst_in_gate": 0.9999888443272329
+            },
+            "1000": {
+              "mean_in_gate": 1,
+              "worst_in_gate": 1
+            },
+            "2000": {
+              "mean_in_gate": 1,
+              "worst_in_gate": 1
+            }
+          },
+          "ingaas": {
+            "200": {
+              "mean_in_gate": 0.47836839049347746,
+              "worst_in_gate": 0.4713794473593679
+            },
+            "500": {
+              "mean_in_gate": 0.8908622692730144,
+              "worst_in_gate": 0.8848892844638
+            },
+            "1000": {
+              "mean_in_gate": 0.9986454352900976,
+              "worst_in_gate": 0.9983870146415215
+            },
+            "2000": {
+              "mean_in_gate": 0.9999999998528695,
+              "worst_in_gate": 0.9999999997398316
+            }
+          }
+        }
+      },
+      "hal-default@1000Hz": {
+        "sync_hz": 1000,
+        "method": "hal-default",
+        "samples": 531764,
+        "rms_ps": 84.38173538424799,
+        "max_ps": 388.4734582901001,
+        "jumps": 0,
+        "gate": {
+          "snspd": {
+            "200": {
+              "mean_in_gate": 0.6870437269685783,
+              "worst_in_gate": 1.443271602230567e-8
+            },
+            "500": {
+              "mean_in_gate": 0.9883267463070982,
+              "worst_in_gate": 0.003869530797526277
+            },
+            "1000": {
+              "mean_in_gate": 0.9999996366851143,
+              "worst_in_gate": 0.984022751979289
+            },
+            "2000": {
+              "mean_in_gate": 1,
+              "worst_in_gate": 1
+            }
+          },
+          "ingaas": {
+            "200": {
+              "mean_in_gate": 0.4273321780695259,
+              "worst_in_gate": 0.03126174822383576
+            },
+            "500": {
+              "mean_in_gate": 0.8415512312354777,
+              "worst_in_gate": 0.1871832882038228
+            },
+            "1000": {
+              "mean_in_gate": 0.995205486839336,
+              "worst_in_gate": 0.7628168940585308
+            },
+            "2000": {
+              "mean_in_gate": 0.9999999830788548,
+              "worst_in_gate": 0.9999562135091564
+            }
+          }
+        }
+      },
+      "kalman-tuned@1000Hz": {
+        "sync_hz": 1000,
+        "method": "kalman-tuned",
+        "samples": 531764,
+        "rms_ps": 27.652357239711723,
+        "max_ps": 141.3336145877838,
+        "jumps": 0,
+        "gate": {
+          "snspd": {
+            "200": {
+              "mean_in_gate": 0.9105074261401707,
+              "worst_in_gate": 0.21331506215979257
+            },
+            "500": {
+              "mean_in_gate": 0.9999781230132068,
+              "worst_in_gate": 0.9816897643975872
+            },
+            "1000": {
+              "mean_in_gate": 1,
+              "worst_in_gate": 0.9999999999973667
+            },
+            "2000": {
+              "mean_in_gate": 1,
+              "worst_in_gate": 1
+            }
+          },
+          "ingaas": {
+            "200": {
+              "mean_in_gate": 0.4723493917820864,
+              "worst_in_gate": 0.33464665117633385
+            },
+            "500": {
+              "mean_in_gate": 0.8856619256561548,
+              "worst_in_gate": 0.7510805167358015
+            },
+            "1000": {
+              "mean_in_gate": 0.9984113500768069,
+              "worst_in_gate": 0.9892758249442338
+            },
+            "2000": {
+              "mean_in_gate": 0.999999999731504,
+              "worst_in_gate": 0.9999999818493075
+            }
+          }
+        }
+      },
+      "ephemeris@1000Hz": {
+        "sync_hz": 1000,
+        "method": "ephemeris",
+        "samples": 531764,
+        "rms_ps": 2.8156584415316748,
+        "max_ps": 12.35772705078125,
+        "jumps": 0,
+        "gate": {
+          "snspd": {
+            "200": {
+              "mean_in_gate": 0.9452022709652185,
+              "worst_in_gate": 0.9387160566774415
+            },
+            "500": {
+              "mean_in_gate": 0.9999984227536449,
+              "worst_in_gate": 0.9999973420909873
+            },
+            "1000": {
+              "mean_in_gate": 1,
+              "worst_in_gate": 1
+            },
+            "2000": {
+              "mean_in_gate": 1,
+              "worst_in_gate": 1
+            }
+          },
+          "ingaas": {
+            "200": {
+              "mean_in_gate": 0.47870523106259427,
+              "worst_in_gate": 0.477465948596979
+            },
+            "500": {
+              "mean_in_gate": 0.8911485728583105,
+              "worst_in_gate": 0.8900952917904891
+            },
+            "1000": {
+              "mean_in_gate": 0.9986575834120703,
+              "worst_in_gate": 0.9986129023996775
+            },
+            "2000": {
+              "mean_in_gate": 0.9999999998577916,
+              "worst_in_gate": 0.9999999998397062
+            }
+          }
+        }
+      },
+      "hal-default@10000Hz(TCA±30s)": {
+        "sync_hz": 10000,
+        "method": "hal-default",
+        "samples": 590001,
+        "rms_ps": 78.06289743534302,
+        "max_ps": 357.54551696777344,
+        "jumps": 0,
+        "gate": {
+          "snspd": {
+            "200": {
+              "mean_in_gate": 0.7136347027729061,
+              "worst_in_gate": 3.647358852720828e-7
+            },
+            "500": {
+              "mean_in_gate": 0.9923224129098842,
+              "worst_in_gate": 0.01930061576364217
+            },
+            "1000": {
+              "mean_in_gate": 0.9999999603594536,
+              "worst_in_gate": 0.9969262974778892
+            },
+            "2000": {
+              "mean_in_gate": 1,
+              "worst_in_gate": 1
+            }
+          },
+          "ingaas": {
+            "200": {
+              "mean_in_gate": 0.43373226067051174,
+              "worst_in_gate": 0.047595224104062694
+            },
+            "500": {
+              "mean_in_gate": 0.8483996391784999,
+              "worst_in_gate": 0.24509352898492742
+            },
+            "1000": {
+              "mean_in_gate": 0.9958686458864818,
+              "worst_in_gate": 0.8195842829011248
+            },
+            "2000": {
+              "mean_in_gate": 0.9999999905692648,
+              "worst_in_gate": 0.9999811432735943
+            }
+          }
+        }
+      }
+    },
+    "fades": [
+      {
+        "t_fade_s": 0,
+        "duration_s": 0.1,
+        "method": "hal-default",
+        "coast_error_ps": -2624.0084598362446,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": 12.102550238370895,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          }
+        }
+      },
+      {
+        "t_fade_s": 0,
+        "duration_s": 0.1,
+        "method": "kalman-tuned",
+        "coast_error_ps": -1460.4078139960766,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": 12.072333008050919,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 4.107825191113079e-15,
+            "1000": 3.6237635114844124e-10,
+            "2000": 0.0015719256318212915
+          }
+        }
+      },
+      {
+        "t_fade_s": 0,
+        "duration_s": 0.1,
+        "method": "ephemeris",
+        "coast_error_ps": -1.9350134432315826,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": -1.462541103363037,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0.9453892324101372,
+            "500": 0.9999984518291556,
+            "1000": 1,
+            "2000": 1
+          },
+          "ingaas": {
+            "200": 0.4787410782909617,
+            "500": 0.8911790132735153,
+            "1000": 0.9986588707034574,
+            "2000": 0.9999999998583062
+          }
+        }
+      },
+      {
+        "t_fade_s": 0,
+        "duration_s": 0.5,
+        "method": "hal-default",
+        "coast_error_ps": -12630.336544156075,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": -27.320842623710632,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          }
+        }
+      },
+      {
+        "t_fade_s": 0,
+        "duration_s": 0.5,
+        "method": "kalman-tuned",
+        "coast_error_ps": -46317.88885834813,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": -27.328981786966324,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          }
+        }
+      },
+      {
+        "t_fade_s": 0,
+        "duration_s": 0.5,
+        "method": "ephemeris",
+        "coast_error_ps": -22.750366270542145,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": -24.21167680621147,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0.9222087201285755,
+            "500": 0.9999937289129632,
+            "1000": 1,
+            "2000": 1
+          },
+          "ingaas": {
+            "200": 0.4743570180702985,
+            "500": 0.8874429858638,
+            "1000": 0.998498870515595,
+            "2000": 0.999999999791054
+          }
+        }
+      },
+      {
+        "t_fade_s": 0,
+        "duration_s": 2,
+        "method": "hal-default",
+        "coast_error_ps": -671653.925246805,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": 10.606874197721481,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          }
+        }
+      },
+      {
+        "t_fade_s": 0,
+        "duration_s": 2,
+        "method": "kalman-tuned",
+        "coast_error_ps": -675713.1799879074,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": 10.604993402957916,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          }
+        }
+      },
+      {
+        "t_fade_s": 0,
+        "duration_s": 2,
+        "method": "ephemeris",
+        "coast_error_ps": -143.48186087608337,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": 1.3985422253608704,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0.20149658423412364,
+            "500": 0.9797519829067147,
+            "1000": 0.9999999999964809,
+            "2000": 1
+          },
+          "ingaas": {
+            "200": 0.3309900522715249,
+            "500": 0.7469795170480349,
+            "1000": 0.9888809902013258,
+            "2000": 0.9999999803736269
+          }
+        }
+      },
+      {
+        "t_fade_s": -200,
+        "duration_s": 0.1,
+        "method": "hal-default",
+        "coast_error_ps": 3158.819445371628,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": 0.532896876335144,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          }
+        }
+      },
+      {
+        "t_fade_s": -200,
+        "duration_s": 0.1,
+        "method": "kalman-tuned",
+        "coast_error_ps": 1231.8426023721695,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": 0.5581643581390381,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0.000004117016734694889
+          },
+          "ingaas": {
+            "200": 1.9317880628477724e-13,
+            "500": 1.5067486147657405e-10,
+            "1000": 0.000001336663332907051,
+            "2000": 0.06848535921128501
+          }
+        }
+      },
+      {
+        "t_fade_s": -200,
+        "duration_s": 0.1,
+        "method": "ephemeris",
+        "coast_error_ps": 7.409233212471008,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": 7.177791357040405,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0.9431024883642902,
+            "500": 0.9999980926641201,
+            "1000": 1,
+            "2000": 1
+          },
+          "ingaas": {
+            "200": 0.47830284888571606,
+            "500": 0.8908068354697489,
+            "1000": 0.9986431247346406,
+            "2000": 0.9999999998520004
+          }
+        }
+      },
+      {
+        "t_fade_s": -200,
+        "duration_s": 0.5,
+        "method": "hal-default",
+        "coast_error_ps": -5725.83967769146,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": -47.87652111053467,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          }
+        }
+      },
+      {
+        "t_fade_s": -200,
+        "duration_s": 0.5,
+        "method": "kalman-tuned",
+        "coast_error_ps": -5509.284451723099,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": -47.877481341362,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          }
+        }
+      },
+      {
+        "t_fade_s": -200,
+        "duration_s": 0.5,
+        "method": "ephemeris",
+        "coast_error_ps": 10.664097666740417,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": -8.052993774414062,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0.9404666238595558,
+            "500": 0.9999976515221143,
+            "1000": 1,
+            "2000": 1
+          },
+          "ingaas": {
+            "200": 0.47779936895238495,
+            "500": 0.8903788936477088,
+            "1000": 0.9986249668754426,
+            "2000": 0.9999999998446439
+          }
+        }
+      },
+      {
+        "t_fade_s": -200,
+        "duration_s": 2,
+        "method": "hal-default",
+        "coast_error_ps": -86031.89451408386,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": -15.51315987110138,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          }
+        }
+      },
+      {
+        "t_fade_s": -200,
+        "duration_s": 2,
+        "method": "kalman-tuned",
+        "coast_error_ps": -24899.868094205856,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": -15.513229131698608,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          },
+          "ingaas": {
+            "200": 0,
+            "500": 0,
+            "1000": 0,
+            "2000": 0
+          }
+        }
+      },
+      {
+        "t_fade_s": -200,
+        "duration_s": 2,
+        "method": "ephemeris",
+        "coast_error_ps": -23.36072564125061,
+        "reacquired_by_jump": false,
+        "error_after_first_sync_ps": -15.9821298122406,
+        "in_gate_at_end": {
+          "snspd": {
+            "200": 0.9209266030944901,
+            "500": 0.9999933920478554,
+            "1000": 1,
+            "2000": 1
+          },
+          "ingaas": {
+            "200": 0.4741180426983691,
+            "500": 0.8872385172982172,
+            "1000": 0.9984899892432535,
+            "2000": 0.9999999997871141
+          }
+        }
+      }
+    ]
+  },
+  "D3": {
+    "trustedNode": "Trusted node: each segment terminates its own quantum signal; the core evaluates the free-space hop and each fiber hop with separate contexts (_fsContext / _fiberContext), so no clock is shared across the node",
+    "passthrough1550": {
+      "dispersionPsPerNmKm": 17,
+      "fiberKm": 60,
+      "broadeningPs": 36.048023262813366,
+      "sigmaBeforePs": 42.466451503312385,
+      "sigmaAfterPs": 45.14137848735408
+    },
+    "passthrough850": {
+      "lossDbPerKm": 2.5,
+      "lossDb60": 150
+    }
+  },
+  "C1": [
+    {
+      "id": "base",
+      "label": "no fade",
+      "prof": "snspd",
+      "startEl": 40,
+      "t0": -72.5546984077498,
+      "elStart": 40.00000000000044,
+      "status": "DELIVERED",
+      "code": "OK",
+      "reason": null,
+      "acqS": 44.57,
+      "qTest": 0.018044997752980886,
+      "sifted": 1047259,
+      "dark": 6769,
+      "ell": 30423,
+      "fadedRounds": 0,
+      "wallS": 17.363
+    },
+    {
+      "id": "f0.1",
+      "label": "fade 0.1 s",
+      "prof": "snspd",
+      "startEl": 40,
+      "fadeS": 0.1,
+      "t0": -72.5546984077498,
+      "elStart": 40.00000000000044,
+      "status": "DELIVERED",
+      "code": "OK",
+      "reason": null,
+      "acqS": 44.37,
+      "qTest": 0.01839499420554814,
+      "sifted": 1047256,
+      "dark": 6923,
+      "ell": 26969,
+      "fadedRounds": 10,
+      "wallS": 14.773
+    },
+    {
+      "id": "f0.5",
+      "label": "fade 0.5 s",
+      "prof": "snspd",
+      "startEl": 40,
+      "fadeS": 0.5,
+      "t0": -72.5546984077498,
+      "elStart": 40.00000000000044,
+      "status": "DELIVERED",
+      "code": "OK",
+      "reason": null,
+      "acqS": 44.47,
+      "qTest": 0.018242005377557304,
+      "sifted": 1047257,
+      "dark": 6983,
+      "ell": 30643,
+      "fadedRounds": 50,
+      "wallS": 17.191
+    },
+    {
+      "id": "f2",
+      "label": "fade 2 s",
+      "prof": "snspd",
+      "startEl": 40,
+      "fadeS": 2,
+      "t0": -72.5546984077498,
+      "elStart": 40.00000000000044,
+      "status": "DELIVERED",
+      "code": "OK",
+      "reason": null,
+      "acqS": 45.65,
+      "qTest": 0.01817715942206347,
+      "sifted": 1047366,
+      "dark": 7127,
+      "ell": 30671,
+      "fadedRounds": 200,
+      "wallS": 15.348
+    },
+    {
+      "id": "cloud10",
+      "label": "cloud 10 s",
+      "prof": "snspd",
+      "startEl": 40,
+      "fadeS": 10,
+      "t0": -72.5546984077498,
+      "elStart": 40.00000000000044,
+      "status": "DELIVERED",
+      "code": "OK",
+      "reason": null,
+      "acqS": 49.23,
+      "qTest": 0.018649266803846123,
+      "sifted": 1047262,
+      "dark": 7604,
+      "ell": 29117,
+      "fadedRounds": 1000,
+      "wallS": 16.774
+    },
+    {
+      "id": "eve",
+      "label": "intercept-resend on the satellite hop",
+      "prof": "snspd",
+      "startEl": 40,
+      "eve": true,
+      "t0": -72.5546984077498,
+      "elStart": 40.00000000000044,
+      "status": "ABORTED",
+      "code": "QBER_LIMIT",
+      "reason": "X bazı QBER %26.21 ≥ %11 (k=2064 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi",
+      "acqS": 0.36,
+      "qTest": 0.2621124031007752,
+      "sifted": 4155,
+      "dark": 56,
+      "ell": null,
+      "fadedRounds": 0,
+      "wallS": 0.09
+    },
+    {
+      "id": "low",
+      "label": "start at 20° elevation, no fade",
+      "prof": "snspd",
+      "startEl": 20,
+      "t0": -146.78623112501575,
+      "elStart": 20.000000000000046,
+      "status": "DELIVERED",
+      "code": "OK",
+      "reason": null,
+      "acqS": 100,
+      "qTest": 0.023021447972276857,
+      "sifted": 961711,
+      "dark": 15837,
+      "ell": 564,
+      "fadedRounds": 0,
+      "wallS": 24.899
+    },
+    {
+      "id": "low-f2",
+      "label": "start at 20° elevation, fade 2 s",
+      "prof": "snspd",
+      "startEl": 20,
+      "fadeS": 2,
+      "t0": -146.78623112501575,
+      "elStart": 20.000000000000046,
+      "status": "DELIVERED",
+      "code": "OK",
+      "reason": null,
+      "acqS": 100,
+      "qTest": 0.023066485753052916,
+      "sifted": 952979,
+      "dark": 15593,
+      "ell": 2695,
+      "fadedRounds": 200,
+      "wallS": 25.852
+    },
+    {
+      "id": "hybrid-f2",
+      "label": "satellite + 2 × 60 km fiber, fade 2 s",
+      "prof": "snspd",
+      "startEl": 40,
+      "fadeS": 2,
+      "fiberHops": 2,
+      "t0": -72.5546984077498,
+      "elStart": 40.00000000000044,
+      "status": "DELIVERED",
+      "code": "OK",
+      "reason": null,
+      "acqS": 45.6,
+      "qTest": 0.018143576898440712,
+      "sifted": 1047414,
+      "dark": 7165,
+      "ell": 33239,
+      "fadedRounds": 200,
+      "wallS": 17.71
+    },
+    {
+      "id": "day",
+      "label": "daylight (core background), no fade",
+      "prof": "snspd",
+      "startEl": 40,
+      "day": true,
+      "t0": -72.5546984077498,
+      "elStart": 40.00000000000044,
+      "status": "ABORTED",
+      "code": "QBER_LIMIT",
+      "reason": "X bazı QBER %50.18 ≥ %11 (k=15360 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi",
+      "acqS": 0.01,
+      "qTest": 0.5018229166666667,
+      "sifted": 30785,
+      "dark": 30655,
+      "ell": null,
+      "fadedRounds": 0,
+      "wallS": 0.028
+    },
+    {
+      "id": "ingaas",
+      "label": "InGaAs profile, no fade",
+      "prof": "ingaas",
+      "startEl": 40,
+      "t0": -72.5546984077498,
+      "elStart": 40.00000000000044,
+      "status": "ABORTED",
+      "code": "QBER_LIMIT",
+      "reason": "X bazı QBER %11.50 ≥ %11 (k=2034 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi",
+      "acqS": 1.88,
+      "qTest": 0.11504424778761062,
+      "sifted": 4086,
+      "dark": 922,
+      "ell": null,
+      "fadedRounds": 0,
+      "wallS": 0.555
+    }
+  ],
+  "C2": [
+    {
+      "el": 40,
+      "snr": 87.5682186841323,
+      "qNoFade": 0.0204760049056614,
+      "qFade10": 0.021076826360022782,
+      "qFade50": 0.025829734187533225,
+      "fadeFractionFor11": 0.9531192569680691,
+      "qWithBlackout": 0.0204760049056614
+    },
+    {
+      "el": 20,
+      "snr": 13.223712769428662,
+      "qNoFade": 0.049097988890947034,
+      "qFade10": 0.05259298986717632,
+      "qFade50": 0.07871638868199717,
+      "fadeFractionFor11": 0.6895529092717804,
+      "qWithBlackout": 0.049097988890947034
+    },
+    {
+      "el": 10,
+      "snr": 1.6194290827245545,
+      "qNoFade": 0.20015485042089232,
+      "qFade10": 0.21235614590309204,
+      "qFade50": 0.28299806760402796,
+      "fadeFractionFor11": 8.673617379884035e-19,
+      "qWithBlackout": 0.20015485042089232
+    }
+  ],
+  "matrix": [
+    {
+      "id": "K1",
+      "layer": 1,
+      "claim": "At 10–20° elevation the detection rate stays above the dark-count (+ night background) floor",
+      "verdict": "CONDITIONAL",
+      "evidence": "holds at 10° for [A, B1], at 20° for [A, B, B1] · A: at 10° signal/noise 13.6, QBER 4.8 %; at 20° 101.3, 2.0 %; QBER < 11 % from 6.9° · B: at 10° signal/noise 1.6, QBER 19.9 %; at 20° 13.4, 4.9 %; QBER < 11 % from 13.6° · B1: at 10° signal/noise 20.4, QBER 3.8 %; at 20° 167.1, 1.8 %; QBER < 11 % from 6.2° · C: at 10° signal/noise 0.1, QBER 47.1 %; at 20° 0.5, 33.6 %; QBER < 11 % from 43.7°"
+    },
+    {
+      "id": "K2",
+      "layer": 1,
+      "claim": "Finite-size effects on one pass do not drive the secret key to zero",
+      "verdict": "CONDITIONAL",
+      "evidence": "every pass positive for [B1], some pass for [A, B, B1] · A: 75° pass ℓ = 231,660 (mask 10°), 45° pass ℓ = 80,966 (mask 10°), 25° pass ℓ = 0 (mask 10°) · B: 75° pass ℓ = 410,919 (mask 20°), 45° pass ℓ = 127,278 (mask 20°), 25° pass ℓ = 0 (mask 10°) · B1: 75° pass ℓ = 508,945 (mask 10°), 45° pass ℓ = 213,342 (mask 10°), 25° pass ℓ = 20,308 (mask 10°) · C: 75° pass ℓ = 0 (mask 10°), 45° pass ℓ = 0 (mask 10°), 25° pass ℓ = 0 (mask 10°)"
+    },
+    {
+      "id": "K3",
+      "layer": 1,
+      "claim": "Handing the application over from continuous fiber supply to bursty LEO supply causes no key-pool starvation",
+      "verdict": "CONDITIONAL",
+      "evidence": "no starvation for demand ≤ 0.9 × D* (D* = daily satellite key / 86400 s = 6.23 b/s) if the pool holds 452,669 bits (≈ D × 22.4 h longest gap; keys wait up to 22.4 h); starvation 9.1 % of the time at 1.1 × D*, 50.0 % of the time at 2 × D*; fiber hop supplies 107.9 kb/s, so the satellite segment is the bottleneck; with the 1 ns gate (B1) D* = 8.59 b/s"
+    },
+    {
+      "id": "D1",
+      "layer": 2,
+      "claim": "A ±23 ppm Doppler shift stays inside narrow background filters",
+      "verdict": "CONDITIONAL",
+      "evidence": "848.6 nm: shift ±19.8 pm, penalty ≤ 0.1 dB for filters ≥ 218 pm FWHM without compensation · 1550 nm: shift ±36.2 pm, penalty ≤ 0.1 dB for filters ≥ 396 pm FWHM without compensation; with ephemeris compensation (±1 m/s) the penalty is below 0.01 dB for every filter tested"
+    },
+    {
+      "id": "D2a",
+      "layer": 2,
+      "claim": "Gate tracking holds the Doppler-driven arrival-time drift over a whole pass",
+      "verdict": "CONDITIONAL",
+      "evidence": "with a 1 kHz sync channel: HAL default q rms 84.4 ps (max 388), dynamics-tuned rms 27.7 ps, ephemeris-aided rms 2.8 ps; without tracking a 1 ns gate is left after 21 µs"
+    },
+    {
+      "id": "D2b",
+      "layer": 2,
+      "claim": "Through a 100 ms – 2 s deep fade the gate stays locked (holdover)",
+      "verdict": "CONDITIONAL",
+      "evidence": "at closest approach (largest delay acceleration 347 ns/s²) a constant-drift Kalman coasting 0.1 / 0.5 / 2 s is off by 1.5 / 46.3 / 676 ns (gate lost); ephemeris-aided 2 / 23 / 143 ps; both re-lock on the first sync pulse after the fade"
+    },
+    {
+      "id": "D3",
+      "layer": 2,
+      "claim": "The satellite timing domain does not collide with fiber-side synchronisation",
+      "verdict": "HOLDS",
+      "evidence": "trusted node: separate timing domains. Transparent pass-through (not modelled in the core) would add 36 ps dispersion over 60 km at 1550 nm and is impossible at 850 nm (150 dB over 60 km)"
+    },
+    {
+      "id": "C1",
+      "layer": 3,
+      "claim": "A deep fade is not mistaken for eavesdropping: the session rides through it instead of aborting, while an intercept-resend attack is still caught",
+      "verdict": "HOLDS",
+      "evidence": "night SNSPD from 40°: base DELIVERED (QBER 1.80 %, 44.6 s); fade 0.1 s → DELIVERED (QBER 1.84 %, 44.4 s); fade 0.5 s → DELIVERED (QBER 1.82 %, 44.5 s); fade 2 s → DELIVERED (QBER 1.82 %, 45.6 s); cloud 10 s → DELIVERED (QBER 1.86 %, 49.2 s); Eve → ABORTED QBER_LIMIT (QBER 26.2 % after 0.36 s)"
+    },
+    {
+      "id": "C1b",
+      "layer": 3,
+      "claim": "Hybrid route (satellite + fiber hops) delivers through a fade",
+      "verdict": "HOLDS",
+      "evidence": "satellite + 2 × 60 km fiber, fade 2 s → DELIVERED in 45.6 s; for contrast, noise is not distinguishable from Eve and aborts fail-closed: daylight → ABORTED QBER_LIMIT (QBER 50.2 %), InGaAs → ABORTED QBER_LIMIT (QBER 11.5 %)"
+    },
+    {
+      "id": "C2",
+      "layer": 3,
+      "claim": "A fade cannot push QBER over 11 % by itself",
+      "verdict": "CONDITIONAL",
+      "evidence": "fades add only noise clicks; at 40° / 20° / 10° (SNR 88 / 13 / 2) QBER reaches 11 % only if 95 % / 69 % / — (already 20.0 % without a fade) of the block is faded; discarding faded windows (blackout) keeps the unfaded QBER"
+    }
+  ],
+  "checks": [
+    {
+      "name": "I1 The counting model matches the core's free-space decoy sampler (same η_eff, night background; clicks per class within |z| < 5)",
+      "ok": true,
+      "detail": "class 1: 5499 vs 5393 (z 1.4) · class 2: 348 vs 349 (z -0.0) · class 3: 16 vs 13 (z 0.8)"
+    },
+    {
+      "name": "I2 Doppler from the core's LeoPassGeometry equals the Python timing module's (same pass)",
+      "ok": true,
+      "detail": "23.3871 vs 23.3871 ppm"
+    },
+    {
+      "name": "I3 Fade injection reaches the session: faded rounds equal duration × rate / round size, and the 10 s cloud lengthens acquisition by more than 0 and at most 10 s",
+      "ok": true,
+      "detail": "faded rounds: 2 s 200 (expected 200), 10 s 1000 (expected 1000); acquisition 44.57 → 49.23 s"
+    },
+    {
+      "name": "I4 Finite-key evaluation is well-formed (ℓ ≥ 0; a higher mask never lengthens the block)",
+      "ok": true,
+      "detail": "A, 75° pass: 10° 442 s ℓ 231660, 15° 358 s ℓ 231151, 20° 294 s ℓ 227910, 25° 244 s ℓ 221463, 30° 204 s ℓ 211493, 40° 145 s ℓ 181956"
+    },
+    {
+      "name": "I5 Pool simulation conserves keys (served ≤ supplied), switches to starvation across D*, and its smallest starvation-free pool equals D × longest gap (±1 %)",
+      "ok": true,
+      "detail": "0.9 D*: pool 452669 vs D × gap 452673; 1.1 D*: starved 9.09 %, served 90.9 % (≤ 90.9 %)"
+    }
+  ]
+}
