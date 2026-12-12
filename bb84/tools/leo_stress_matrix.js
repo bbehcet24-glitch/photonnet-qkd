@@ -208,14 +208,15 @@ function runSession(c) {
   const pass = passOf(75), t0 = c.t0 != null ? c.t0 : tAtEl(pass, c.startEl);
   core.setActiveDetectorProfile(c.prof);
   const ch = new FadedChannel({ ...CH_OPTS, wavelengthNm: 1550 }, c.fadeS ? [t0 + 5, t0 + 5 + c.fadeS] : null);
-  const hops = [{ kind: "free-space", pass, passTimeS: t0, env: ENV, channel: ch }, ...(c.fiberHops ? Array.from({ length: c.fiberHops }, () => ({ kind: "fiber", km: 60 })) : [])];
+  const hops = [{ kind: "free-space", pass, passTimeS: t0, env: ENV, channel: ch, ...(c.gate ? { gate: c.gate } : {}), ...(c.blackout ? { blackout: c.blackout } : {}) }, ...(c.fiberHops ? Array.from({ length: c.fiberHops }, () => ({ kind: "fiber", km: 60 })) : [])];
   const t = Date.now();
   const r = new S({ msg: "Merhaba Dünya", totalKm: 60 * (c.fiberHops || 0), nHops: hops.length, evesdrop: c.eve ? [0] : false,
     detectorCtx: { isNight: !c.day, freeSpace: false, detectorProfile: c.prof }, entropyBits: rbFor("c1-" + c.id), publicSeed: 17,
-    hopChannels: hops, opts: { channelMode: "event", roundPulses: 1e6, maxPulses: 1e10, source: { kind: "decoy", ...SRC } } }).run();
+    hopChannels: hops, opts: { channelMode: "event", roundPulses: 1e6, maxPulses: c.maxPulses || 1e10, source: { kind: "decoy", ...SRC } } }).run();
   const h = r.hopChecks[0];
   return { ...c, t0, elStart: pass.state(t0).elevationDeg, status: r.status, code: r.code || null, reason: r.reason ? r.reason.slice(0, 220) : null, acqS: r.acquisitionTimeS,
-    qTest: h.qTest != null ? h.qTest : null, sifted: h.sifted, dark: h.dark, ell: h.ell != null ? h.ell : null, fadedRounds: ch.fadedCalls, wallS: (Date.now() - t) / 1000 };
+    qTest: h.qTest != null ? h.qTest : null, sifted: h.sifted, dark: h.dark, ell: h.ell != null ? h.ell : null, fadedRounds: ch.fadedCalls, blackoutRounds: h.blackoutRounds != null ? h.blackoutRounds : null,
+    wallS: (Date.now() - t) / 1000 };
 }
 const C1cases = [
   { id: "base", label: "no fade", prof: "snspd", startEl: 40 },
@@ -229,6 +230,10 @@ const C1cases = [
   { id: "hybrid-f2", label: "satellite + 2 × 60 km fiber, fade 2 s", prof: "snspd", startEl: 40, fadeS: 2, fiberHops: 2 },
   { id: "day", label: "daylight (core background), no fade", prof: "snspd", startEl: 40, day: true },
   { id: "ingaas", label: "InGaAs profile, no fade", prof: "ingaas", startEl: 40 },
+  // Çekirdek v6.0: düşük yükseltide uzun bulut — seçeneksiz (v5.9 davranışı), karartma, 1 ns kapı
+  { id: "c60", label: "start at 15°, cloud 60 s (core ≤ v5.9 behaviour)", prof: "snspd", startEl: 15, fadeS: 60, maxPulses: 2e10 },
+  { id: "c60-bo", label: "start at 15°, cloud 60 s, blackout (v6.0)", prof: "snspd", startEl: 15, fadeS: 60, maxPulses: 2e10, blackout: { minChannelEta: 1e-7 } },
+  { id: "c60-gate", label: "start at 15°, cloud 60 s, 1 ns gate (v6.0)", prof: "snspd", startEl: 15, fadeS: 60, maxPulses: 2e10, gate: { windowS: 1e-9 } },
 ];
 const C1 = C1cases.map((c) => { const r = runSession(c); console.log(`  C1 ${r.id}: ${r.status} ${r.code || ""} acq ${r.acqS.toFixed(2)} s q ${r.qTest != null ? (100 * r.qTest).toFixed(2) + " %" : "—"} (${r.wallS.toFixed(1)} s)`); return r; });
 core.setActiveDetectorProfile("snspd");
@@ -275,9 +280,10 @@ V("D3", 2, "The satellite timing domain does not collide with fiber-side synchro
 { const hy = byId("hybrid-f2"), day = byId("day"), ing = byId("ingaas");
   V("C1b", 3, "Hybrid route (satellite + fiber hops) delivers through a fade", hy.status === "DELIVERED" ? "HOLDS" : "FAILS",
     `${hy.label} → ${hy.status} in ${f(hy.acqS)} s; for contrast, noise is not distinguishable from Eve and aborts fail-closed: daylight → ${day.status} ${day.code || ""} (QBER ${pct(day.qTest, 1)}), InGaAs → ${ing.status} ${ing.code || ""} (QBER ${pct(ing.qTest, 1)})`); }
-{ const c = C2.find((x) => x.el === 10);
-  V("C2", 3, "A fade cannot push QBER over 11 % by itself", "CONDITIONAL",
-    `fades add only noise clicks; at 40° / 20° / 10° (SNR ${C2.map((x) => f(x.snr, 0)).join(" / ")}) QBER reaches 11 % only if ${C2.map((x) => x.qNoFade >= 0.11 ? `— (already ${pct(x.qNoFade)} without a fade)` : pct(x.fadeFractionFor11, 0)).join(" / ")} of the block is faded; discarding faded windows (blackout) keeps the unfaded QBER`); }
+{ const a = byId("c60"), b = byId("c60-bo"), g = byId("c60-gate");
+  V("C2", 3, "A fade cannot push QBER over 11 % by itself", b.status === "DELIVERED" && g.status === "DELIVERED" ? "HOLDS with core v6.0 options" : "FAILS",
+    `fades add only noise clicks; at 40° / 20° / 10° (SNR ${C2.map((x) => f(x.snr, 0)).join(" / ")}) QBER reaches 11 % only if ${C2.map((x) => x.qNoFade >= 0.11 ? `— (already ${pct(x.qNoFade)} without a fade)` : pct(x.fadeFractionFor11, 0)).join(" / ")} of the block is faded. ` +
+    `In the core: a 60 s cloud on a pass starting at 15° → ${a.status} ${a.code || ""} (QBER ${pct(a.qTest, 1)}) without options (false alarm); with blackout → ${b.status} (QBER ${pct(b.qTest, 2)}, ${b.blackoutRounds} rounds dropped); with the 1 ns gate → ${g.status} (QBER ${pct(g.qTest, 2)})`); }
 
 // ══ Bütünlük denetimleri ══
 const checks = [];
@@ -335,7 +341,8 @@ fs.writeFileSync(path.join(ROOT, "bb84", "reports", "leo_stress_matrix.json"), J
   tbl(["Scenario", "Signal ≥ noise from", "Signal ≥ 10 × noise from", "QBER < 11 % from", "Asymptotic key > 0 from"], K1.map((k) => [k.id, `${f(k.elSnr1)}°`, `${f(k.elSnr10)}°`, `${f(k.elQber)}°`, `${f(k.elAsym)}°`]));
   L.push("The core's SNSPD profile uses the source's full 12.5 ns period as its window (config.json: \"worst case\"). Scenario B1 is the same detector with a 1 ns gate, which needs the timing of D2: " +
     `with the dynamics-tuned Kalman at 1 kHz sync the mean in-gate fraction for 1 ns is ${f(SCEN.find((x) => x.id === "B1").inGate, 4)}. The narrower gate moves the elevation where QBER falls below 11 % from ${f(K1.find((k) => k.id === "B").elQber)}° to ${f(K1.find((k) => k.id === "B1").elQber)}°: ` +
-    `layer 2 is what makes the low-elevation part of layer 1 work. InGaAs (C) reaches QBER < 11 % only above ${f(K1.find((k) => k.id === "C").elQber)}°.`, "");
+    `layer 2 is what makes the low-elevation part of layer 1 work. Core v6.0 takes this gate on the free-space hop (\`hopChannels[i].gate\`, with the in-gate fraction from the timing layer). ` +
+    `InGaAs (C) reaches QBER < 11 % only above ${f(K1.find((k) => k.id === "C").elQber)}°.`, "");
   L.push("### K2 Finite key on one pass", "", "The whole pass is one block above an elevation mask (the mask with the largest ℓ is chosen per pass from the model before the pass). " +
     "Monte Carlo: 400 draws of the nine counts (normal approximation of the binomials) at that mask.", "");
   tbl(["Scenario", "Pass max el.", "Best mask", "Block (s)", "n_Z", "QBER_X", "ℓ (bits)", "Mean rate (b/s)", "Asymptotic bits", "MC: ℓ > 0 / 1 % quantile"],
@@ -352,8 +359,9 @@ fs.writeFileSync(path.join(ROOT, "bb84", "reports", "leo_stress_matrix.json"), J
   tbl(["Demand", "b/s", "Smallest pool without starvation (bits)", "D × longest gap (bits)", "Oldest key served (h)", "Time starved", "Demand served"],
     K3.runs.map((r) => [`${r.multiple} × D*`, f(r.demandBps, 2), r.minCapBits == null ? "none (supply < demand)" : n0(r.minCapBits), n0(r.analyticCapBits), f(r.maxKeyAgeH), pct(r.starvedFraction, 1), pct(r.servedFraction, 1)]));
   L.push(`Continuity across the handover is an inventory problem: below D* a pool of D × ${f(K3.gapH)} h (the night-to-night gap) removes starvation, and the keys then wait about that long, ` +
-    "which a key-age policy has to allow. Above D* no pool helps. The ETSI 014 server in this repository loads its key store once at start (bb84/buffer_starvation_test.js); " +
-    "this pool model is not wired to it. What the server does when its pool is empty (HTTP 503, no empty or duplicate keys) is tested there.", "");
+    "which a key-age policy has to allow. Above D* no pool helps. The ETSI 014 server takes keys while running (`--keystore-inbox`) and can expire unused keys (`--key-max-age-s`, " +
+    "age counted from `producedAtMs`); `bb84/kme_key_age_test.js` feeds the real `KMEKeyStore` with these passes for 7 days: at 0.9 × D* no request is refused with a 24 h lifetime, but 43 % are refused " +
+    "with 12 h, because keys expire before the night-to-night gap ends. What the server does when its pool is empty (HTTP 503, no empty or duplicate keys) is tested in `bb84/buffer_starvation_test.js`.", "");
 
   L.push("## Layer 2 — Doppler and time-frequency synchronisation", "", "### D1 Spectral filter", "",
     `Largest Doppler on the 75° pass: ±${f(D1.maxDopplerPpm, 2)} ppm. Source: transform-limited Gaussian pulse of ${D1.pulseFwhmPs} ps FWHM (assumed). ` +
@@ -375,7 +383,8 @@ fs.writeFileSync(path.join(ROOT, "bb84", "reports", "leo_stress_matrix.json"), J
     D2.fades.map((x) => [x.t_fade_s === 0 ? "TCA" : `${x.t_fade_s} s`, `${x.duration_s} s`, x.method, Math.abs(x.coast_error_ps) >= 1000 ? `${f(x.coast_error_ps / 1e3, 1)} ns` : `${f(x.coast_error_ps, 0)} ps`,
       pct(x.in_gate_at_end.snspd["1000"], 1), `${f(x.error_after_first_sync_ps, 1)} ps`]));
   L.push("Holdover through a fade needs the orbit's prediction: a Kalman filter that only knows offset and drift is already outside a 1 ns gate after a 0.1 s fade, at closest approach and at −200 s alike. All trackers re-lock on the first sync pulse after the fade (the frame-marked sync has no integer ambiguity). " +
-    "In the HAL, `correlate_tracked` already discards clicks in sync gaps (`max_sync_gap_ps`, blackout), so photons that arrive while the tracker is coasting do not enter the key; the ephemeris-aided tracker exists only in this test harness.", "");
+    "In the HAL, `correlate_tracked` already discards clicks in sync gaps (`max_sync_gap_ps`, blackout), so photons that arrive while the tracker is coasting do not enter the key. The ephemeris-aided tracker is the HAL's production path: `ClockKalman(..., feedforward=…)` / " +
+    "`correlate_tracked(..., ephemeris=…)` with `q_for_delay_accel()` (`hal/test_leo_holdover.py`).", "");
   L.push("### D3 Fiber interface", "", `${D3.trustedNode}. A transparent optical hand-off (not modelled in the core) would carry the satellite's Doppler-shifted timing into the fiber receiver, ` +
     `which then needs the satellite's sync; dispersion adds ${f(D3.passthrough1550.broadeningPs, 0)} ps over ${D3.passthrough1550.fiberKm} km at 1550 nm (pulse σ ${f(D3.passthrough1550.sigmaBeforePs)} → ${f(D3.passthrough1550.sigmaAfterPs)} ps). ` +
     `At 850 nm a fiber hand-off is not possible (${f(D3.passthrough850.lossDbPerKm, 1)} dB/km in the core's table, ${f(D3.passthrough850.lossDb60, 0)} dB over 60 km).`, "");
@@ -383,32 +392,33 @@ fs.writeFileSync(path.join(ROOT, "bb84", "reports", "leo_stress_matrix.json"), J
   L.push("## Layer 3 — end-to-end continuity", "", "### C1 Deep fade in the core's own session", "",
     "`SecureMessageSession` (event mode, decoy source above, 1550 nm, night unless stated, 75° pass). The fade is injected by a `SatelliteDownlinkChannel` subclass passed as `hopChannels[0].channel`: " +
     "for its duration the transmittance is multiplied by 10⁻⁶, starting 5 s after the session starts. The session aborts only on its normal rules (QBER ≥ 11 %, budgets).", "");
-  tbl(["Case", "Start el.", "Status", "Code", "QBER_test", "Acquisition (s)", "Sifted", "Faded rounds"],
-    C1.map((r) => [r.label, `${f(r.elStart)}°`, r.status, r.code || "", pct(r.qTest, 2), f(r.acqS, 2), n0(r.sifted), r.fadedRounds]));
+  tbl(["Case", "Start el.", "Status", "Code", "QBER_test", "Acquisition (s)", "Sifted", "Faded rounds", "Rounds dropped (blackout)"],
+    C1.map((r) => [r.label, `${f(r.elStart)}°`, r.status, r.code || "", pct(r.qTest, 2), f(r.acqS, 2), n0(r.sifted), r.fadedRounds, r.blackoutRounds == null ? "—" : r.blackoutRounds]));
   L.push("The session keeps accumulating through a fade: the fade costs time, not security. QBER is estimated over clicks, and a fade removes signal clicks while adding only the few dark clicks of its own duration, " +
     "so at night with SNSPDs the QBER does not move. An intercept-resend attack is caught within the first parameter estimation. Noise that is high everywhere (daylight, InGaAs) aborts exactly like an attack: " +
-    "by QBER alone noise and eavesdropping cannot be told apart, and the threshold is not relaxed for noise (fail-closed). The 20° start reaches the key only at the 100 s pulse budget.", "");
+    "by QBER alone noise and eavesdropping cannot be told apart, and the threshold is not relaxed for noise (fail-closed). The 20° start reaches the key only at the 100 s pulse budget. " +
+    "A long cloud at low elevation is different: up to core v5.9 its dark clicks filled the block and the session aborted as if eavesdropped; core v6.0's blackout drops those rounds, and a 1 ns gate cuts the noise they add.", "");
   L.push("### C2 When could a fade alone push QBER over 11 %?", "", "Block-average QBER when a fraction of the block is faded (signal lost, noise kept), scenario B:", "");
   tbl(["Elevation", "Signal / noise", "QBER, no fade", "10 % faded", "50 % faded", "Faded fraction for 11 %"],
     C2.map((x) => [`${x.el}°`, f(x.snr), pct(x.qNoFade, 2), pct(x.qFade10, 2), pct(x.qFade50, 2), x.qNoFade >= 0.11 ? "already above" : pct(x.fadeFractionFor11, 0)]));
   L.push("Only where the link is already marginal does a long fade push QBER over the threshold, and then the abort is the correct outcome. Discarding faded windows before parameter estimation " +
     "(as the HAL does for sync gaps) keeps the unfaded QBER; dropping time slots on a criterion independent of bit and basis values is equivalent to loss, which the security proof already allows. " +
-    "The core does not do this yet: it keeps faded rounds in the block.", "");
+    "Core v6.0 does this when asked (`hopChannels[i].blackout`); the C1 table shows the 60 s cloud with and without it.", "");
 
   L.push("## What this does not show", "",
     "1. Only scenario A is anchored to a measured system, and through one assumed receiver parameter (fiber core). The 1550 nm satellite downlink is a scenario.",
     "2. The pass schedule (three night passes, no daytime key) is an assumption; Earth rotation, weather statistics and station visibility are not modelled.",
     "3. Timing (D2) is a measurement model, not a pulse-level simulation: photon arrival is Gaussian around the true delay; the sync channel is assumed to fade together with the quantum channel.",
-    "4. The ephemeris-aided tracker and the blackout of faded windows in the core are demonstrated here, not implemented in the HAL or the core.",
-    "5. The key pool (K3) is an inventory model; the repository's ETSI 014 server does not reload keys while running.",
+    "4. The core's gate option takes the in-gate fraction as an input; the HAL measures it for a model of the timing, not on hardware. The blackout indicator is the model's channel transmittance; a real system derives it from beacon power.",
+    "5. The key pool (K3) is an inventory model; the KME test replays its passes through the real key store with a simulated clock, not a live QKD link.",
     "6. Trusted nodes are assumed honest; the end-to-end key is only as secret as every node.", "");
   L.push("## Integrity checks", "");
   for (const c of checks) L.push(`- ${c.ok ? "✓" : "✗"} ${c.name} — ${c.detail}`);
-  L.push("", "## Proposed next steps (from the findings)", "",
-    "1. HAL: an ephemeris feed-forward input to `ClockKalman` and a process noise set from the pass dynamics (D2a, D2b).",
-    "2. Core: optional blackout of free-space rounds whose channel indicator falls below a threshold, decided before basis reconciliation, plus a configurable detection gate for the free-space hop (C2, K1/B1).",
-    "3. KME: key-store reload while running, so the pool model of K3 can be driven by real session output.",
-    "4. Treat InGaAs as unsuitable for this downlink (K1, K2: no key on any pass).", "");
+  L.push("", "## Follow-up of the findings", "",
+    "1. Done — HAL: ephemeris feed-forward in `ClockKalman` and process noise from the pass dynamics (D2a, D2b; `hal/test_leo_holdover.py`).",
+    "2. Done — core v6.0: blackout of free-space rounds below a channel-indicator threshold, before basis reconciliation, and a configurable detection gate for the free-space hop (C2, K1/B1; `bb84/core_v60_freespace_gate_test.js`).",
+    "3. Done — KME: unused-key lifetime (`--key-max-age-s`), run-time feeding already existed (`--keystore-inbox`); `bb84/kme_key_age_test.js` drives it with K3's passes.",
+    "4. Open — InGaAs remains unsuitable for this downlink (K1, K2: no key on any pass).", "");
   fs.writeFileSync(path.join(ROOT, "docs", "LEO_STRESS_MATRIX.md"), L.join("\n"));
 }
 module.exports = out;

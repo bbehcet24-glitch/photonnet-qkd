@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12T20:29:30.453Z",
-  "seconds": 205.116,
+  "generatedAt": "2026-12-12T21:28:48.150Z",
+  "seconds": 292.909,
   "model": {
     "altitudeKm": 500,
     "rateHz": 100000000,
@@ -1600,11 +1600,11 @@
         "1000": 53.64726995512367,
         "2000": 75.86869675482656
       },
-      "residual_accel_ps_per_s2": 64.37211710833236,
+      "residual_accel_ps_per_s2": 64.37211710834393,
       "q_per_ps": {
         "hal-default": 1e-19,
         "kalman-tuned": 1.2072841401573754e-25,
-        "ephemeris": 4.143769461008856e-33
+        "ephemeris": 4.143769461010345e-33
       }
     },
     "full_pass": {
@@ -1704,17 +1704,17 @@
         "sync_hz": 100,
         "method": "ephemeris",
         "samples": 53177,
-        "rms_ps": 6.876347547468316,
+        "rms_ps": 6.876347549376614,
         "max_ps": 29.48318576812744,
         "jumps": 0,
         "gate": {
           "snspd": {
             "200": {
-              "mean_in_gate": 0.9434389140198404,
+              "mean_in_gate": 0.9434389140186632,
               "worst_in_gate": 0.9061080104834511
             },
             "500": {
-              "mean_in_gate": 0.9999981269317085,
+              "mean_in_gate": 0.9999981269317082,
               "worst_in_gate": 0.9999888443272329
             },
             "1000": {
@@ -1728,15 +1728,15 @@
           },
           "ingaas": {
             "200": {
-              "mean_in_gate": 0.47836839049347746,
+              "mean_in_gate": 0.47836839049325286,
               "worst_in_gate": 0.4713794473593679
             },
             "500": {
-              "mean_in_gate": 0.8908622692730144,
+              "mean_in_gate": 0.8908622692728235,
               "worst_in_gate": 0.8848892844638
             },
             "1000": {
-              "mean_in_gate": 0.9986454352900976,
+              "mean_in_gate": 0.9986454352900895,
               "worst_in_gate": 0.9983870146415215
             },
             "2000": {
@@ -1842,13 +1842,13 @@
         "sync_hz": 1000,
         "method": "ephemeris",
         "samples": 531764,
-        "rms_ps": 2.8156584415316748,
+        "rms_ps": 2.8156584424617273,
         "max_ps": 12.35772705078125,
         "jumps": 0,
         "gate": {
           "snspd": {
             "200": {
-              "mean_in_gate": 0.9452022709652185,
+              "mean_in_gate": 0.945202270964984,
               "worst_in_gate": 0.9387160566774415
             },
             "500": {
@@ -1866,15 +1866,15 @@
           },
           "ingaas": {
             "200": {
-              "mean_in_gate": 0.47870523106259427,
+              "mean_in_gate": 0.47870523106254936,
               "worst_in_gate": 0.477465948596979
             },
             "500": {
-              "mean_in_gate": 0.8911485728583105,
+              "mean_in_gate": 0.8911485728582724,
               "worst_in_gate": 0.8900952917904891
             },
             "1000": {
-              "mean_in_gate": 0.9986575834120703,
+              "mean_in_gate": 0.9986575834120688,
               "worst_in_gate": 0.9986129023996775
             },
             "2000": {
@@ -2361,7 +2361,8 @@
       "dark": 6769,
       "ell": 30423,
       "fadedRounds": 0,
-      "wallS": 17.363
+      "blackoutRounds": null,
+      "wallS": 16.458
     },
     {
       "id": "f0.1",
@@ -2380,7 +2381,8 @@
       "dark": 6923,
       "ell": 26969,
       "fadedRounds": 10,
-      "wallS": 14.773
+      "blackoutRounds": null,
+      "wallS": 16.86
     },
     {
       "id": "f0.5",
@@ -2399,7 +2401,8 @@
       "dark": 6983,
       "ell": 30643,
       "fadedRounds": 50,
-      "wallS": 17.191
+      "blackoutRounds": null,
+      "wallS": 15.754
     },
     {
       "id": "f2",
@@ -2418,7 +2421,8 @@
       "dark": 7127,
       "ell": 30671,
       "fadedRounds": 200,
-      "wallS": 15.348
+      "blackoutRounds": null,
+      "wallS": 16.145
     },
     {
       "id": "cloud10",
@@ -2437,7 +2441,8 @@
       "dark": 7604,
       "ell": 29117,
       "fadedRounds": 1000,
-      "wallS": 16.774
+      "blackoutRounds": null,
+      "wallS": 16.528
     },
     {
       "id": "eve",
@@ -2456,7 +2461,8 @@
       "dark": 56,
       "ell": null,
       "fadedRounds": 0,
-      "wallS": 0.09
+      "blackoutRounds": null,
+      "wallS": 0.091
     },
     {
       "id": "low",
@@ -2474,7 +2480,8 @@
       "dark": 15837,
       "ell": 564,
       "fadedRounds": 0,
-      "wallS": 24.899
+      "blackoutRounds": null,
+      "wallS": 25.72
     },
     {
       "id": "low-f2",
@@ -2493,7 +2500,8 @@
       "dark": 15593,
       "ell": 2695,
       "fadedRounds": 200,
-      "wallS": 25.852
+      "blackoutRounds": null,
+      "wallS": 26.061
     },
     {
       "id": "hybrid-f2",
@@ -2513,7 +2521,8 @@
       "dark": 7165,
       "ell": 33239,
       "fadedRounds": 200,
-      "wallS": 17.71
+      "blackoutRounds": null,
+      "wallS": 20.349
     },
     {
       "id": "day",
@@ -2532,7 +2541,8 @@
       "dark": 30655,
       "ell": null,
       "fadedRounds": 0,
-      "wallS": 0.028
+      "blackoutRounds": null,
+      "wallS": 0.026
     },
     {
       "id": "ingaas",
@@ -2550,7 +2560,77 @@
       "dark": 922,
       "ell": null,
       "fadedRounds": 0,
-      "wallS": 0.555
+      "blackoutRounds": null,
+      "wallS": 0.598
+    },
+    {
+      "id": "c60",
+      "label": "start at 15°, cloud 60 s (core ≤ v5.9 behaviour)",
+      "prof": "snspd",
+      "startEl": 15,
+      "fadeS": 60,
+      "maxPulses": 20000000000,
+      "t0": -178.79782591316808,
+      "elStart": 15.000000000000005,
+      "status": "ABORTED",
+      "code": "QBER_LIMIT",
+      "reason": "X bazı QBER %21.29 ≥ %11 (k=4025 test biti) — dinleme ya da aşırı gürültü; anahtar kullanılmadı, mesaj gönderilmedi",
+      "acqS": 21.24,
+      "qTest": 0.2129192546583851,
+      "sifted": 8121,
+      "dark": 3293,
+      "ell": null,
+      "fadedRounds": 1625,
+      "blackoutRounds": null,
+      "wallS": 6.404
+    },
+    {
+      "id": "c60-bo",
+      "label": "start at 15°, cloud 60 s, blackout (v6.0)",
+      "prof": "snspd",
+      "startEl": 15,
+      "fadeS": 60,
+      "maxPulses": 20000000000,
+      "blackout": {
+        "minChannelEta": 1e-7
+      },
+      "t0": -178.79782591316808,
+      "elStart": 15.000000000000005,
+      "status": "DELIVERED",
+      "code": "OK",
+      "reason": null,
+      "acqS": 139.6,
+      "qTest": 0.020747705377993433,
+      "sifted": 1047150,
+      "dark": 12533,
+      "ell": 18831,
+      "fadedRounds": 6000,
+      "blackoutRounds": 6000,
+      "wallS": 40.738
+    },
+    {
+      "id": "c60-gate",
+      "label": "start at 15°, cloud 60 s, 1 ns gate (v6.0)",
+      "prof": "snspd",
+      "startEl": 15,
+      "fadeS": 60,
+      "maxPulses": 20000000000,
+      "gate": {
+        "windowS": 1e-9
+      },
+      "t0": -178.79782591316808,
+      "elStart": 15.000000000000005,
+      "status": "DELIVERED",
+      "code": "OK",
+      "reason": null,
+      "acqS": 116.47,
+      "qTest": 0.01650099479498822,
+      "sifted": 524016,
+      "dark": 1532,
+      "ell": 3191,
+      "fadedRounds": 6000,
+      "blackoutRounds": null,
+      "wallS": 31.894
     }
   ],
   "C2": [
@@ -2650,8 +2730,8 @@
       "id": "C2",
       "layer": 3,
       "claim": "A fade cannot push QBER over 11 % by itself",
-      "verdict": "CONDITIONAL",
-      "evidence": "fades add only noise clicks; at 40° / 20° / 10° (SNR 88 / 13 / 2) QBER reaches 11 % only if 95 % / 69 % / — (already 20.0 % without a fade) of the block is faded; discarding faded windows (blackout) keeps the unfaded QBER"
+      "verdict": "HOLDS with core v6.0 options",
+      "evidence": "fades add only noise clicks; at 40° / 20° / 10° (SNR 88 / 13 / 2) QBER reaches 11 % only if 95 % / 69 % / — (already 20.0 % without a fade) of the block is faded. In the core: a 60 s cloud on a pass starting at 15° → ABORTED QBER_LIMIT (QBER 21.3 %) without options (false alarm); with blackout → DELIVERED (QBER 2.07 %, 6000 rounds dropped); with the 1 ns gate → DELIVERED (QBER 1.65 %)"
     }
   ],
   "checks": [

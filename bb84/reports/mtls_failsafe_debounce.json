@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T16:41:50.903Z",
+  "generatedAt": "2026-12-12T21:02:47.754Z",
   "checks": [
     {
       "name": "(A) TRANSIENT BAĞIŞIKLIK: kısa kötü okuma effectiveAllowed'ı HİÇ false yapmaz (SUSPECT'e geçer ama kilit AÇIK kalır), transient geçince OK'e döner",
@@ -49,7 +49,7 @@
     {
       "name": "ÇEKİRDEĞE DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 66d3fc031e6eb79f… öncesi = sonrası"
+      "detail": "SHA-256 99fdfbb16725e8cb… öncesi = sonrası"
     }
   ],
   "defaults": {
@@ -2996,7 +2996,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "66d3fc031e6eb79f"
+    "sha256": "99fdfbb16725e8cb"
   },
   "allChecksPassed": true
 }

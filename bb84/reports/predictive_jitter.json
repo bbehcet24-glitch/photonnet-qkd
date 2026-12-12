@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T16:42:37.442Z",
+  "generatedAt": "2026-12-12T21:02:55.281Z",
   "checks": [
     {
       "name": "(A) DRIFT ÖĞRENİLDİ: ön-besleme artığı jitter tabanına iniyor",
@@ -34,7 +34,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 66d3fc031e6eb79f… öncesi = sonrası — modül bağımsız L5.5, yalnız mulberry32 çağrılıyor"
+      "detail": "SHA-256 99fdfbb16725e8cb… öncesi = sonrası — modül bağımsız L5.5, yalnız mulberry32 çağrılıyor"
     }
   ],
   "drift": {
@@ -494,7 +494,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "66d3fc031e6eb79f"
+    "sha256": "99fdfbb16725e8cb"
   },
   "params": {
     "N": 4000,

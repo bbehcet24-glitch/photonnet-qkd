@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T20:55:10.821Z",
+  "generatedAt": "2026-12-12T21:29:21.404Z",
   "checks": [
     {
       "name": "G1 Yeni seçenekler verilmezse v5.9 ile bit bit aynı (decoy hibrit oturum, deriveSiftedKeyEvents decoy + tek-foton)",

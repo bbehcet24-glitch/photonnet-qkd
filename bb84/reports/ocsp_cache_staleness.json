@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T16:47:54.475Z",
+  "generatedAt": "2026-12-12T21:08:17.823Z",
   "checks": [
     {
       "name": "O1 (R3) Yanıtlayıcı (yeniden) başladıktan hemen sonraki iptal görülüyor: sorgu good → iptal → 1 s boşta → sorgu REVOKED (eski izleyicide bu durumda iptal edilmiş sertifikaya 'good' veriliyordu — S5'in ~60 s'si)",
@@ -50,7 +50,7 @@
       "first": {
         "status": 401,
         "msg": "OCSP: yanıtlayıcı bu sertifikayı TANIMIYOR (unknown) — fail-CLOSED; yeni imzalanmışsa yanıtlayıcı CA veritabanını henüz okumamış olabilir, 30000 ms sonra yeniden sorulur",
-        "ms": 36
+        "ms": 29
       },
       "acceptedAfterFixMs": null,
       "last": {

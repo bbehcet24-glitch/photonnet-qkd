@@ -2,7 +2,7 @@
 
 Every full `npm test` run since core v5.1 records, at the start of the run, the git commit, whether the working
 tree was clean and the SHA-256 of `bb84/photonnet_core.js` (`ci-reports/npm_test_summary.json`; the 📈 SONUÇLAR tab
-shows the commit). This file lists the runs behind the v5.1–v5.9 revisions, newest first. Since core v5.3 every run also
+shows the commit). This file lists the runs behind the v5.1–v6.0 revisions, newest first. Since core v5.3 every run also
 records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "only the tests changed" can be
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
@@ -35,6 +35,30 @@ Run 110 (`44c6573`): gates 1, 2, 3a (3 m 57 s), 3b ephemeral, 3c, 3d and 5 (`npm
 skipped (`gh run watch` on the user's machine). The public run page shows no annotations, in particular no Node.js 20 deprecation
 notice, after `44c6573` moved `action-junit-report` and `setup-python` to their Node 24 releases. `download-artifact@v4`, used only by
 gate 4, was not exercised in this run. Scheduled runs #95–#106 (22–28 Nov) succeeded; #94 is the only failure on the first page of runs. Its failed-step log (`gh run view 44897487726 --log-failed`, read on the user's machine) shows `✗ core_v4_session_test.js (çıkış 1)` after 222 s. That run is one of the two named in `2ac75d4` (2026-11-23): T1–T5 drew session entropy from `crypto.randomBytes` and compared random outcomes with fixed thresholds (9 of 120 local runs failed); they now use a fixed-seed generator, pass conditions and core unchanged. The same log shows the Node.js 20 deprecation notice for `checkout@v4`, `setup-node@v4`, `setup-python@v5` and `upload-artifact@v4`, which `1054d48` and `44c6573` later moved to Node 24 releases.
+
+## Core v6.0 (`a469678`: free-space gate and blackout; `27c7fac`: HAL ephemeris feed-forward; `9a9c570`: KME key lifetime)
+
+`a469678` adds an opt-in detection gate and an opt-in blackout of faded rounds to the free-space hop; without them the core is
+bit-identical to v5.9 (`core_v60_freespace_gate_test` G1, digests recorded on v5.9). `27c7fac` (HAL) and `9a9c570` (KME) do not touch
+the core. They follow the LEO stress matrix (`5cae035`, docs/LEO_STRESS_MATRIX.md). Protocol fingerprint `e1611f14…812cac` →
+`75d6dfcb…4af74b`; core file `66d3fc03…027c73` → `99fdfbb1…b488ef`.
+
+### Full suite (`npm test`)
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run (UTC) |
+|---|---|---|---|---|---|---|
+| `a469678` | core v6.0 + HAL feed-forward + KME key lifetime; new runner items `core_v60_freespace_gate_test.js` (6 checks), `kme_key_age_test.js` (4), `hal/test_leo_holdover.py` (5) | clean | `99fdfbb1…b488ef` | `0b919b22…` (118 files) | **120/120** | 2026-12-12 20:55:47 → 21:14:31 |
+
+### UI scenarios and tools on the `a469678` build (Playwright, Chromium)
+
+| Scenario / tool | Result |
+|---|---|
+| `bb84/tools/ui_advanced_channel.js` | 4/4; A3 IST→ADA decoy + 0.17 dB/km delivered (ℓ 2173, φ_Z ≤ 12.9 %, 8.4 s) |
+| `bb84/tools/ts_hybrid_qkd_04.js` | 17/17; S2 at t = −60 s delivered (ℓ 118); S1 spec band observation: inside (1.31 % / 1.40 %) |
+| `bb84/tools/ui_abort_drill.js` | all checks |
+| `bb84/tools/leo_stress_matrix.js` | 5/5 integrity checks; C2 now holds with the v6.0 options (60 s cloud from 15°: QBER_LIMIT without options, delivered with blackout or a 1 ns gate) |
+| `repro_micius2017.js`, `network_planner.js`, `repro_lim2014.js`, `repro_boaron2018.js` | rerun on v6.0: results identical to the committed reports apart from timestamps and wall-clock fields (not recommitted) |
+| `ell_audit.js`, `test_inventory.js`, `capture_screenshots.js` | regenerated; 718/718 checks in 88 reports |
 
 ## Core v5.9 (`db8d79a`: satellite downlink options; `b16a0b0`: Micius rerun; `bb41078`: planner certificate)
 

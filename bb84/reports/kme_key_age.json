@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T20:44:08.889Z",
+  "generatedAt": "2026-12-12T21:06:22.349Z",
   "checks": [
     {
       "name": "A1 Ömrü dolan kullanılmamış anahtar sıfırlanıp siliniyor ve teslim edilmiyor; ömrü dolmuş gelen içe aktarmada siliniyor; yarı-açık anahtar etkilenmiyor; politika yoksa eski davranış; gelecekteki producedAtMs reddediliyor",

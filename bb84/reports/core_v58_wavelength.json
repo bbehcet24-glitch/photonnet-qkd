@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T16:37:19.196Z",
+  "generatedAt": "2026-12-12T20:57:48.257Z",
   "checks": [
     {
       "name": "W1 Tamamı 1550 nm rotada her atlama null ve oturum v5.7 ile bit bit aynı (85 km/1, 452 km/8 null dizisiyle, 180 km/3)",
@@ -29,7 +29,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "66d3fc031e6eb79f…"
+      "detail": "99fdfbb16725e8cb…"
     }
   ],
   "passed": 6,

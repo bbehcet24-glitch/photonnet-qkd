@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T16:44:55.163Z",
+  "generatedAt": "2026-12-12T21:05:29.045Z",
   "checks": [
     {
       "name": "(A) İSTEMCİMİZ ↔ BİZİM KME: §6 akışı geçiyor (key_size 256), master===slave",
@@ -29,7 +29,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 66d3fc031e6eb79f… — referans KME çekirdeği require ETMEZ (gerçekten bağımsız)"
+      "detail": "SHA-256 99fdfbb16725e8cb… — referans KME çekirdeği require ETMEZ (gerçekten bağımsız)"
     }
   ],
   "ourFlow": {
@@ -76,7 +76,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "66d3fc031e6eb79f"
+    "sha256": "99fdfbb16725e8cb"
   },
   "allChecksPassed": true
 }
