@@ -29,6 +29,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.8 | `b5fd9cf5d0abf2e9c4d14320a916440d64d27482e20516a9102282c5943231ab` | `b5fd9cf5…3231ab` |
 | v5.8 (yalnız arayüz: atlama kuralı) | `4970cfde2b082a65734474a76be28a6e828f542c9562f6733a2367d01b5f98d1` | `4970cfde…5f98d1` |
 | v5.9 | `66d3fc031e6eb79faeac59529a32edc3719fa421dd6b61e29cca128a04027c73` | `66d3fc03…027c73` |
+| v6.0 | `99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef` | `99fdfbb1…b488ef` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -66,6 +67,25 @@ Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokol
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v6.0 (2026-12-12) — serbest-uzay atlamasında algılama kapısı ve karartma (isteğe bağlı)
+
+**Algoritma eklendi, varsayılan davranış değişmedi.** LEO stres matrisi (`docs/LEO_STRESS_MATRIX.md`) iki bulgu verdi: SNSPD
+profilinin penceresi kaynağın tam periyodu (12,5 ns) olduğu için karanlık sayım ve gece arka planı düşük yükseltide sinyale
+yetişiyor (QBER ancak ~14° üstünde %11'in altında; 1 ns kapıyla ~6°); ve sönümlü turlar bloğa giriyordu, bu yüzden düşük
+yükseltide uzun bir bulut bloğu yalnız karanlık tıklamalarla doldurup QBER'i %11'in üstüne itebiliyordu (yanlış dinleme alarmı).
+
+- `hopChannels[i].gate = {windowS, inGateFraction?}` (serbest-uzay atlaması, yalnız olay kipi): karanlık sayım + gökyüzü arka
+  planı `windowS` (≤ profil penceresi) genişliğinde sayılır, sinyal `inGateFraction` (varsayılan 1) ile çarpılır. Dar kapı zaman
+  takibi ister; takip kaybı çağıran tarafından `inGateFraction` olarak verilir (HAL `ClockKalman` efemeris beslemesi,
+  `hal/leo_timing_stress.py`). `QuantumKeyDistribution.gateTerms`, `NoiseGateMiddleware.effectivePhantomProbability(…, windowS)`
+  ve `rawPhantomProbability(…, windowS)` bu alanları taşır; `deriveSiftedKey` (darbe kipi) kapı bağlamını reddeder.
+- `hopChannels[i].blackout = {minChannelEta}`: turun kanal göstergesi (gerçekte işaret ışığı gücü; modelde turun `channelEta`'sı)
+  eşiğin altındaysa tur atılır — tıklamaları elemeye, baz uzlaşmasına ve parametre kestirimine girmez; darbe süresi geçer.
+  Karar bit ve baz değerlerinden bağımsızdır, kayıpla eşdeğerdir. `hopChecks[i].blackoutRounds` atılan tur sayısı.
+- Ölçüm (G3): 15°'den başlayan geçişte 60 s'lik bulut — seçeneksiz QBER_LIMIT ile iptal; karartmayla ve ayrıca 1 ns kapıyla teslim.
+- Test: `bb84/core_v60_freespace_gate_test.js` (G1–G5). `PHOTONNET_CORE_VERSION` "v6.0".
+- Dosya SHA-256 `99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef`, protokol parmak izi `75d6dfcba0e42d40c3209ccb759771520e07d2c79aea06adb7339dd2f54af74b`.
 
 ## v5.9 (2026-11-29) — uydu aşağı-bağlantısında açısal işaretleme ve görüş-sınırlı alıcı bağlaması (isteğe bağlı)
 

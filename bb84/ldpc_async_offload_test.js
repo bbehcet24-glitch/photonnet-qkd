@@ -40,7 +40,7 @@ const path = require("path");
 const crypto = require("crypto");
 
 const CORE_PATH = path.join(__dirname, "photonnet_core.js");
-const CORE_SHA_EXPECTED = "66d3fc031e6eb79faeac59529a32edc3719fa421dd6b61e29cca128a04027c73";
+const CORE_SHA_EXPECTED = "99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef";
 
 function verifyCoreHash() {
   const hash = crypto.createHash("sha256").update(fs.readFileSync(CORE_PATH)).digest("hex");

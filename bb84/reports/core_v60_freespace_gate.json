@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-12T20:55:10.821Z",
+  "checks": [
+    {
+      "name": "G1 Yeni seçenekler verilmezse v5.9 ile bit bit aynı (decoy hibrit oturum, deriveSiftedKeyEvents decoy + tek-foton)",
+      "ok": true,
+      "detail": "oturum 8b505405d5… (DELIVERED, 9.47 s), olaylar e318372ddb…"
+    },
+    {
+      "name": "G2 Kapı: 1 ns'de karanlık tıklama 1 ns olasılığıyla, sinyal inGateFraction 0,9 ile (|z| < 5); 12,5/1 ns oranı ~12,5; kapı = pencere ve 1 → seçeneksizle bit bit aynı",
+      "ok": true,
+      "detail": "gündüz, 1 ns: sınıf 1: sinyal z -0.1, karanlık 10371 (beklenen 10468, z -0.9) · sınıf 2: sinyal z -0.2, karanlık 5289 (beklenen 5223, z 0.9) · sınıf 3: sinyal z 0.0, karanlık 5170 (beklenen 5223, z -0.7) · gece karanlık olasılığı 12,5 ns 3.125e-6 / 1 ns 2.500e-7 = 12.500 · pencere kapısı aynı: true"
+    },
+    {
+      "name": "G3 Karartma: 15°'de 60 s bulut seçeneksiz QBER_LIMIT ile iptal (yanlış alarm); karartmayla bulut turları atılıyor (600 = 60 s / 0,1 s) ve oturum teslim ediyor; 1 ns kapıyla da teslim",
+      "ok": true,
+      "detail": "seçeneksiz: ABORTED QBER_LIMIT (QBER %11.57, karanlık 3579, 23 s) · karartma: DELIVERED (QBER %1.89, atılan tur 600, karanlık 8738, 116.4 s) · 1 ns kapı: DELIVERED (QBER %1.59, karanlık 1259, 96.5 s)"
+    },
+    {
+      "name": "G4 Kapı + karartma açıkken uydu atlamasında intercept-resend yine yakalanıyor (QBER %20–30, iptal)",
+      "ok": true,
+      "detail": "ABORTED QBER_LIMIT (QBER %25.38, 1.6 s)"
+    },
+    {
+      "name": "G5 Geçersiz seçenekler fail-closed (istisna); geçerli kapı + karartma kabul",
+      "ok": true,
+      "detail": "kapı 0: red · kapı NaN: red · kapı 20 ns > 12,5 ns: red · inGate 0: red · inGate 1,5: red · minEta 0: red · minEta 1: red · fiberde kapı: red · darbe kipinde kapı: red · deriveSiftedKey'e kapı: red · gateTerms pencereden geniş: red · geçerli: kabul"
+    },
+    {
+      "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "99fdfbb16725e8cb…"
+    }
+  ],
+  "g3": {
+    "v59": {
+      "status": "ABORTED",
+      "code": "QBER_LIMIT",
+      "acq": 23,
+      "q": 0.11570048309178745,
+      "dark": 3579
+    },
+    "blackout": {
+      "status": "DELIVERED",
+      "code": "OK",
+      "acq": 116.4,
+      "q": 0.018941972080924747,
+      "dark": 8738,
+      "bo": 600
+    },
+    "gate": {
+      "status": "DELIVERED",
+      "code": "OK",
+      "acq": 96.5,
+      "q": 0.015878134840839244,
+      "dark": 1259
+    }
+  },
+  "passed": 6,
+  "total": 6
+}

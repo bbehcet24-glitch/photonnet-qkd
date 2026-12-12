@@ -92,7 +92,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v5.9";
+const PHOTONNET_CORE_VERSION = "v6.0";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -803,12 +803,12 @@ class NoiseGateMiddleware {
   }
 
   /** HAM (kalibrasyon/kapı UYGULANMADAN önceki) hayalet-click olasılığı — "filtreleme olmasaydı ne olurdu" karşılaştırması için. */
-  rawPhantomProbability(isNight, freeSpace = true) {
+  rawPhantomProbability(isNight, freeSpace = true, windowS = null) {
     // ÇEKİRDEK v2: gökyüzü arka planı YALNIZ serbest uzay (uydu/FSO) kanalında vardır; fiberin içine gün
     // ışığı girmez. Önceki sürüm 5 MHz gündüz arka planını fiber QKD'ye de uyguluyor, 50 km'de QBER'i
     // ~%20'ye, 85 km'de ~%39'a çıkarıyordu (dinleme sanılan sahte hata).
     const backgroundRate = !freeSpace ? 0 : (isNight ? NIGHTTIME_BACKGROUND_RATE_HZ : DAYTIME_BACKGROUND_RATE_HZ);
-    return 1 - Math.exp(-(this.rawDarkRateHz() + backgroundRate) * this._p().detectionWindowS);
+    return 1 - Math.exp(-(this.rawDarkRateHz() + backgroundRate) * (windowS != null ? windowS : this._p().detectionWindowS));
   }
 
   /**
@@ -872,9 +872,9 @@ class NoiseGateMiddleware {
    * Kapı daraltma zamanda düzgün dağılan karanlık sayımları gerçekten keser; kalibrasyon tahmini ise yalnız
    * kapının ne kadar daraltılacağına karar verir (bkz. runCalibrationCycle). Çekirdek v4.4.
    */
-  effectivePhantomProbability(isNight, freeSpace = true) {
+  effectivePhantomProbability(isNight, freeSpace = true, windowS = null) {
     const backgroundRate = !freeSpace ? 0 : (isNight ? NIGHTTIME_BACKGROUND_RATE_HZ : DAYTIME_BACKGROUND_RATE_HZ);
-    const gatedWidth = this._p().detectionWindowS * this.gateRatio;
+    const gatedWidth = (windowS != null ? windowS : this._p().detectionWindowS) * this.gateRatio; // v6.0: windowS = serbest-uzay atlamasının kapısı
     return 1 - Math.exp(-(this.rawDarkRateHz() + backgroundRate) * gatedWidth);
   }
 
@@ -1105,6 +1105,8 @@ class QuantumKeyDistribution {
   // — verilmezse (mevcut TÜM eski çağrı yerleri) karanlık sayım/arka plan
   // gürültüsü HİÇ devreye girmez, eski davranış BİREBİR korunur.
   deriveSiftedKey(bits, totalKm, evesdrop, historicalRng, detectorCtx) {
+    if (detectorCtx && (detectorCtx.gateWindowS != null || detectorCtx.gateInFraction != null))
+      throw new TypeError("deriveSiftedKey: algılama kapısı (gateWindowS/gateInFraction) yalnız olay kipinde (deriveSiftedKeyEvents) desteklenir"); // v6.0
     const recon = this.reconcileBases(bits.length, historicalRng);
     const siftedIndices = recon.matched.map((m,i)=>m?i:-1).filter(i=>i>=0);
 
@@ -1248,6 +1250,21 @@ class QuantumKeyDistribution {
    *   misalignmentED  hizalama hatası e_d (varsayılan QKD_MISALIGNMENT_E_D) · timingErrorProb  algılanan fotonda ek
    *   ters çevirme (zaman takibi/jitter; varsayılan 0) · afterpulseProb  tıklama başına ard-darbe olasılığı (varsayılan 0).
    */
+  /**
+   * ÇEKİRDEK v6.0 — serbest-uzay atlamasının algılama kapısı (detectorCtx alanları, yalnız olay kipinde). gateWindowS: profilin
+   * detectionWindowS'i yerine kullanılan kapı genişliği (s); karanlık sayım + gökyüzü arka planı bu genişlikle sayılır. Dar kapı
+   * zaman takibi gerektirir (hal/clock_tracker.py, efemeris beslemesi); takip hatası ve jitter yüzünden kapı dışına düşen sinyal
+   * gateInFraction ile verilir (çağıran HAL ölçümünden ya da hal/leo_timing_stress.py'den verir; varsayılan 1). Verilmezse v5.9.
+   * gateWindowS (0, profil penceresi], gateInFraction (0, 1]; aralık dışı → istisna (fail-closed).
+   */
+  static gateTerms(ctx, det) {
+    const c = ctx || {};
+    const windowS = c.gateWindowS == null ? null : _requireFiniteNumber("QuantumKeyDistribution.gateTerms", "gateWindowS", c.gateWindowS, 0, det.detectionWindowS);
+    if (windowS != null && !(windowS > 0)) throw new RangeError("QuantumKeyDistribution.gateTerms: gateWindowS > 0 olmalı");
+    const inGate = c.gateInFraction == null ? 1 : _requireFiniteNumber("QuantumKeyDistribution.gateTerms", "gateInFraction", c.gateInFraction, 0, 1);
+    if (!(inGate > 0)) throw new RangeError("QuantumKeyDistribution.gateTerms: gateInFraction > 0 olmalı");
+    return { windowS, inGate };
+  }
   static noiseTerms(ctx) {
     const c = ctx || {};
     const pick = (k, def, hi) => (c[k] == null ? def : _requireFiniteNumber("QuantumKeyDistribution.noiseTerms", k, c[k], 0, hi));
@@ -1301,8 +1318,9 @@ class QuantumKeyDistribution {
     const eta = Number.isFinite(detectorCtx.channelEta) ? detectorCtx.channelEta : QuantumKeyDistribution.fiberEta(totalKm);
     const missP = ng.realClickMissProbability();
     const isNight = !!detectorCtx.isNight, freeSpace = !!detectorCtx.freeSpace;
-    const gatedP = ng.effectivePhantomProbability(isNight, freeSpace), rawP = ng.rawPhantomProbability(isNight, freeSpace);
-    const pArrive = eta * det.efficiency;
+    const gt = QuantumKeyDistribution.gateTerms(detectorCtx, det); // v6.0
+    const gatedP = ng.effectivePhantomProbability(isNight, freeSpace, gt.windowS), rawP = ng.rawPhantomProbability(isNight, freeSpace, gt.windowS);
+    const pArrive = eta * det.efficiency * gt.inGate;
     const nArrive = B(nPulses, pArrive, rng);
     const nMissed = B(nArrive, missP, rng);
     const nSig = nArrive - nMissed;
@@ -1370,8 +1388,9 @@ class QuantumKeyDistribution {
     const eta = Number.isFinite(detectorCtx.channelEta) ? detectorCtx.channelEta : QuantumKeyDistribution.fiberEta(totalKm);
     const missP = ng.realClickMissProbability();
     const isNight = !!detectorCtx.isNight, freeSpace = !!detectorCtx.freeSpace;
-    const gatedP = ng.effectivePhantomProbability(isNight, freeSpace);
-    const etaEff = eta * det.efficiency * (1 - missP);
+    const gt = QuantumKeyDistribution.gateTerms(detectorCtx, det); // v6.0
+    const gatedP = ng.effectivePhantomProbability(isNight, freeSpace, gt.windowS);
+    const etaEff = eta * det.efficiency * gt.inGate * (1 - missP);
     const types = [], cls = [];
     let left = nPulses, pLeft = 1;
     const perClass = [];
@@ -2024,6 +2043,12 @@ class SecureMessageSession {
       lost: 0, dark: 0, ...SecureMessageSession._hopChannel(p.hopChannels ? p.hopChannels[h] : null, this.hopKm, h),
       ...(this.source ? { cls: [], xN: [0, 0, 0], xE: [0, 0, 0] } : {}), // v5.6: Z bitlerinin yoğunluk sınıfı; X (test) sayımları
     }));
+    // v6.0: serbest-uzay kapısı yalnız olay kipinde; kapı profilin penceresinden geniş olamaz (fail-closed)
+    for (const hp of this.hops) if (hp.fs && hp.fs.gate) {
+      if (this.o.channelMode !== "event") throw new TypeError(`SecureMessageSession: hopChannels[${hp.hop}].gate yalnız olay kipinde (opts.channelMode "event")`);
+      const w = activeDetectorProfile(this.detectorCtx && this.detectorCtx.detectorProfile).detectionWindowS;
+      if (hp.fs.gate.windowS > w) throw new RangeError(`SecureMessageSession: hopChannels[${hp.hop}].gate.windowS ${hp.fs.gate.windowS} s, dedektör penceresinden (${w} s) geniş`);
+    }
     // ÇEKİRDEK v5.3: klasik kanal kimlik doğrulaması (Wegman–Carter, bkz. ClassicalAuthChannel). Her atlamanın iki ucu
     // önceden paylaşılmış bir sırla başlar (simülatörde entropi kaynağından; gerçekte bant dışı kurulur). Her yönün
     // açık mesajları (bazlar, test alt kümesi ve test bitleri, Cascade pariteleri, Toeplitz tohumu) artımlı bir özete
@@ -2057,9 +2082,23 @@ class SecureMessageSession {
     if (!(pZ > 0 && pZ < 1)) bad("pZ (0, 1) aralığında olmalı");
     return Object.freeze({ kind: "decoy", mu: Object.freeze(mu), p: Object.freeze(p), pZ });
   }
-  /** Atlama kanalı doğrulaması (v5). Serbest uzay: geçiş geometrisi + aşağı-bağlantı kanalı; fiber: km. */
+  /**
+   * Atlama kanalı doğrulaması (v5). Serbest uzay: geçiş geometrisi + aşağı-bağlantı kanalı; fiber: km.
+   * ÇEKİRDEK v6.0 — serbest-uzay atlamasında isteğe bağlı iki alan (verilmezse v5.9 ile bit bit aynı; gerekçe ve ölçüm:
+   * docs/LEO_STRESS_MATRIX.md K1, C1, C2):
+   *   gate: {windowS, inGateFraction?}  algılama kapısı. Profilin penceresi (SNSPD: kaynağın tam periyodu, 12,5 ns) yerine
+   *         windowS (≤ pencere) boyunca karanlık sayım ve gökyüzü arka planı sayılır; sinyal inGateFraction (varsayılan 1) ile
+   *         çarpılır — dar kapı zaman takibi ister (hal/clock_tracker.py efemeris beslemesi), takip kaybı burada verilir.
+   *         Yalnız olay kipinde.
+   *   blackout: {minChannelEta}  karartma. Turun kanal göstergesi (gerçekte işaret ışığı gücü; modelde turun channelEta'sı)
+   *         eşiğin altındaysa tur atılır: tıklamaları elemeye, baz uzlaşmasına, parametre kestirimine girmez; darbe süresi yine
+   *         geçer. Karar bit/baz değerlerinden bağımsızdır, kayıpla eşdeğerdir (güvenlik kanıtı kaybı zaten kapsar); işaret
+   *         ışığını bozan bir saldırgan yalnız hizmeti engelleyebilir. Uzun bir bulut düşük yükseltide yalnız karanlık
+   *         tıklamalarla bloğu doldurup QBER'i %11'in üstüne itebiliyordu (yanlış dinleme alarmı); karartma bunu önler.
+   */
   static _hopChannel(spec, defaultKm, h) {
     if (!spec || spec.kind === "fiber") {
+      if (spec && (spec.gate != null || spec.blackout != null)) throw new TypeError(`SecureMessageSession: hopChannels[${h}].gate/blackout yalnız serbest-uzay atlamasında`); // v6.0
       const km = spec && spec.km != null ? _requireFiniteNumber("SecureMessageSession.hopChannels", `[${h}].km`, spec.km, 0, MAX_LINK_KM) : defaultKm;
       // v5.5: atlama bazında ölçülmüş toplam kayıp (lossDb) ya da zayıflama katsayısı (dbPerKm)
       const lossDb = spec && spec.lossDb != null ? _requireFiniteNumber("SecureMessageSession.hopChannels", `[${h}].lossDb`, spec.lossDb, 0, 500) : null;
@@ -2068,8 +2107,23 @@ class SecureMessageSession {
     }
     if (spec.kind !== "free-space") throw new TypeError(`SecureMessageSession: hopChannels[${h}].kind "fiber" ya da "free-space" olmalı`);
     if (!(spec.pass instanceof LeoPassGeometry)) throw new TypeError(`SecureMessageSession: hopChannels[${h}].pass bir LeoPassGeometry olmalı`);
+    // v6.0: isteğe bağlı algılama kapısı ve karartma (blackout). Ayrıntı: SecureMessageSession.FREE_SPACE_V60 açıklaması.
+    let gate = null, blackout = null;
+    if (spec.gate != null) {
+      const w = _requireFiniteNumber("SecureMessageSession.hopChannels", `[${h}].gate.windowS`, spec.gate.windowS, 0, 1e-6);
+      if (!(w > 0)) throw new RangeError(`SecureMessageSession: hopChannels[${h}].gate.windowS > 0 olmalı`);
+      const f = spec.gate.inGateFraction == null ? 1 : _requireFiniteNumber("SecureMessageSession.hopChannels", `[${h}].gate.inGateFraction`, spec.gate.inGateFraction, 0, 1);
+      if (!(f > 0)) throw new RangeError(`SecureMessageSession: hopChannels[${h}].gate.inGateFraction > 0 olmalı`);
+      gate = Object.freeze({ windowS: w, inGateFraction: f });
+    }
+    if (spec.blackout != null) {
+      const m = _requireFiniteNumber("SecureMessageSession.hopChannels", `[${h}].blackout.minChannelEta`, spec.blackout.minChannelEta, 0, 1);
+      if (!(m > 0 && m < 1)) throw new RangeError(`SecureMessageSession: hopChannels[${h}].blackout.minChannelEta (0, 1) aralığında olmalı`);
+      blackout = Object.freeze({ minChannelEta: m });
+    }
     return { kind: "free-space", km: null, fs: { pass: spec.pass, t0: _requireFiniteNumber("SecureMessageSession.hopChannels", `[${h}].passTimeS`, spec.passTimeS),
-      env: spec.env || {}, channel: spec.channel instanceof SatelliteDownlinkChannel ? spec.channel : new SatelliteDownlinkChannel(), logAmp: 0, last: null } };
+      env: spec.env || {}, channel: spec.channel instanceof SatelliteDownlinkChannel ? spec.channel : new SatelliteDownlinkChannel(), logAmp: 0, last: null,
+      ...(gate ? { gate } : {}), ...(blackout ? { blackout, blackoutRounds: 0 } : {}) } };
   }
   /** v5.3: bir açık kanal mesajı (dir "AB": sol → sağ düğüm, "BA": tersi) iki ucun transkriptine girer. */
   _pub(h, dir, kind, bits) {
@@ -2173,6 +2227,7 @@ class SecureMessageSession {
       })(),
       hopChecks: this.hops.map((h) => ({ hop: h.hop, kind: h.kind, km: h.km, sat: h.fs ? h.fs.last : null, eve: this._eveOn(h.hop),
         sifted: h.sifted, tested: h.tested, lost: h.lost, dark: h.dark, afterpulse: h.ap || 0, fiberLossDb: h.ctx && h.ctx.fiberLossDb != null ? h.ctx.fiberLossDb : null,
+        ...(h.fs && h.fs.blackout ? { blackoutRounds: h.fs.blackoutRounds } : {}),
         ...(h.lastCheck || {}), auth: h.authResult, done: !!h.result })) };
   }
   _eveOn(hop) { return this.eveHops ? this.eveHops.has(hop) : this.evesdrop; }
@@ -2190,7 +2245,8 @@ class SecureMessageSession {
     const fade = Math.exp(2 * f.logAmp - 2 * ln.chiVariance);
     f.last = { tS, elevationDeg: st.elevationDeg, visibility: st.visibility, visible: true, rangeKm: st.rangeKm, rangeRateKmS: st.rangeRateKmS,
       dopplerPpm: st.dopplerPpm, dopplerShiftPm: st.dopplerShiftPm, lossDb: ln.lossDb, eta: ln.eta, scintIndex: ln.scintIndex, fade };
-    return { ...(this.detectorCtx || {}), ...this.noise, freeSpace: true, channelEta: Math.min(1, ln.eta * fade) };
+    return { ...(this.detectorCtx || {}), ...this.noise, freeSpace: true, channelEta: Math.min(1, ln.eta * fade),
+      ...(f.gate ? { gateWindowS: f.gate.windowS, gateInFraction: f.gate.inGateFraction } : {}) }; // v6.0
   }
   /** v5.5: fiber atlamasının bağlamı. Hiçbir v5.5 seçeneği yoksa detectorCtx'in kendisi (v5.4 ile aynı). */
   _fiberContext(h) {
@@ -2213,6 +2269,9 @@ class SecureMessageSession {
           const L = h.fs.last;
           return this._abort("SAT_NOT_VISIBLE", `hop #${h.hop} (uydu aşağı-bağlantısı): görünürlük ${L.visibility.toFixed(3)} < ${SAT_VISIBILITY_MIN} (yükselti ${L.elevationDeg.toFixed(1)}°, geçişte t = ${L.tS.toFixed(1)} s) — atlama anahtarı tamamlanmadı; anahtar kullanılmadı, mesaj gönderilmedi`);
         }
+        // v6.0 karartma: kanal göstergesi (işaret ışığı gücü; modelde turun channelEta'sı) eşiğin altındaysa tur ATILIR — tıklamalar
+        // elemeye, baz uzlaşmasına ve parametre kestirimine girmez. Karar bit ve baz değerlerinden bağımsızdır: kayıpla eşdeğer.
+        if (h.fs.blackout && ctx.channelEta < h.fs.blackout.minChannelEta) { h.fs.blackoutRounds++; continue; }
       }
       const km = h.km != null ? h.km : this.hopKm;
       const r = o.channelMode === "event"
