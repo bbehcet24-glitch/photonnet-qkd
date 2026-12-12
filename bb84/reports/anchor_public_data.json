@@ -1,0 +1,217 @@
+{
+  "generatedAt": "2026-12-12T23:42:02.279Z",
+  "sources": {
+    "tle": {
+      "cite": "Micius (QSS, NORAD 41731) TLE, epoch 2025-07-18, source AFSPC as listed by n2yo.com",
+      "url": "https://www.n2yo.com/satellite/?s=41731",
+      "lines": [
+        "1 41731U 16051A   25199.86825061  .00035587  00000-0  50844-3 0  9993",
+        "2 41731  97.2966 120.4884 0006076 193.2720 166.8376 15.56153335497977"
+      ]
+    },
+    "station": {
+      "cite": "NAOC, The Xinglong Observatory: 117°34′38″E, 40°23′36″N, ~900 m",
+      "url": "https://english.nao.cas.cn/research/researchdivisions/opticalastronomy/202103/t20210321_265660.html",
+      "latDeg": 40.39333333333333,
+      "lonDeg": 117.57722222222222,
+      "hKm": 0.9
+    },
+    "moll": {
+      "cite": "Moll et al., LEO-ground scintillation measurements with the optical ground station Oberpfaffenhofen and SOTA/OPALS space terminals, Proc. SPIE 9991 (2016)",
+      "url": "https://elib.dlr.de/110518/1/Final_SPIE_Publication_copyright_note.pdf",
+      "points": [
+        {
+          "el": 26,
+          "si": 0.25
+        },
+        {
+          "el": 66,
+          "si": 0.03
+        }
+      ],
+      "groundCn2": 1.7e-14
+    },
+    "osiris": {
+      "cite": "DLR, Analysis of power scintillation and fading margin in the LEO-ground downlink with the OSIRISv1 laser terminal on Flying Laptop and the DLR OGS Oberpfaffenhofen (preprint 2022)",
+      "url": "https://elib.dlr.de/191905/1/Analysis_PSI_Fading_Margin_20220825_preprint.pdf",
+      "fm": [
+        {
+          "el": 10,
+          "median": 4.2,
+          "lo": 2.4,
+          "hi": 6,
+          "loLabel": "10 % quantile",
+          "hiLabel": "90 % quantile"
+        },
+        {
+          "el": 20,
+          "median": 1.9,
+          "lo": 1,
+          "hi": 2.8,
+          "loLabel": "−σ",
+          "hiLabel": "+σ"
+        }
+      ]
+    },
+    "sota": {
+      "cite": "Carrasco-Casado et al., LEO-to-ground optical communications using SOTA, arXiv:1708.01592 (Table 1)",
+      "url": "https://arxiv.org/pdf/1708.01592",
+      "intensityWsr": 570000,
+      "pointingDb": -5.7,
+      "altKm": 600
+    },
+    "domino": {
+      "cite": "DOMINO: SOTA–MEO OGS Caussols, ICSOS 2015 (abstract): 190 nW/m² at 1549 nm, 35° elevation",
+      "url": "https://aminer.org/pub/633cc1d890e50fcafd55c22d/telecom-scintillation-first-data-analysis-for-domino-laser-communication-between-sota-onboard",
+      "el": 35,
+      "irradianceNWm2": 190
+    }
+  },
+  "A1": {
+    "checksums": [
+      true,
+      true
+    ],
+    "semiMajorKm": 6776.939097673688,
+    "periodMin": 92.53586826005164,
+    "passes": [
+      {
+        "tcaUtc": "2025-07-20T03:53:58.852Z",
+        "maxElDeg": 73.7936125310309,
+        "altKm": 409.41714401216905,
+        "tcaRangeKm": 426.2943240104042,
+        "maxDopplerPpmReal": 23.785589692868395,
+        "maxDopplerPpmModel": 23.586391715044524,
+        "maxDelayAccelNsS2Real": 439.37455955868694,
+        "maxDelayAccelNsS2Model": 433.15126736995717,
+        "worstElErrDeg": 0.36425805690124946,
+        "worstRangeErrKm": 11.840403033274242,
+        "worstRangeRateErrMs": 64.83610317873456,
+        "worstDopplerErrPpm": 0.21626996092988623,
+        "above10Real": 376,
+        "above10Model": 377.82129251762404,
+        "asymmetryS": {
+          "before": 186,
+          "after": 189
+        }
+      },
+      {
+        "tcaUtc": "2025-07-20T16:40:42.852Z",
+        "maxElDeg": 64.93970099631166,
+        "altKm": 403.120236613061,
+        "tcaRangeKm": 443.0276481139398,
+        "maxDopplerPpmReal": 23.64853188191177,
+        "maxDopplerPpmModel": 23.486373080046157,
+        "maxDelayAccelNsS2Real": 422.316084472608,
+        "maxDelayAccelNsS2Model": 417.3000304107254,
+        "worstElErrDeg": 0.29996026277547116,
+        "worstRangeErrKm": 13.634081817933748,
+        "worstRangeRateErrMs": 98.4206344637495,
+        "worstDopplerErrPpm": 0.3282958988372866,
+        "above10Real": 369,
+        "above10Model": 371.37219527531545,
+        "asymmetryS": {
+          "before": 185,
+          "after": 183
+        }
+      }
+    ]
+  },
+  "A2": [
+    {
+      "el": 26,
+      "measured": 0.25,
+      "model": 0.26237060969870396,
+      "ratio": 1.0494824387948158
+    },
+    {
+      "el": 66,
+      "measured": 0.03,
+      "model": 0.06437141877057884,
+      "ratio": 2.145713959019295
+    }
+  ],
+  "A3": [
+    {
+      "el": 10,
+      "median": 4.2,
+      "lo": 2.4,
+      "hi": 6,
+      "loLabel": "10 % quantile",
+      "hiLabel": "90 % quantile",
+      "modelSi": 0.6509884018013978,
+      "modelFmDb": 8.242571836719698,
+      "excessDb": 4.042571836719698
+    },
+    {
+      "el": 20,
+      "median": 1.9,
+      "lo": 1,
+      "hi": 2.8,
+      "loLabel": "−σ",
+      "hiLabel": "+σ",
+      "modelSi": 0.4152589089750647,
+      "modelFmDb": 6.708321235863619,
+      "excessDb": 4.80832123586362
+    }
+  ],
+  "A4": {
+    "rangeKm": 967.300872665511,
+    "Tatm": 0.677707900223874,
+    "atmDb": 1.6895745164249485,
+    "freeSpaceNWm2": 609.1885002785033,
+    "withAtmNWm2": 412.8518593642753,
+    "withAtmPointingNWm2": 111.12051483448873,
+    "measuredNWm2": 190,
+    "devNoPointingDb": 3.370406439190951,
+    "devWithPointingDb": -2.3295935608090494
+  },
+  "matrix": [
+    {
+      "id": "A1",
+      "claim": "The core's pass geometry (circular orbit, non-rotating Earth) reproduces a real LEO pass well enough for Doppler and timing",
+      "verdict": "HOLDS (Doppler error < 1.5 ppm, delay acceleration within 2 %)",
+      "evidence": "2 passes of Micius over Xinglong (max el. 74°, 65°): worst elevation error 0.36°, range 13.6 km, range rate 98 m/s (0.33 ppm of Doppler); max Doppler real/model 23.79/23.59, 23.65/23.49 ppm; delay acceleration real/model ratio 1.014, 1.012"
+    },
+    {
+      "id": "A2",
+      "claim": "Point (intensity) scintillation at 1550 nm matches measured LEO downlinks",
+      "verdict": "HOLDS within ×2.5",
+      "evidence": "26°: model 0.262 vs measured ~0.25 (×1.05); 66°: model 0.064 vs measured ~0.03 (×2.15); the measured values are the ends of a range over three passes, and one pass lay well below the HV5/7 prediction in the source"
+    },
+    {
+      "id": "A3",
+      "claim": "Power fading for a 40 cm receiver matches measured fade margins",
+      "verdict": "FAILS (model conservative)",
+      "evidence": "10°: model 8.2 dB vs measured median 4.2 dB (10 % quantile–90 % quantile: 2.4–6 dB); 20°: model 6.7 dB vs measured median 1.9 dB (−σ–+σ: 1–2.8 dB); the core has no aperture averaging, so its fades are those of a point receiver: the error is on the safe side but large"
+    },
+    {
+      "id": "A4",
+      "claim": "Geometric spreading + atmospheric transmittance give the measured 1549 nm irradiance",
+      "verdict": "HOLDS (measured value between the two bounds)",
+      "evidence": "967 km at 35°: free-space 609 nW/m², with core atmosphere (1.69 dB) 413 nW/m², with SOTA's budgeted pointing loss 111 nW/m²; measured 190 nW/m² lies between (-2.3 / +3.4 dB)"
+    }
+  ],
+  "checks": [
+    {
+      "name": "C1 TLE checksums valid and mean motion gives the published altitude band (Micius ~400 km in mid-2025)",
+      "ok": true,
+      "detail": "checksums true/true; a − R_E = 398.8 km, period 92.54 min"
+    },
+    {
+      "name": "C2 GMST at J2000.0 is 280.46°",
+      "ok": true,
+      "detail": "280.460618°"
+    },
+    {
+      "name": "C3 At least two passes with max elevation ≥ 30° found in two days, each above 10° for 3–10 min",
+      "ok": true,
+      "detail": "2025-07-20T03:53 73.8° 376 s; 2025-07-20T16:40 64.9° 369 s"
+    },
+    {
+      "name": "C4 Core HV5/7 profile equals the source's model profile (v_rms 21 m/s, A 1.7e-14) at 10 km",
+      "ok": true,
+      "detail": "Cn²(10 km) = 1.666e-17"
+    }
+  ]
+}
