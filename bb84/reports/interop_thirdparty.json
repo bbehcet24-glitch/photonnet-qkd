@@ -1,0 +1,101 @@
+{
+  "generatedAt": "2026-12-12T23:48:42.063772+00:00",
+  "thirdParty": {
+    "qkdsec": {
+      "commit": "d3edfc211732066e195c44f8234821d3be25db1e",
+      "origin": "https://github.com/John-Jepsen/qkdsec.git",
+      "license": "Apache-2.0"
+    },
+    "etsi-qkd-014-client": {
+      "commit": "66674cbe3d36dbd8886c2ac5324723a705369bed",
+      "origin": "https://github.com/nanoy42/etsi-qkd-014-client.git",
+      "license": "LGPL-3.0"
+    }
+  },
+  "checks": [
+    {
+      "name": "T1 qkdsec doctor (master kimliğiyle) → bizim KME: spesifikasyonla çelişmeyen her sonda PASS; iki sapma V1.1.1'e dayanıyor",
+      "ok": true,
+      "detail": "reachability PASS · status_fields PASS · enc_keys_get PASS · enc_keys_post PASS · enc_keys_caps PASS · extensions_accepted PASS · dec_keys_roundtrip FAIL · error_contract_404 WARN · error_contract_400 PASS · latency PASS — error_contract_404: sonda 404 bekliyor, V1.1.1 tabloları yalnız 400/401/503 tanımlar (400 döndük); dec_keys_roundtrip: sonda anahtarı master kimliğiyle geri istiyor, V1.1.1 §5.4 bunu 401 ile reddetmeyi gerektirir (401 döndük; doğru kimliklerle gidiş-dönüş T2'de)"
+    },
+    {
+      "name": "T2 qkdsec istemcisi doğru kimliklerle: master enc_keys → slave dec_keys aynı 3 anahtar; master kimliğiyle dec_keys 401, anahtar sonra gerçek slave'e veriliyor",
+      "ok": true,
+      "detail": "gidiş-dönüş aynı: True (3 anahtar); master kimliğiyle dec → HTTP 401; ardından slave → 1 anahtar, aynı: True"
+    },
+    {
+      "name": "T3 etsi-qkd-014-client → bizim KME: status alanları ayrıştırılıyor; Get key (POST) 2 anahtar; slave Get key with key IDs aynı baytlar; bilinmeyen key_ID 400 + message",
+      "ok": true,
+      "detail": "status HTTP 200 (key_size 256, stored 292); Get key HTTP 200, 2 anahtar; Get key with key IDs HTTP 200, aynı: True; bilinmeyen key_ID → HTTP 400 (key_ID bulunamadı ya da yarı-açık süresi (300 s) doldu (rota…)"
+    },
+    {
+      "name": "T4 Bizim istemci kütüphanemiz (runFlow, §6 şema denetimleri) → qkdsec sahte KME'si (mTLS): status, enc_keys, dec_keys, anahtarlar birebir",
+      "ok": true,
+      "detail": "(1) GET status — §6.1 Status şeması geçe: ✓ · (2) POST enc_keys — master N anahtar+key: ✓ · (3) POST dec_keys — slave AYNI anahtarla: ✓"
+    }
+  ],
+  "doctor": [
+    {
+      "name": "reachability",
+      "status": "pass",
+      "summary": "KME reachable; TLS handshake and authentication succeeded.",
+      "spec": "§5.2"
+    },
+    {
+      "name": "status_fields",
+      "status": "pass",
+      "summary": "All required status fields present with correct types.",
+      "spec": "§5.2.2"
+    },
+    {
+      "name": "enc_keys_get",
+      "status": "pass",
+      "summary": "GET enc_keys returned valid 256-bit key.",
+      "spec": "§5.3"
+    },
+    {
+      "name": "enc_keys_post",
+      "status": "pass",
+      "summary": "POST enc_keys returned valid key.",
+      "spec": "§5.3"
+    },
+    {
+      "name": "enc_keys_caps",
+      "status": "pass",
+      "summary": "KME correctly rejected request for 129 keys (cap: 128).",
+      "spec": "§5.3"
+    },
+    {
+      "name": "extensions_accepted",
+      "status": "pass",
+      "summary": "KME accepted request with extension_optional field.",
+      "spec": "§5.3.2"
+    },
+    {
+      "name": "dec_keys_roundtrip",
+      "status": "fail",
+      "summary": "dec_keys did not return the requested key_ID: KME returned HTTP 401: key_ID bu SAE için verilmedi (yalnız Get key'de belirtilen slave SAE, master SAE adıyla çekebilir): a06a69f0-688e-4d43-a789-8efd66561e87",
+      "spec": "§5.4"
+    },
+    {
+      "name": "error_contract_404",
+      "status": "warn",
+      "summary": "KME returned HTTP 400 for an unknown key_ID; ETSI 014 expects 404.",
+      "spec": "§5.4"
+    },
+    {
+      "name": "error_contract_400",
+      "status": "pass",
+      "summary": "KME correctly returns 400 for size=257 (not a multiple of 8).",
+      "spec": "§5.3"
+    },
+    {
+      "name": "latency",
+      "status": "pass",
+      "summary": "Status latency over 5 samples: avg 1.1ms, p50 1.1ms, p99 1.1ms.",
+      "spec": null
+    }
+  ],
+  "passed": 4,
+  "total": 4
+}

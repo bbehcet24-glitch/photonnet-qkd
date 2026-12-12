@@ -146,6 +146,7 @@ if [ -n "$PKCS11_URI" ]; then
     -key "${PKCS11_URI};pin-value=${PKCS11_PIN}" \
     -x509 -new -days 3650 -sha256 \
     -subj "/C=TR/O=PhotonNet Quantum Network/CN=PhotonNet Root CA" \
+    -addext "keyUsage=critical,keyCertSign,cRLSign" \
     -out ca-cert.pem
 
   # Yalnızca AÇIKLAYICI/OPERASYONEL bir referans dosyası — GİZLİ hiçbir
@@ -169,8 +170,11 @@ else
   # dosya-üstü hava-boşluğu/HSM notu), sertifikanın süresi DEĞİL.
   openssl genrsa -out ca-key.pem 4096 2>/dev/null
   chmod 600 ca-key.pem
+  # keyUsage (RFC 5280 §4.2.1.3: CA sertifikasında ZORUNLU). Yoktu; Python 3.13'ün katı X.509 doğrulaması
+  # (VERIFY_X509_STRICT) bu CA'yı reddediyordu — bağımsız ETSI 014 istemcisiyle birlikte çalışma testinde bulundu.
   openssl req -x509 -new -nodes -key ca-key.pem -sha256 -days 3650 \
     -subj "/C=TR/O=PhotonNet Quantum Network/CN=PhotonNet Root CA" \
+    -addext "keyUsage=critical,keyCertSign,cRLSign" \
     -out ca-cert.pem
   echo "[CA] Kök CA üretildi: ca-cert.pem (10 yıl) / ca-key.pem (GİZLİ — chmod 600)."
 fi

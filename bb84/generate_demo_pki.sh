@@ -61,6 +61,7 @@ if [ ! -f ca-cert.pem ]; then
   openssl genrsa -out ca-key.pem 4096 2>/dev/null
   openssl req -x509 -new -nodes -key ca-key.pem -sha256 -days 3650 \
     -subj "/C=TR/O=PhotonNet Quantum Network/CN=PhotonNet Root CA (DEMO)" \
+    -addext "keyUsage=critical,keyCertSign,cRLSign" \
     -out ca-cert.pem
   echo "[PKI] Kök CA üretildi: ca-cert.pem / ca-key.pem"
 else
@@ -74,6 +75,7 @@ openssl req -new -key kme-server-key.pem \
   -out kme-server.csr
 cat > kme-server-ext.cnf <<EOF
 subjectAltName = DNS:localhost,IP:127.0.0.1
+keyUsage = critical, digitalSignature, keyEncipherment
 extendedKeyUsage = serverAuth
 basicConstraints = CA:FALSE
 EOF
@@ -92,6 +94,7 @@ for SAE in "${SAE_IDS[@]}"; do
     -subj "/C=TR/O=PhotonNet Quantum Network/CN=${SAE}" \
     -out "${SAE}.csr"
   cat > "${SAE}-ext.cnf" <<EOF
+keyUsage = critical, digitalSignature, keyEncipherment
 extendedKeyUsage = clientAuth
 basicConstraints = CA:FALSE
 EOF

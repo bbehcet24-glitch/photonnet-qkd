@@ -18,6 +18,10 @@
  *      enc_keys 200 ile oturumun GERÇEK anahtar parçasını (aynı key_ID'nin bitleri) döndürür, slave dec_keys aynısını alır.
  *      60 km fiber oturumunun anahtarı "fiber" etiketiyle eklenir; kapasite (40) aşılınca en eski LEO anahtarları düşürülür, sayısı bildirilir.
  *   F4 Geçersiz kapasite (0) ile sunucu başlamıyor (fail-closed).
+ *   F5 (sınıf) dec_keys kimlik denetimi (ETSI GS QKD 014 V1.1.1 §5.4, bağımsız qkdsec doctor sondasıyla bulundu): master'ın
+ *      kendisi ya da başka bir master adıyla istenen anahtar 401; bir key_ID'si geçersiz istek hiçbir anahtarı tüketmez (önce
+ *      tamamı doğrulanır); doğru slave, doğru master adıyla alır.
+ *   F6 Test PKI'sinin kök sertifikası keyUsage taşıyor (RFC 5280 §4.2.1.3; Python 3.13'ün katı X.509 doğrulaması bunsuz reddediyordu).
  * Ön koşul: /tmp/pki test PKI'si (npm test üretir). Port 9464.
  */
 const fs = require("fs");
@@ -84,6 +88,27 @@ async function main() {
     chk("F2 Atomik içe aktarım: yarım anahtarlı, yinelenen key_ID'li ya da geçersiz etiketli dosya bütünüyle reddediliyor (400, hiçbir anahtar eklenmiyor); teslim edilmiş key_ID atlanıyor",
       r1 === 400 && r2 === 400 && r3 === 400 && empty && st.availableCount(ROUTE) === 1 && st.routes[ROUTE].has(fresh.key_ID) && !st.routes[ROUTE].has(good.key_ID) && st.rejectedReplayCount === 1,
       `yarım anahtar → ${r1}, yinelenen key_ID → ${r2}, geçersiz etiket → ${r3}; ret sonrası depo boş: ${empty}; teslim edilmiş + yeni → yalnız yeni eklendi (diriltme reddi ${st.rejectedReplayCount})`);
+  }
+
+  // ══ F5 ══
+  {
+    const st = new KMEKeyStore();
+    st.loadFromExport(exp(Array.from({ length: 4 }, () => entry())));
+    const ks = st.takeForMaster(ROUTE, 3, null, { master: "SAE-MASTER", slave: "SAE-ANK" });
+    const self = code(() => st.takeForSlave(ROUTE, [ks[0].key_ID], { caller: "SAE-MASTER", master: "SAE-ANK" }));
+    const other = code(() => st.takeForSlave(ROUTE, [ks[0].key_ID], { caller: "SAE-ANK", master: "SAE-OTHER" }));
+    const mixed = code(() => st.takeForSlave(ROUTE, [ks[1].key_ID, crypto.randomUUID()], { caller: "SAE-ANK", master: "SAE-MASTER" }));
+    const dupe = code(() => st.takeForSlave(ROUTE, [ks[1].key_ID, ks[1].key_ID], { caller: "SAE-ANK", master: "SAE-MASTER" }));
+    const ok = st.takeForSlave(ROUTE, ks.map((k) => k.key_ID), { caller: "ANK", master: "MASTER" });
+    chk("F5 dec_keys kimlik denetimi: master kendisi ya da yanlış master adıyla → 401; geçersiz key_ID içeren ya da yinelenen istek hiçbir anahtarı tüketmiyor (400); doğru slave hepsini alıyor",
+      self === 401 && other === 401 && mixed === 400 && dupe === 400 && ok.length === 3 && ok.every((k, i) => k.key === ks[i].key),
+      `master kendisi → ${self}, yanlış master adı → ${other}, geçerli + bilinmeyen → ${mixed}, yinelenen → ${dupe}; doğru slave (SAE- öneksiz yazımla da) → ${ok.length} anahtar, aynı baytlar`);
+  }
+  // ══ F6 ══
+  {
+    const r = spawnSync("openssl", ["x509", "-in", CA, "-noout", "-ext", "keyUsage"], { encoding: "utf8" });
+    chk("F6 Test PKI kök sertifikası keyUsage (critical, Certificate Sign, CRL Sign) taşıyor", /critical/.test(r.stdout) && /Certificate Sign/.test(r.stdout) && /CRL Sign/.test(r.stdout),
+      String(r.stdout).replace(/\s+/g, " ").trim());
   }
 
   // ══ F3 ══

@@ -73,12 +73,14 @@ fi
 EXTFILE=$(mktemp)
 if [ "$ROLE" = "server" ]; then
   cat > "$EXTFILE" <<EOF
+keyUsage = critical, digitalSignature, keyEncipherment
 extendedKeyUsage = serverAuth
 basicConstraints = CA:FALSE
 subjectAltName = DNS:${CN},DNS:localhost,IP:127.0.0.1
 EOF
 else
   cat > "$EXTFILE" <<EOF
+keyUsage = critical, digitalSignature, keyEncipherment
 extendedKeyUsage = clientAuth
 basicConstraints = CA:FALSE
 EOF

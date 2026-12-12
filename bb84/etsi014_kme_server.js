@@ -404,6 +404,8 @@ class KMEKeyStore {
     return (this.unissued[routeKey]?.length || 0) - (this.head[routeKey] || 0);
   }
 
+  static normSae(s) { return String(s).replace(/^SAE-/i, ""); }
+
   static routeKeyFromSAEPair(saeA, saeB) {
     // PhotonNet2.jsx KeyPoolBuffer.routeKey ile AYNI kural: alfabetik sıralama.
     // SAE ID'lerindeki "SAE-" ön ekini (varsa) soyarak asıl düğüm adına iner.
@@ -528,7 +530,11 @@ class KMEKeyStore {
   // Master SAE çağırır (enc_keys) — henüz kimseye verilmemiş `n` anahtarı
   // FIFO sırayla ayırır ve issuedToMaster=true işaretler. Baş-işaretçili
   // dequeue sayesinde O(n_taken) — depo boyutundan BAĞIMSIZ.
-  takeForMaster(routeKey, n, sizeBits) {
+  /**
+   * @param {{master: string, slave: string}} [parties] kimliği doğrulanmış master SAE ve yoldaki slave SAE. Verilirse anahtara
+   *   yazılır; dec_keys yalnız bu slave'e, bu master adıyla verilir (ETSI GS QKD 014 V1.1.1 §5.4: aksi hâlde 401).
+   */
+  takeForMaster(routeKey, n, sizeBits, parties = null) {
     this.expireAged(routeKey);                  // ömrü dolan anahtar hiçbir zaman teslim edilmez
     const map = this.routes[routeKey] || new Map();
     const avail = this._available(routeKey);
@@ -546,7 +552,10 @@ class KMEKeyStore {
     const ids = this._dequeue(routeKey, n);     // O(n_taken), depo boyutundan bağımsız
     const chosen = ids.map(id => map.get(id));
     const t = Date.now();
-    for (const e of chosen) { e.issuedToMaster = true; e.issuedAt = t; this.halfOpen.push({ routeKey, key_ID: e.key_ID, t }); }
+    for (const e of chosen) {
+      e.issuedToMaster = true; e.issuedAt = t; this.halfOpen.push({ routeKey, key_ID: e.key_ID, t });
+      if (parties) { e.masterSae = KMEKeyStore.normSae(parties.master); e.slaveSae = KMEKeyStore.normSae(parties.slave); }
+    }
     this.deliveredCount += chosen.length;
     return chosen.map((e) => ({ key_ID: e.key_ID, key: e.keyBuf.toString("base64") }));
   }
@@ -555,15 +564,26 @@ class KMEKeyStore {
   // HENÜZ verilmemiş anahtarları key_ID'ye göre bulur. Her iki tarafa da
   // teslim edilen anahtar, GÜVENLİK GEREĞİ depodan SİLİNİR (bir daha asla
   // servis edilemez — replay/çift-kullanım engellenir).
-  takeForSlave(routeKey, keyIds) {
+  /**
+   * @param {{caller: string, master: string}} [parties] kimliği doğrulanmış çağıran (slave) SAE ve yoldaki master SAE.
+   * Önce isteğin TÜMÜ doğrulanır, sonra teslim edilir: geçersiz bir key_ID, öncekileri yarı teslim edilmiş bırakmaz.
+   */
+  takeForSlave(routeKey, keyIds, parties = null) {
     this.expireHalfOpen();                     // süresi dolanlar önce sıfırlanıp silinir
     const map = this.routes[routeKey] || new Map();
     const results = [];
+    if (new Set(keyIds).size !== keyIds.length) throw new KMEError(400, "aynı key_ID istekte birden çok kez");
     for (const id of keyIds) {
       const entry = map.get(id);               // O(1) — eskiden O(n) findIndex
       if (!entry) throw new KMEError(400, `key_ID bulunamadı ya da yarı-açık süresi (${HALF_OPEN_TTL_MS / 1000} s) doldu (rota=${routeKey}): ${id}`);
       if (!entry.issuedToMaster) throw new KMEError(400, `key_ID henüz master SAE'ye teslim edilmemiş, slave tarafından çekilemez: ${id}`);
       if (entry.issuedToSlave) throw new KMEError(400, `key_ID DAHA ÖNCE slave SAE'ye teslim edilmiş — TEKRAR KULLANIM (replay) reddedildi: ${id}`);
+      // ETSI GS QKD 014 V1.1.1 §5.4: istekte bulunanın SAE ID'si, Get key'de bu anahtar için verilen SAE ID değilse 401.
+      if (parties && entry.slaveSae != null && (KMEKeyStore.normSae(parties.caller) !== entry.slaveSae || KMEKeyStore.normSae(parties.master) !== entry.masterSae))
+        throw new KMEError(401, `key_ID bu SAE için verilmedi (yalnız Get key'de belirtilen slave SAE, master SAE adıyla çekebilir): ${id}`);
+    }
+    for (const id of keyIds) {
+      const entry = map.get(id);
       entry.issuedToSlave = true;
       results.push({ key_ID: entry.key_ID, key: entry.keyBuf.toString("base64") });
     }
@@ -939,7 +959,7 @@ async function handleEncKeys(req, res, slaveSaeId) {
   const number = params.number ?? 1;
   if (!Number.isInteger(number) || number < 1 || number > 128) throw new KMEError(400, "'number' 1-128 aralığında bir tam sayı olmalı (max_key_per_request)");
 
-  const chosen = store.takeForMaster(routeKey, number, params.size ?? null);
+  const chosen = store.takeForMaster(routeKey, number, params.size ?? null, { master: masterSaeId, slave: slaveSaeId });
   sendJson(res, 200, { keys: chosen.map(e => ({ key_ID: e.key_ID, key: e.key })) });
 }
 
@@ -961,7 +981,7 @@ async function handleDecKeys(req, res, masterSaeId) {
     keyIds = [single];
   }
 
-  const chosen = store.takeForSlave(routeKey, keyIds);
+  const chosen = store.takeForSlave(routeKey, keyIds, { caller: slaveSaeId, master: masterSaeId });
   sendJson(res, 200, { keys: chosen.map(e => ({ key_ID: e.key_ID, key: e.key })) });
 }
 

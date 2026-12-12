@@ -56,7 +56,9 @@ function ensureTestPki() {
   const pki = "/tmp/pki", reqs = path.join(pki, "reqs"), tools = path.join(BB84, "pki_tools");
   const need = [["server", "localhost"], ["client", "SAE-MASTER"], ["client", "SAE-ANK"], ["client", "SAE-IBM-QNET"]];
   const valid = (f) => { try { execFileSync("openssl", ["x509", "-in", f, "-noout", "-checkend", "3600"], { stdio: "ignore" }); return true; } catch (_) { return false; } };
-  const ok = fs.existsSync(path.join(pki, "ca-cert.pem")) && valid(path.join(pki, "ca-cert.pem")) && need.every(([, cn]) => valid(path.join(reqs, `${cn}-cert.pem`)));
+  // keyUsage'sız eski test CA'sı (pki_tools 2026-12 öncesi) katı X.509 doğrulayan istemcilerce reddedilir → yeniden üret
+  const hasKu = (f) => { try { return /Certificate Sign/.test(execFileSync("openssl", ["x509", "-in", f, "-noout", "-ext", "keyUsage"], { encoding: "utf8" })); } catch (_) { return false; } };
+  const ok = fs.existsSync(path.join(pki, "ca-cert.pem")) && valid(path.join(pki, "ca-cert.pem")) && hasKu(path.join(pki, "ca-cert.pem")) && need.every(([, cn]) => valid(path.join(reqs, `${cn}-cert.pem`)));
   if (ok) return "mevcut (geçerli)";
   fs.rmSync(pki, { recursive: true, force: true });
   execFileSync("bash", [path.join(tools, "ca_init.sh"), pki], { stdio: "ignore" });
