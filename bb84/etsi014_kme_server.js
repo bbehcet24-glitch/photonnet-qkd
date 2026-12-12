@@ -144,6 +144,14 @@
  *                                    silinmiş bir key_ID yeniden gelirse diriltilmez.
  *                                    Kayıtta isteğe bağlı source etiketi (ör. leo-pass,
  *                                    fiber): /status stored_by_source.
+ *   --retired-max=<n>             → diriltme korumasının hatırladığı key_ID sayısı (100–10⁸,
+ *                                    vars. 200000; bellek ~n × 100 B). Dolunca en eski iz
+ *                                    düşer ve su seviyesi yükselir: producedAtMs'i ondan yeni
+ *                                    olmayan ya da producedAtMs'siz kayıt alınmaz. Ömür
+ *                                    (--key-max-age-s) verilmişse izler ömür + 60 s sonra silinir.
+ *   --retired-state=<dosya>       → yeniden başlatmaya karşı: içe aktarılan en yeni üretim anı
+ *                                    anahtarlar havuza girmeden önce yazılır, başlangıçta su
+ *                                    seviyesi olur (öncekiler ve producedAtMs'siz kayıt alınmaz).
  *   --key-max-age-s=<s>           → kullanılmamış anahtar ömrü (0,1–604800 s). Kayıttaki
  *                                    producedAtMs'ten (yoksa geliş anından) bu süre
  *                                    geçen anahtar sıfırlanıp silinir, teslim edilmez;
@@ -224,6 +232,25 @@ const MAX_KEY_COUNT = (() => {
   if (!Number.isInteger(v) || v < 1 || v > 1e7) throw new Error(`--max-key-count 1–10000000 aralığında bir tamsayı olmalı (alınan: ${args["max-key-count"]})`);
   return v;
 })();
+// EMEKLİ key_ID KÜMESİ SINIRI (diriltme koruması). Teslim edilen/silinen her key_ID hatırlanır ki yeniden gelirse diriltilmesin.
+// Sınırsız tutulursa uzun ömürlü bir KME'de bellek kademeli büyür (~100 B/key_ID; 100 kb/s fiber besleme ve 256 bitlik anahtarla
+// günde ~3,4·10⁷ key_ID). İki sağlam (sound) sınır:
+//   1) --key-max-age-s verilmişse, producedAtMs'li bir kaydın emekli izi, ömrü + 60 s saat payı dolunca silinir: aynı kayıt
+//      yeniden gelirse içe aktarmada zaten ömrü dolmuş sayılır ve teslim edilmez.
+//   2) --retired-max (varsayılan 200000): küme dolunca en eski iz düşürülür ve bir SU SEVİYESİ (watermark) yükselir: o andan
+//      sonra producedAtMs'i su seviyesinden yeni OLMAYAN ve producedAtMs'siz kayıtlar içe aktarılmaz (atlanır, sayılır).
+//      Düşürülen izlerin hepsi su seviyesinin altında kaldığından hiçbiri diriltilemez. Bedel: sırasız ya da zaman damgasız
+//      üretici o noktadan sonra reddedilir (fail-closed). Bellek bandı: --retired-max × ~100 B.
+//   --retired-state=<dosya> (isteğe bağlı) yeniden başlatmaya karşı: içe aktarılan en yeni üretim anı dosyaya, anahtarlar havuza
+//      girmeden ÖNCE (eşzamanlı, atomik rename) yazılır; başlangıçta su seviyesi olarak okunur. Bellekteki havuz yeniden
+//      başlatmada zaten kaybolduğu için, daha önce içe aktarılmış her şeyi reddetmek doğru ve sağlamdır.
+const RETIRED_MAX = (() => {
+  if (args["retired-max"] == null) return 200000;
+  const v = Number(args["retired-max"]);
+  if (!Number.isInteger(v) || v < 100 || v > 1e8) throw new Error(`--retired-max 100–100000000 aralığında bir tamsayı olmalı (alınan: ${args["retired-max"]})`);
+  return v;
+})();
+const RETIRED_STATE = args["retired-state"] || null;
 let MTLS_ENABLED = false; // --cert/--key/--ca üçü birlikte verildiğinde true olur (bkz. sunucu başlatma bloğu, aşağıda)
 
 // ── Anahtar Deposu (KME'nin yerel belleği) ────────────────────────
@@ -236,9 +263,17 @@ class KMEKeyStore {
     this.droppedCapacityCount = 0; // kapasite aşıldığı için en eskiden düşürülen anahtar sayısı
     this.rejectedReplayCount = 0;  // daha önce teslim edilmiş/sıfırlanmış key_ID'yi yeniden içe aktarma girişimi (atlandı)
     this.rejectedFiles = 0;        // doğrulamadan geçemeyen içe aktarım (dosyanın TAMAMI reddedildi)
-    // Emekli key_ID'ler: teslim edilip silinen, süresi dolan ya da düşürülen her anahtar. Aynı key_ID yeniden gelirse
-    // (üreticinin tekrar göndermesi, eski bir dosyanın yeniden bırakılması) diriltilmez — çift teslim olmaz.
-    this.retired = new Set();
+    // Emekli key_ID'ler: teslim edilip silinen, süresi dolan ya da düşürülen her anahtar → bornAt (producedAtMs'li ise pozitif,
+    // değilse negatif işaretli). Aynı key_ID yeniden gelirse (üreticinin tekrar göndermesi, eski bir dosyanın yeniden bırakılması)
+    // diriltilmez. Sınırı ve su seviyesi: sunucu başındaki RETIRED_MAX açıklaması.
+    this.retired = new Map();
+    this.retiredMax = opts.retiredMax == null ? Infinity : opts.retiredMax;
+    this.watermarkMs = opts.watermarkMs == null ? null : opts.watermarkMs; // bu ana kadar (dahil) üretilmiş kayıt alınmaz
+    this.requireProducedAt = opts.watermarkMs != null;                       // su seviyesi varsa producedAtMs zorunlu
+    this.onBeforeImport = typeof opts.onBeforeImport === "function" ? opts.onBeforeImport : null; // (enYeniÜretimAnı) → eşzamanlı kalıcılaştırma
+    this.retiredEvictedCount = 0;  // küme sınırı yüzünden düşürülen iz sayısı
+    this.retiredPrunedCount = 0;   // ömür penceresi dolduğu için silinen iz sayısı
+    this.rejectedWatermarkCount = 0; // su seviyesi yüzünden alınmayan kayıt sayısı
     // DURUM ŞİŞİRMESİ DÜZELTMESİ (state_poisoning_drill.js buldu).
     // Önceki tasarım rota deposunu DÜZ DİZİ tutuyordu; her dec_keys iki
     // kez `findIndex` (O(n)) + `splice` (O(n)) yapıyordu. Yarı-açık el
@@ -292,8 +327,28 @@ class KMEKeyStore {
   }
   // Anahtar baytları bir Buffer'da tutulur ve silinirken sıfırlanır (fill(0)). Sınır: yanıt için üretilen base64
   // dizgisi ve içe aktarılan JSON'un dizgileri JavaScript'te yerinde silinemez; çöp toplanana kadar bellekte kalır.
+  /** Emekli iz ekle; küme sınırı aşılırsa en eskiyi düşür ve su seviyesini yükselt. */
+  _retire(entry) {
+    const id = Buffer.from(entry.key_ID, "latin1").toString("latin1"); // düz kopya: içe aktarılan JSON metnine bağlı kalmasın
+    this.retired.set(id, entry.producedAtMs != null ? entry.bornAt : -entry.bornAt);
+    while (this.retired.size > this.retiredMax) {
+      const [oldId, v] = this.retired.entries().next().value;
+      this.retired.delete(oldId);
+      this.retiredEvictedCount++;
+      this.watermarkMs = Math.max(this.watermarkMs == null ? -Infinity : this.watermarkMs, Math.abs(v));
+      this.requireProducedAt = true;
+    }
+  }
+  /** Ömür penceresi dolan (producedAtMs'li) emekli izleri siler. O(küme); yalnız periyodik süpürmede çağrılır. */
+  pruneRetired(now = Date.now()) {
+    if (this.keyMaxAgeMs == null) return 0;
+    let n = 0;
+    for (const [id, v] of this.retired) if (v > 0 && now - v >= this.keyMaxAgeMs + 60000) { this.retired.delete(id); n++; }
+    this.retiredPrunedCount += n;
+    return n;
+  }
   _zeroizeAndDelete(map, entry) {
-    this.retired.add(entry.key_ID);
+    this._retire(entry);
     if (entry.keyBuf) entry.keyBuf.fill(0);
     entry.keyBuf = null;
     map.delete(entry.key_ID);
@@ -403,6 +458,12 @@ class KMEKeyStore {
         seen.add(e.key_ID);
       }
     }
+    // Yeniden başlatma kaydı (--retired-state): eklenecek en yeni üretim anı, anahtarlar havuza girmeden ÖNCE yazılır
+    if (this.onBeforeImport) {
+      let newest = -Infinity;
+      for (const entries of Object.values(exportObj.routes)) for (const e of entries || []) if (e.producedAtMs != null) newest = Math.max(newest, e.producedAtMs);
+      if (newest > -Infinity) this.onBeforeImport(newest);
+    }
     for (const [routeKey, entries] of Object.entries(exportObj.routes)) {
       if (!merge || !this.routes[routeKey]) {
         this.routes[routeKey] = new Map(); this.unissued[routeKey] = []; this.head[routeKey] = 0;
@@ -411,6 +472,9 @@ class KMEKeyStore {
       for (const e of entries || []) {
         if (map.has(e.key_ID)) continue;          // var olan durumu KORU (merge)
         if (this.retired.has(e.key_ID)) { this.rejectedReplayCount++; continue; } // teslim edilmiş/silinmiş anahtar diriltilmez
+        if ((this.requireProducedAt && e.producedAtMs == null) || (this.watermarkMs != null && e.producedAtMs != null && e.producedAtMs <= this.watermarkMs)) {
+          this.rejectedWatermarkCount++; continue; // izi düşürülmüş olabilecek eski kayıt: alınmaz (fail-closed)
+        }
         this._add(routeKey, {
           key_ID: e.key_ID, key: e.key, sizeBits: e.sizeBits, blockIndex: e.blockIndex,
           issuedToMaster: false, issuedToSlave: false, ...(e.producedAtMs != null ? { producedAtMs: e.producedAtMs } : {}),
@@ -519,10 +583,23 @@ class KMEError extends Error {
   constructor(statusCode, message) { super(message); this.statusCode = statusCode; }
 }
 
-const store = new KMEKeyStore({ keyMaxAgeMs: KEY_MAX_AGE_MS, maxKeyCount: MAX_KEY_COUNT });
+let retiredStateMs = null;
+if (RETIRED_STATE) {
+  try { const j = JSON.parse(fs.readFileSync(RETIRED_STATE, "utf8")); if (Number.isFinite(j.importedUpToMs)) retiredStateMs = j.importedUpToMs; }
+  catch (e) { if (e.code !== "ENOENT") throw new Error(`--retired-state okunamadı (${RETIRED_STATE}): ${e.message}`); }
+}
+function persistImportedUpTo(ms) { // eşzamanlı, atomik (tmp + rename): anahtarlar havuza girmeden önce diskte
+  if (retiredStateMs != null && ms <= retiredStateMs) return;
+  const tmp = `${RETIRED_STATE}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify({ importedUpToMs: ms, savedAt: Date.now() }), { mode: 0o600 });
+  fs.renameSync(tmp, RETIRED_STATE);
+  retiredStateMs = ms;
+}
+const store = new KMEKeyStore({ keyMaxAgeMs: KEY_MAX_AGE_MS, maxKeyCount: MAX_KEY_COUNT, retiredMax: RETIRED_MAX,
+  watermarkMs: retiredStateMs, onBeforeImport: RETIRED_STATE ? persistImportedUpTo : null });
 // Yarı-açık TTL süpürmesi: isteklerden bağımsız da çalışır (unref: süreci açık tutmaz).
 setInterval(() => store.expireHalfOpen(), Math.max(250, Math.min(5000, HALF_OPEN_TTL_MS / 4))).unref();
-if (KEY_MAX_AGE_MS != null) setInterval(() => store.expireAged(), Math.max(100, Math.min(5000, KEY_MAX_AGE_MS / 10))).unref();
+if (KEY_MAX_AGE_MS != null) setInterval(() => { store.expireAged(); store.pruneRetired(); }, Math.max(100, Math.min(5000, KEY_MAX_AGE_MS / 10))).unref();
 
 if (args["seed-demo"]) {
   store.seedDemo("ANK-IST", 5, DEFAULT_KEY_SIZE_BITS);
@@ -834,6 +911,12 @@ async function handleStatus(req, res, counterpartSaeId) {
       dropped_capacity_count: store.droppedCapacityCount,
       rejected_replay_count: store.rejectedReplayCount,
       rejected_import_count: store.rejectedFiles,
+      retired_ids: store.retired.size,
+      retired_max: RETIRED_MAX,
+      retired_evicted_count: store.retiredEvictedCount,
+      retired_pruned_count: store.retiredPrunedCount,
+      import_watermark_ms: store.watermarkMs,
+      rejected_watermark_count: store.rejectedWatermarkCount,
       stored_by_source: store.storedBySource(routeKey),
     },
   });
