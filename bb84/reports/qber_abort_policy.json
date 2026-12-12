@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:51:53.971Z",
+  "generatedAt": "2026-12-12T22:56:37.260Z",
   "checks": [
     {
       "name": "Q1 ℓ = 0 uçurumu çekirdeğin formülünden: çekirdeğin tek-parametreli n=k kısayolu (secureKeyLength) n = 10⁶'da %9,59 veriyor (detector_recalibration raporuyla aynı); politika iki-parametreli Serfling μ kullanıyor, aynı n = k'da %9,50 (daha muhafazakâr); blok boyuyla tekdüze artıyor; hepsi %11'in altında",

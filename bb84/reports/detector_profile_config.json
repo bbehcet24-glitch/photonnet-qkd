@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:47:12.196Z",
+  "generatedAt": "2026-12-12T22:51:32.165Z",
   "checks": [
     {
       "name": "P1 Şema fail-closed: 14 bozuk yapılandırmanın hepsi JS çekirdeğinde (TypeError/RangeError) VE Python HAL'de (DetectorConfigError) reddediliyor; depodaki config.json kabul ediliyor",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:46:27.238Z",
+  "generatedAt": "2026-12-12T22:50:46.019Z",
   "checks": [
     {
       "name": "G1 ε birleştirme: 31 atlamada atlama başına ε = hedef/31, uçtan uca ε tek atlamayla aynı; bölmeden 31 katı",
@@ -9,7 +9,7 @@
     {
       "name": "G2 Her atlama Q + μ'yü raporluyor; μ, atlamanın ε_PE'sinin en çok M değerlendirmeye bölünmüş payıyla (birleşim sınırı); değerlendirme sayısı ≤ M",
       "ok": true,
-      "detail": "M = 16, değerlendirme başına ε_PE 2.02e-13; atlama başına değerlendirme 2–3; en büyük Q_test %1.92, en büyük Q + μ %22.6, en küçük ℓ 119 bit"
+      "detail": "M = 16, değerlendirme başına ε_PE 2.02e-13; atlama başına değerlendirme 2–3; en büyük Q_test %1.98, en büyük Q + μ %22.8, en küçük ℓ 119 bit"
     },
     {
       "name": "G3 Gerçek QBER %12, ölçüm %11'in altına düşse bile ℓ = 0 (5 × 20 000 binom çekilişi)",

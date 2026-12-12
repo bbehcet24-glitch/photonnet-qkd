@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:55:01.098Z",
+  "generatedAt": "2026-12-12T23:00:10.224Z",
   "checks": [
     {
       "name": "F1 Kapasite 100: 60 + 60 anahtarda en eski 20 sıfırlanıp düşürülüyor, kalan 100 FIFO veriliyor; düşürülen key_ID yeniden gelince diriltilmiyor",
@@ -49,6 +49,12 @@
         "dropped_capacity_count": 0,
         "rejected_replay_count": 0,
         "rejected_import_count": 0,
+        "retired_ids": 0,
+        "retired_max": 200000,
+        "retired_evicted_count": 0,
+        "retired_pruned_count": 0,
+        "import_watermark_ms": null,
+        "rejected_watermark_count": 0,
         "stored_by_source": {}
       }
     },
@@ -66,6 +72,12 @@
         "dropped_capacity_count": 0,
         "rejected_replay_count": 0,
         "rejected_import_count": 0,
+        "retired_ids": 0,
+        "retired_max": 200000,
+        "retired_evicted_count": 0,
+        "retired_pruned_count": 0,
+        "import_watermark_ms": null,
+        "rejected_watermark_count": 0,
         "stored_by_source": {
           "leo-pass": 30
         }
@@ -85,6 +97,12 @@
         "dropped_capacity_count": 16,
         "rejected_replay_count": 0,
         "rejected_import_count": 0,
+        "retired_ids": 17,
+        "retired_max": 200000,
+        "retired_evicted_count": 0,
+        "retired_pruned_count": 0,
+        "import_watermark_ms": null,
+        "rejected_watermark_count": 0,
         "stored_by_source": {
           "leo-pass": 13,
           "fiber": 27

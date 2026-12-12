@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:55:10.884Z",
+  "generatedAt": "2026-12-12T23:00:26.783Z",
   "checks": [
     {
       "name": "L1 fiber: mesafe arttıkça verim ZARİFÇE sıfıra iniyor (çökme yok)",
@@ -34,7 +34,7 @@
     {
       "name": "L7 KME: ölçekte churn O(1) (depo boyutundan bağımsız), bellek sınırlı, replay reddi tam",
       "ok": true,
-      "detail": "n=5000: 7.2μs/op, kalan 1000, replay 4000/4000 · n=20000: 6.6μs/op, kalan 16000, replay 4000/4000 · n=80000: 6.82μs/op, kalan 76000, replay 4000/4000 — churn süresi depo boyutundan bağımsız (en büyük/küçük ×1.09), her replay reddedildi, tüketilen anahtar bellekten silindi (depo sınırlı)"
+      "detail": "n=5000: 9.44μs/op, kalan 1000, replay 4000/4000 · n=20000: 7.01μs/op, kalan 16000, replay 4000/4000 · n=80000: 7.41μs/op, kalan 76000, replay 4000/4000 — churn süresi depo boyutundan bağımsız (en büyük/küçük ×1.35), her replay reddedildi, tüketilen anahtar bellekten silindi (depo sınırlı)"
     },
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 kampanya boyunca değişmedi",
@@ -308,7 +308,7 @@
       {
         "seeded": 5000,
         "churnOps": 4000,
-        "usPerChurn": 7.2,
+        "usPerChurn": 9.44,
         "finalStoreSize": 1000,
         "destroyed": 4000,
         "replayRejected": 4000
@@ -316,7 +316,7 @@
       {
         "seeded": 20000,
         "churnOps": 4000,
-        "usPerChurn": 6.6,
+        "usPerChurn": 7.01,
         "finalStoreSize": 16000,
         "destroyed": 4000,
         "replayRejected": 4000
@@ -324,13 +324,13 @@
       {
         "seeded": 80000,
         "churnOps": 4000,
-        "usPerChurn": 6.82,
+        "usPerChurn": 7.41,
         "finalStoreSize": 76000,
         "destroyed": 4000,
         "replayRejected": 4000
       }
     ],
-    "usSpread": 1.09
+    "usSpread": 1.35
   },
   "coreIntegrity": {
     "sha256Before": "99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef",

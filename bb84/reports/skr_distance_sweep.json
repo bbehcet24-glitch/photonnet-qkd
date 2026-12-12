@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:52:26.338Z",
+  "generatedAt": "2026-12-12T22:57:17.517Z",
   "assumptions": {
     "pulseRateHz": 1000000000,
     "lossDbPerKm": 0.2,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:47:35.446Z",
+  "generatedAt": "2026-12-12T22:51:53.607Z",
   "checks": [
     {
       "name": "(A) TEMEL SIFIRLAMA: 30 gün dolunca epochLocalCount 0'a ÇEKİLİR (yeni kayıt EKLENDİKTEN sonraki değeriyle), epochIndex artar, lifetimeCount (BigInt) İKİSİNİN TOPLAMINI korur",

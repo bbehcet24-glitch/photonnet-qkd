@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T21:54:50.615Z",
+  "generatedAt": "2026-12-12T22:59:53.778Z",
   "checks": [
     {
       "name": "H1 Yarış penceresi zorlandı: enc_keys 200 → kapı slave (KDK) için kapandı → dec_keys 503 (kalkan kapısı) — canlı testteki L8 kaydının birebir aynısı, her koşuda",
@@ -19,7 +19,7 @@
     {
       "name": "H4 Aynı key_ID'lerle üçüncü dec_keys reddediliyor (tamamlanan anahtar silindi, replay yok)",
       "ok": true,
-      "detail": "dec 400: key_ID bulunamadı ya da yarı-açık süresi (300 s) doldu (rota=KDK-MSL): c4cdf2d7-fd2c-401a-"
+      "detail": "dec 400: key_ID bulunamadı ya da yarı-açık süresi (300 s) doldu (rota=KDK-MSL): 401df6b5-7b37-4774-"
     },
     {
       "name": "H5 Düzeltilmiş L8 sınıflandırıcısı 14 durumda beklenen kararı veriyor: kanıtla eşleşen red (slave-kapalı / master-bayat / taşıma) + ertelenmiş tamamlama geçer; kanıtsız red, uyumsuz bayt, sızıntılı köken, tekrar, kayıtsız anahtar, hiç tamamlanmayan yarı-açık kalır",
@@ -42,7 +42,7 @@
     "dec2Status": 200,
     "deferredBytesMatch": true,
     "dec3Status": 400,
-    "dec3Msg": "key_ID bulunamadı ya da yarı-açık süresi (300 s) doldu (rota=KDK-MSL): c4cdf2d7-fd2c-401a-801d-05fe1b22afe9"
+    "dec3Msg": "key_ID bulunamadı ya da yarı-açık süresi (300 s) doldu (rota=KDK-MSL): 401df6b5-7b37-4774-826e-3284204365c6"
   },
   "classifier": [
     {
