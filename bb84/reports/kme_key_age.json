@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-12-12T20:44:08.889Z",
+  "checks": [
+    {
+      "name": "A1 Ömrü dolan kullanılmamış anahtar sıfırlanıp siliniyor ve teslim edilmiyor; ömrü dolmuş gelen içe aktarmada siliniyor; yarı-açık anahtar etkilenmiyor; politika yoksa eski davranış; gelecekteki producedAtMs reddediliyor",
+      "ok": true,
+      "detail": "içe aktarmada silinen 1; 1000 ms'de kalan 0, enc → 503, Buffer'lar sıfır: true, ömrü dolan toplam 3; yarı-açık dec → 200; politikasız eski anahtar teslim: true; +120 s → 400, +30 s → kabul"
+    },
+    {
+      "name": "A2 Gerçek KMEKeyStore, LEO B senaryosu (7 gün): 0,9·D* ömür 24 sa ile açlık yok; aynı talep ömür 12 sa ile aç; 1,1·D* ömürsüz de aç",
+      "ok": true,
+      "detail": "D* = 6.23 b/s (2102 anahtar/gün, 2 geçiş) · 0.9·D*, ömür yok: 0/11351 istek 503 (%0.0), ömrü dolan 0 · 0.9·D*, ömür 24 sa: 0/11351 istek 503 (%0.0), ömrü dolan 1138 · 0.9·D*, ömür 12 sa: 4934/11351 istek 503 (%43.5), ömrü dolan 7228 · 1.1·D*, ömür yok: 1261/13873 istek 503 (%9.1), ömrü dolan 0"
+    },
+    {
+      "name": "A3 Gerçek süreç (mTLS, gelen kutusu, ömür 3 s): boş → 503; çalışırken bırakılan anahtar görünür ve teslim edilir; ömrü dolmuş gelen hemen silinir; 3 s sonra kalanlar silinir → 503; sayaçlar durum uç noktasında",
+      "ok": true,
+      "detail": "başta 0 (enc → 503); bırakılan 4 → 4, enc → 200, dec → 200; ömrü dolmuş 2 → kalan 3, silinen 2; 3 s sonra 0, enc → 503, silinen toplam 5, key_max_age_s 3"
+    },
+    {
+      "name": "A4 Geçersiz anahtar ömrü (0) ile sunucu başlamıyor (fail-closed)",
+      "ok": true,
+      "detail": "çıkış 1;   if (!Number.isFinite(v) || v < 0.1 || v > 604800) throw new Error(`--key-max-age-s 0,1–604800 aralığında olmalı (alınan: ${args[\"key-max-age-s\"]})`);"
+    }
+  ],
+  "a2": {
+    "passes": [
+      {
+        "at": 147,
+        "keys": 1605
+      },
+      {
+        "at": 5802.144369061166,
+        "keys": 497
+      }
+    ],
+    "keysPerDay": 2102,
+    "dStarBps": 6.228148148148148,
+    "runs": [
+      {
+        "mult": 0.9,
+        "maxAgeH": null,
+        "req": 11351,
+        "miss": 0,
+        "missFrac": 0,
+        "expired": 0
+      },
+      {
+        "mult": 0.9,
+        "maxAgeH": 24,
+        "req": 11351,
+        "miss": 0,
+        "missFrac": 0,
+        "expired": 1138
+      },
+      {
+        "mult": 0.9,
+        "maxAgeH": 12,
+        "req": 11351,
+        "miss": 4934,
+        "missFrac": 0.4346753589992071,
+        "expired": 7228
+      },
+      {
+        "mult": 1.1,
+        "maxAgeH": null,
+        "req": 13873,
+        "miss": 1261,
+        "missFrac": 0.09089598500684784,
+        "expired": 0
+      }
+    ]
+  },
+  "passed": 4,
+  "total": 4
+}

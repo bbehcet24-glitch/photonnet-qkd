@@ -34,7 +34,7 @@ const SEQUENTIAL = new Set([
   "chaos_client_lib_timeout_test.js", "chaos_kme_ocsp_tmpdir_leak_test.js", "chaos_kme_oversized_body_test.js",
   "chaos_mtls_handshake_qrng_sync_test.js", "chaos_qrng_hardware_bridge_test.js", "etsi014_client_lib_test.js",
   "etsi014_interop_test.js", "qkd_secure_channel_test.js", "qukaydee_realistic_test.js", "multinode_shielding_testbed.js",
-  "kme_half_open_gate_test.js", "ocsp_cache_staleness_test.js", "e2e_qkd_kme_tls_test.js", "kme_lifecycle_test.js",
+  "kme_half_open_gate_test.js", "ocsp_cache_staleness_test.js", "e2e_qkd_kme_tls_test.js", "kme_lifecycle_test.js", "kme_key_age_test.js",
   "async_sync_drill.js", "fidelity_collapse_drill.js", "landauer_choke_drill.js", "layer_stress_campaign.js",
   "odls_optimization_drill.js", "resonance_drill.js", "safety_margin_drill.js", "state_poisoning_drill.js",
 ]);

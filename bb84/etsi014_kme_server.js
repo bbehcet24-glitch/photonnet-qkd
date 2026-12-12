@@ -135,6 +135,13 @@
  *                                    Dizine yazabilen herkes anahtar enjekte
  *                                    edebilir — --keystore dosyasıyla AYNI güven
  *                                    sınırı (tmpfs + yalnız KME kullanıcısı).
+ *   --key-max-age-s=<s>           → kullanılmamış anahtar ömrü (0,1–604800 s). Kayıttaki
+ *                                    producedAtMs'ten (yoksa geliş anından) bu süre
+ *                                    geçen anahtar sıfırlanıp silinir, teslim edilmez;
+ *                                    /status: key_max_age_s, expired_aged_count.
+ *                                    Verilmezse ömür sınırsız (eski davranış). LEO
+ *                                    kesiminde geçişler arası boşluktan uzun olmalı
+ *                                    (docs/LEO_STRESS_MATRIX.md K3).
  *
  * KULLANIM (hızlı yerel demo, --seed-demo, düz HTTP, iptal YOK):
  *   node etsi014_kme_server.js --seed-demo
@@ -188,13 +195,24 @@ const HALF_OPEN_TTL_MS = (() => {
   if (!Number.isFinite(v) || v < 1 || v > 86400) throw new Error(`--half-open-ttl-s 1–86400 aralığında olmalı (alınan: ${args["half-open-ttl-s"]})`);
   return Math.round(v * 1000);
 })();
+// ANAHTAR YAŞI (KULLANILMAMIŞ anahtar ömrü). Verilirse master'a hiç verilmemiş bir anahtar, üretim anından (kayıttaki
+// producedAtMs; yoksa KME'ye geliş anı) bu süre geçince sıfırlanıp silinir ve hiçbir zaman teslim edilmez. Varsayılan YOK
+// (eski davranış). LEO uydu kesiminde anahtarlar geçişler arasında ~22 saat bekleyebilir (docs/LEO_STRESS_MATRIX.md K3):
+// ömür bu boşluktan kısaysa talep arzın altında olsa bile havuz aç kalır. --key-max-age-s 0,1–604800 (7 gün).
+const KEY_MAX_AGE_MS = (() => {
+  if (args["key-max-age-s"] == null) return null;
+  const v = Number(args["key-max-age-s"]);
+  if (!Number.isFinite(v) || v < 0.1 || v > 604800) throw new Error(`--key-max-age-s 0,1–604800 aralığında olmalı (alınan: ${args["key-max-age-s"]})`);
+  return Math.round(v * 1000);
+})();
 let MTLS_ENABLED = false; // --cert/--key/--ca üçü birlikte verildiğinde true olur (bkz. sunucu başlatma bloğu, aşağıda)
 
 // ── Anahtar Deposu (KME'nin yerel belleği) ────────────────────────
 // routeKey ("A-B", sıralı) -> [{key_ID, key(base64), sizeBits, blockIndex,
 //                               issuedToMaster:bool, issuedToSlave:bool}]
 class KMEKeyStore {
-  constructor() {
+  /** @param {{keyMaxAgeMs?: number|null}} [opts] keyMaxAgeMs: kullanılmamış anahtar ömrü (ms); null = sınırsız (eski davranış) */
+  constructor(opts = {}) {
     // DURUM ŞİŞİRMESİ DÜZELTMESİ (state_poisoning_drill.js buldu).
     // Önceki tasarım rota deposunu DÜZ DİZİ tutuyordu; her dec_keys iki
     // kez `findIndex` (O(n)) + `splice` (O(n)) yapıyordu. Yarı-açık el
@@ -222,6 +240,29 @@ class KMEKeyStore {
     this.expiredCount = 0;   // TTL'i dolan yarı-açık anahtar sayısı
     this.halfOpen = [];      // [{routeKey, key_ID, t}] master'a veriliş sırasıyla (zaman monoton → baştan süpürülür)
     this.halfOpenHead = 0;
+    this.keyMaxAgeMs = opts.keyMaxAgeMs == null ? null : opts.keyMaxAgeMs;
+    this.expiredAgedCount = 0; // ömrü dolup hiç teslim edilmeden sıfırlanan anahtar sayısı
+  }
+  /**
+   * Ömrü dolan KULLANILMAMIŞ anahtarları sıfırlar ve siler (yalnız keyMaxAgeMs verilmişse). Rotanın kuyruğu baştan sona
+   * taranır ve sıkıştırılır: O(rotadaki kullanılmamış anahtar). Anahtarlar üretim sırasıyla gelmeyebilir (farklı geçişler),
+   * bu yüzden yalnız baştan değil tümü taranır. Döner: bu çağrıda silinen sayı.
+   */
+  expireAged(routeKey = null, now = Date.now()) {
+    if (this.keyMaxAgeMs == null) return 0;
+    let n = 0;
+    for (const rk of routeKey == null ? Object.keys(this.unissued) : [routeKey]) {
+      const q = this.unissued[rk], map = this.routes[rk];
+      if (!q || !map) continue;
+      const keep = [];
+      for (let i = this.head[rk] || 0; i < q.length; i++) {
+        const e = map.get(q[i]);
+        if (!e) continue;
+        if (now - e.bornAt >= this.keyMaxAgeMs) { this._zeroizeAndDelete(map, e); this.expiredAgedCount++; n++; } else keep.push(q[i]);
+      }
+      this.unissued[rk] = keep; this.head[rk] = 0;
+    }
+    return n;
   }
   // Anahtar baytları bir Buffer'da tutulur ve silinirken sıfırlanır (fill(0)). Sınır: yanıt için üretilen base64
   // dizgisi ve içe aktarılan JSON'un dizgileri JavaScript'te yerinde silinemez; çöp toplanana kadar bellekte kalır.
@@ -251,6 +292,12 @@ class KMEKeyStore {
   }
   _add(routeKey, entry) {
     if (typeof entry.key !== "string") throw new KMEError(400, `içe aktarılan anahtar kaydı geçersiz (key base64 dizgi olmalı): ${entry.key_ID}`);
+    // Üretim anı: kayıttaki producedAtMs (ör. LEO geçişinin gizlilik yükseltmesi) — yoksa KME'ye geliş anı. Gelecekte
+    // (60 s'den fazla saat kayması) bir zaman ömrü uzatırdı: reddedilir.
+    const now = Date.now();
+    if (entry.producedAtMs != null && !(Number.isFinite(entry.producedAtMs) && entry.producedAtMs <= now + 60000))
+      throw new KMEError(400, `içe aktarılan anahtar kaydının producedAtMs değeri geçersiz ya da gelecekte: ${entry.key_ID}`);
+    entry.bornAt = entry.producedAtMs != null ? entry.producedAtMs : now;
     entry.keyBuf = Buffer.from(entry.key, "base64"); delete entry.key;
     // Uyumluluk: depoyu içeriden okuyan araçlar (ör. async_sync_drill) entry.key'i base64 olarak görmeye devam eder;
     // her okuma Buffer'dan yeni bir dizgi üretir, sıfırlandıktan sonra null döner.
@@ -316,10 +363,11 @@ class KMEKeyStore {
         if (map.has(e.key_ID)) continue;          // var olan durumu KORU (merge)
         this._add(routeKey, {
           key_ID: e.key_ID, key: e.key, sizeBits: e.sizeBits, blockIndex: e.blockIndex,
-          issuedToMaster: false, issuedToSlave: false,
+          issuedToMaster: false, issuedToSlave: false, ...(e.producedAtMs != null ? { producedAtMs: e.producedAtMs } : {}),
         });
       }
     }
+    this.expireAged();   // ömrü zaten dolmuş olarak gelenler hemen silinir
   }
 
   seedDemo(routeKey = "ANK-IST", count = 5, sizeBits = DEFAULT_KEY_SIZE_BITS) {
@@ -337,7 +385,8 @@ class KMEKeyStore {
   }
 
   availableCount(routeKey) {
-    // Baş-işaretçili bakımlı sayaç — O(1).
+    // Baş-işaretçili bakımlı sayaç — O(1). Ömür politikası verilmişse önce rota süpürülür (O(rota)).
+    this.expireAged(routeKey);
     return this._available(routeKey);
   }
 
@@ -345,6 +394,7 @@ class KMEKeyStore {
   // FIFO sırayla ayırır ve issuedToMaster=true işaretler. Baş-işaretçili
   // dequeue sayesinde O(n_taken) — depo boyutundan BAĞIMSIZ.
   takeForMaster(routeKey, n, sizeBits) {
+    this.expireAged(routeKey);                  // ömrü dolan anahtar hiçbir zaman teslim edilmez
     const map = this.routes[routeKey] || new Map();
     const avail = this._available(routeKey);
     if (sizeBits != null && avail > 0) {
@@ -356,7 +406,7 @@ class KMEKeyStore {
       }
     }
     if (avail < n) {
-      throw new KMEError(503, `Yetersiz anahtar stoku: istenen=${n}, mevcut=${avail} (rota=${routeKey}) — PhotonNet tarayıcısında daha fazla blok tamamlanmasını bekleyin ve KME deposunu yeniden dışa aktarın`);
+      throw new KMEError(503, `Yetersiz anahtar stoku: istenen=${n}, mevcut=${avail} (rota=${routeKey})${this.keyMaxAgeMs != null ? ` [anahtar ömrü ${this.keyMaxAgeMs / 1000} s; ömrü dolan ${this.expiredAgedCount}]` : ""} — PhotonNet tarayıcısında daha fazla blok tamamlanmasını bekleyin ve KME deposunu yeniden dışa aktarın`);
     }
     const ids = this._dequeue(routeKey, n);     // O(n_taken), depo boyutundan bağımsız
     const chosen = ids.map(id => map.get(id));
@@ -398,9 +448,10 @@ class KMEError extends Error {
   constructor(statusCode, message) { super(message); this.statusCode = statusCode; }
 }
 
-const store = new KMEKeyStore();
+const store = new KMEKeyStore({ keyMaxAgeMs: KEY_MAX_AGE_MS });
 // Yarı-açık TTL süpürmesi: isteklerden bağımsız da çalışır (unref: süreci açık tutmaz).
 setInterval(() => store.expireHalfOpen(), Math.max(250, Math.min(5000, HALF_OPEN_TTL_MS / 4))).unref();
+if (KEY_MAX_AGE_MS != null) setInterval(() => store.expireAged(), Math.max(100, Math.min(5000, KEY_MAX_AGE_MS / 10))).unref();
 
 if (args["seed-demo"]) {
   store.seedDemo("ANK-IST", 5, DEFAULT_KEY_SIZE_BITS);
@@ -706,6 +757,8 @@ async function handleStatus(req, res, counterpartSaeId) {
       half_open_ttl_s: HALF_OPEN_TTL_MS / 1000,
       destroyed_count: store.destroyedCount,
       expired_half_open_count: store.expiredCount,
+      key_max_age_s: KEY_MAX_AGE_MS == null ? null : KEY_MAX_AGE_MS / 1000,
+      expired_aged_count: store.expiredAgedCount,
     },
   });
 }
