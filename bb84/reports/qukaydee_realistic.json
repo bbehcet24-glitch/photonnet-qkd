@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T00:04:37.671Z",
+  "generatedAt": "2026-12-13T11:28:29.679Z",
   "checks": [
     {
       "name": "(A) A1 QuKayDee TOPOLOJİSİ: master kme-1'de status+enc, slave kme-2'de dec; §6 + key-match",
@@ -9,7 +9,7 @@
     {
       "name": "(B) ÇAPRAZ-KME SENKRON: kme-1'de üretilen anahtar kme-2'den birebir çekiliyor",
       "ok": true,
-      "detail": "key_ID 66d8acad… kme-1'de (9701) üretildi, kme-2'den (9702) çekildi · master.key === slave.key ✓ — gerçek QuKayDee'nin KME'ler arası senkronizasyonu"
+      "detail": "key_ID b6d1bcf4… kme-1'de (9701) üretildi, kme-2'den (9702) çekildi · master.key === slave.key ✓ — gerçek QuKayDee'nin KME'ler arası senkronizasyonu"
     },
     {
       "name": "(C) A2 QKD-TLS: QuKayDee-yolundan gelen anahtar gerçek TLS oturumunun kökü",
@@ -19,12 +19,12 @@
     {
       "name": "(D) mTLS DAYATMASI: istemci sertifikası sunmayan bağlantı reddedilir",
       "ok": true,
-      "detail": "sertifikasız istemci → bağlantı REDDEDİLDİ (\"8078057E187F0000:error:0A00045C:SSL rout…\"). QuKayDee gibi, SAE kimliği mTLS istemci sertifikasıyla zorunlu"
+      "detail": "sertifikasız istemci → bağlantı REDDEDİLDİ (\"8018CFB3147F0000:error:0A00045C:SSL rout…\"). QuKayDee gibi, SAE kimliği mTLS istemci sertifikasıyla zorunlu"
     },
     {
       "name": "(E) GERÇEKÇİ GECİKME: her isteğe ağ gecikmesi enjekte edildi (anlık loopback değil)",
       "ok": true,
-      "detail": "5 istek · ortalama gecikme 52.2 ms (46.6–57.3 ms) — bulut ucu gibi; sistem sıfır-gecikme loopback'te değil gerçekçi koşulda sınandı"
+      "detail": "5 istek · ortalama gecikme 53.5 ms (48.9–63.4 ms) — bulut ucu gibi; sistem sıfır-gecikme loopback'te değil gerçekçi koşulda sınandı"
     },
     {
       "name": "(F) TEK-SEFERLİK (çapraz-KME): kme-2'den çekilen anahtar tekrar çekilemez",
@@ -49,7 +49,7 @@
     }
   },
   "crossKme": {
-    "key_ID": "66d8acad",
+    "key_ID": "b6d1bcf4",
     "mintedAt": "kme-1",
     "fetchedAt": "kme-2",
     "synced": true
@@ -62,13 +62,13 @@
   },
   "mtls": {
     "rejected": true,
-    "error": "8078057E187F0000:error:0A00045C:SSL routines:ssl3_read_bytes:tlsv13 alert certificate required:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 116\n"
+    "error": "8018CFB3147F0000:error:0A00045C:SSL routines:ssl3_read_bytes:tlsv13 alert certificate required:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 116\n"
   },
   "latency": {
     "samples": 5,
-    "meanMs": 52.2,
-    "minMs": 46.6,
-    "maxMs": 57.3
+    "meanMs": 53.5,
+    "minMs": 48.9,
+    "maxMs": 63.4
   },
   "oneTime": {
     "status": 400

@@ -7,6 +7,14 @@ records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
 
+## GitHub Actions run on `d9f3fe1`, 13 Dec 2026
+
+Read from a screenshot of the run page sent by the repository owner (run number not visible). Gates 1, 2, 3a, 3b (ephemeral), 3c and 3d and
+the mock IBM client job passed; 3b (external) and Gate 4 were skipped as configured. Gate 5 (`npm test`) failed with 121/122 after 15.0 min:
+`chaos_quantum_phase_buffer_test.js` measured a drift variance of 0.3747 against σ²·T = 0.5 (25.1 % off, tolerance 25 %, 300 trials). The
+test drew its randomness from `Math.random`, and the check is a statistical one: locally the 25 % band was crossed in 15 of 4000 repeats.
+`9664310` seeds the test and derives the tolerance from the sampling distribution (see the next table).
+
 ## GitHub Actions runs, 23–29 Nov 2026
 
 Read from the public Actions pages of the repository on 2026-11-29 (logged-out view; logs need sign-in, so per-step output was not
@@ -47,6 +55,7 @@ the core. They follow the LEO stress matrix (`5cae035`, docs/LEO_STRESS_MATRIX.m
 
 | Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run (UTC) |
 |---|---|---|---|---|---|---|
+| `9664310` | `chaos_quantum_phase_buffer_test.js` seeded (core `mulberry32`, root seed fixed, `QPB_SEED` override); variance check 3000 trials, 5σ band (±12.9 %); tests only | clean | `99fdfbb1…b488ef` | `d53ed69a…` (120 files) | **122/122** | 2026-12-13 11:14:37 → 11:31:47 |
 | `81eb582` | third-party ETSI 014 interop + SGP4 anchor; `dec_keys` 401 for any caller but the named slave; test PKI `keyUsage`; `kme_live_feed_test.js` 6 checks | clean | `99fdfbb1…b488ef` | `ba86f1c7…` (120 files) | **122/122** | 2026-12-12 23:50:08 → 00:08:01 |
 | `0a24fdb` | KME retired-`key_ID` bound (lifetime pruning, cap + import watermark, restart state); new runner item `kme_retired_bound_test.js` (5 checks) | clean | `99fdfbb1…b488ef` | `66eb677e…` (120 files) | **122/122** | 2026-12-12 22:49:13 → 23:08:17 |
 | `ce21057` | KME live feeding (capacity, atomic import, replay guard, session bridge); new runner item `kme_live_feed_test.js` (4 checks); `buffer_starvation_test.js` gains a live-feeding phase | clean | `99fdfbb1…b488ef` | `b0eae9fd…` (119 files) | **121/121** | 2026-12-12 21:44:57 → 22:03:01 |

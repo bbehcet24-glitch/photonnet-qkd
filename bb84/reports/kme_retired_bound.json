@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T23:59:56.711Z",
+  "generatedAt": "2026-12-13T11:23:52.763Z",
   "checks": [
     {
       "name": "R1 Ömür penceresi: 5000 teslimin izi ömür + 60 s dolunca siliniyor (59 s önce değil); aynı dosya yeniden gelince hiçbiri teslim edilmiyor (içe aktarmada ömrü dolmuş)",
@@ -14,7 +14,7 @@
     {
       "name": "R3 Bellek bandı (200 000 teslim): sınırsız küme 200 000 iz tutup büyüyor; 10 000 sınırlı küme 10 000'de kalıyor ve yığın artışı sınırsızınkinin %15'inden az",
       "ok": true,
-      "detail": "sınırsız: 200000 iz, yığın +22.7 MB · sınırlı: 10000 iz (düşürülen 190000), yığın +2.3 MB · iz başına ≈ 108 B"
+      "detail": "sınırsız: 200000 iz, yığın +22.7 MB · sınırlı: 10000 iz (düşürülen 190000), yığın +2.3 MB · iz başına ≈ 107 B"
     },
     {
       "name": "R4 Yeniden başlatma (--retired-state): kısmen teslim edilen dosya yeni süreçte tekrar bırakılınca hiçbir anahtar alınmıyor (enc 503); daha yeni dosya alınıyor; su seviyesi durum uç noktasında",
@@ -32,15 +32,15 @@
       "retiredMax": null,
       "retired": 200000,
       "evicted": 0,
-      "heapMB": 22.705792
+      "heapMB": 22.708696
     },
     "capped": {
       "retiredMax": 10000,
       "retired": 10000,
       "evicted": 190000,
-      "heapMB": 2.256712
+      "heapMB": 2.28868
     },
-    "bytesPerId": 107.62673684210526
+    "bytesPerId": 107.47376842105263
   },
   "passed": 5,
   "total": 5

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T23:53:44.919Z",
+  "generatedAt": "2026-12-13T11:17:55.430Z",
   "checks": [
     {
       "name": "Y1 Geçiş geometrisi: periyot ~95,5 dk, görünürlük ≥ 0,1 penceresi ±285 s, kenarda Doppler 20–25 ppm (yaklaşma +), TCA'da 0",
@@ -14,7 +14,7 @@
     {
       "name": "Y3 Gece, tepe noktası: hibrit oturum (uydu + 3×60 km fiber) teslim; 0. atlama serbest uzay; KEY_DELIVERED olayı",
       "ok": true,
-      "detail": "DELIVERED, ℓ 126 bit, 0. atlama QBER %0.97 (kayıp 25.9 dB, yükselti 75.0°), 4.096.000 darbe/link; olaylar HOP_CHECK, KEY_DELIVERED"
+      "detail": "DELIVERED, ℓ 150 bit, 0. atlama QBER %1.83 (kayıp 25.9 dB, yükselti 75.0°), 9.830.400 darbe/link; olaylar HOP_CHECK, KEY_DELIVERED"
     },
     {
       "name": "Y4 Görünürlük < 0,1 (t = +400 s): SAT_NOT_VISIBLE ilk turda, anahtar ve mesaj yok",
@@ -24,12 +24,12 @@
     {
       "name": "Y5 Gündüz: gökyüzü arka planı → HOP_QBER (0. atlama); beklenen QBER ve uyarı bandı yükseldi, iptal eşiği %11 değişmedi",
       "ok": true,
-      "detail": "0. atlama QBER %50.73, beklenen %48.23, uyarı bandı %55.85 — iptal %11'de (bant iptali gevşetmez)"
+      "detail": "0. atlama QBER %46.45, beklenen %48.39, uyarı bandı %55.92 — iptal %11'de (bant iptali gevşetmez)"
     },
     {
       "name": "Y6 Dinleme yalnız uydu atlamasında: HOP_QBER 0. atlamada, gerekçe 'uydu aşağı-bağlantısı', fiber atlamaları dinlenmiyor",
       "ok": true,
-      "detail": "%26.34 — hop #0 (uydu aşağı-bağlantısı) QBER_test %26.3 ≥ %11 (k=410 test biti) — dinleme ya da aşırı gürültü; anahtar "
+      "detail": "%25.79 — hop #0 (uydu aşağı-bağlantısı) QBER_test %25.8 ≥ %11 (k=411 test biti) — dinleme ya da aşırı gürültü; anahtar "
     },
     {
       "name": "Y7 computeDynamicAlpha: DCR arttıkça bant genişliyor (SNSPD < InGaAs < 100× InGaAs), abortAt hep %11; tam binom kuantiliyle yanlış uyarı ≤ α (Monte Carlo payıyla 1,5α)",

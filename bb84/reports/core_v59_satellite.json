@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T23:51:56.858Z",
+  "generatedAt": "2026-12-13T11:16:15.350Z",
   "checks": [
     {
       "name": "T1 Yeni seçenekler verilmezse v5.8 ile bit bit aynı (link() ızgarası, uydu + fiber hibrit oturum)",
