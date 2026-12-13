@@ -7,13 +7,23 @@ records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
 
-## GitHub Actions run on `d9f3fe1`, 13 Dec 2026
+## GitHub Actions runs, 10–13 Dec 2026
 
-Read from a screenshot of the run page sent by the repository owner (run number not visible). Gates 1, 2, 3a, 3b (ephemeral), 3c and 3d and
+Read from screenshots of the Actions pages sent by the repository owner on 2026-12-13. Workflow: `production-pipeline.yml`.
+
+| Run | # | Event | Commit | Conclusion | Duration |
+|---|---|---|---|---|---|
+| — | 133 | push | `507565c` (evidence for `9664310`, seeded phase-buffer test) | **success** | 22 m 30 s |
+| — | 132 | push | `d9f3fe1` (evidence for `81eb582`) | **failure** (Gate 5, see below) | 15 m 41 s |
+| — | 131 | schedule | — | **success** | 21 m 43 s |
+| — | 130 | schedule | — | **success** | 16 m 58 s |
+| — | 129 | schedule | — | **success** | 17 m 5 s |
+
+Run #132 (`d9f3fe1`), from the run page (run ID not visible in the screenshots). Gates 1, 2, 3a, 3b (ephemeral), 3c and 3d and
 the mock IBM client job passed; 3b (external) and Gate 4 were skipped as configured. Gate 5 (`npm test`) failed with 121/122 after 15.0 min:
 `chaos_quantum_phase_buffer_test.js` measured a drift variance of 0.3747 against σ²·T = 0.5 (25.1 % off, tolerance 25 %, 300 trials). The
 test drew its randomness from `Math.random`, and the check is a statistical one: locally the 25 % band was crossed in 15 of 4000 repeats.
-`9664310` seeds the test and derives the tolerance from the sampling distribution (see the next table).
+`9664310` seeds the test and derives the tolerance from the sampling distribution (full-suite run in the Core v6.0 table below); run #133 on `507565c` passed all gates.
 
 ## GitHub Actions runs, 23–29 Nov 2026
 
