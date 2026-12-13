@@ -17,6 +17,7 @@ abstract: >-
 authors:
   - family-names: "Büyükacar"
     given-names: "Behçet"
+    orcid: "https://orcid.org/0009-0006-9135-7460"
 license:
   - GPL-3.0-or-later
   - Apache-2.0
