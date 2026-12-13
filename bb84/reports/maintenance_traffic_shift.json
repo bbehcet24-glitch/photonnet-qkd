@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T22:56:01.005Z",
+  "generatedAt": "2026-12-12T23:56:09.827Z",
   "checks": [
     {
       "name": "M1 Koordinatör: ADVISORY→PLANNED (ağ değişmez), WARNING→DRAIN, pencere→MAINTENANCE (süre aşılsa da tamamlanana kadar), tamamlama→NORMAL; ani düşüş→DRAIN; uyarı düşerse DRAIN kalkar; planlı kesinti bildirimi üretiliyor",

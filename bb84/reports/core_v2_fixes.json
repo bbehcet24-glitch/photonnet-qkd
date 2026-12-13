@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T22:50:37.992Z",
+  "generatedAt": "2026-12-12T23:51:24.029Z",
   "coreSha256": "99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef",
   "checks": [
     {
@@ -15,17 +15,17 @@
     {
       "name": "V3 (Hata 1+2) Güvenli mesaj oturumu: 10, 50, 85 km ve 452 km (8 hop güvenilir düğüm) rotalarında mesaj ℓ ≥ mesaj uzunluğu olan KANITLANMIŞ anahtarla iletiliyor; anahtar mesajdan bağımsız (aynı entropiyle farklı mesaj → aynı anahtar), hiçbir zaman sahte rastgelelikle uzatılmıyor",
       "ok": true,
-      "detail": "10 km/1 hop: DELIVERED, QBER_test %1.93, ℓ=251, link başına 16.384 darbe · 50 km/1 hop: DELIVERED, QBER_test %2.02, ℓ=330, link başına 131.072 darbe · 85 km/1 hop: DELIVERED, QBER_test %0.97, ℓ=207, link başına 638.976 darbe · 452 km/8 hop: DELIVERED, QBER_test %2.00, ℓ=235, link başına 344.064 darbe · anahtar mesajdan bağımsız: true"
+      "detail": "10 km/1 hop: DELIVERED, QBER_test %1.34, ℓ=243, link başına 16.384 darbe · 50 km/1 hop: DELIVERED, QBER_test %1.38, ℓ=319, link başına 131.072 darbe · 85 km/1 hop: DELIVERED, QBER_test %2.14, ℓ=161, link başına 638.976 darbe · 452 km/8 hop: DELIVERED, QBER_test %1.67, ℓ=169, link başına 180.224 darbe · anahtar mesajdan bağımsız: true"
     },
     {
       "name": "V4 (Hata 2) İptal: casus (tek hop) → QBER_LIMIT, casus (5 hop zincir) → HOP_QBER, darbe bütçesi biten 400 km tek hop → KEY_BUDGET; üçünde de ne mesaj ne anahtar dönüyor; entropi kaynağı verilmezse oturum hiç başlamıyor",
       "ok": true,
-      "detail": "casus: QBER_LIMIT (QBER_test %27.6) · zincir casus: HOP_QBER (en kötü hop %27.3) · bütçe: KEY_BUDGET · entropisiz: reddedildi"
+      "detail": "casus: QBER_LIMIT (QBER_test %28.7) · zincir casus: HOP_QBER (en kötü hop %23.8) · bütçe: KEY_BUDGET · entropisiz: reddedildi"
     },
     {
       "name": "V5 (Hata 4) Anahtar havuzu: 46 kbit blok kapanışı (önce ortalama 7,4 s / en çok 12,8 s) artık 2 s'nin altında, LDPC karşılaştırması 'atlandı' olarak kayıtlı (güvenlik kararına girmez); 4 kbit blokta LDPC eskisi gibi senkron çalışıyor",
       "ok": true,
-      "detail": "46 kbit: 120 ms, LDPC skipped · 4 kbit: 361 ms, LDPC done (710 bit sızıntı)"
+      "detail": "46 kbit: 115 ms, LDPC skipped · 4 kbit: 1265 ms, LDPC done (725 bit sızıntı)"
     },
     {
       "name": "V6 (Hata 5) PhotonNet.html ve PhotonNet_offline.html kaynakla (PhotonNet2.jsx) birebir güncel ve birbirinin aynısı",

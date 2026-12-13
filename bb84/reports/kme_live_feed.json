@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T23:00:10.224Z",
+  "generatedAt": "2026-12-12T23:59:52.975Z",
   "checks": [
     {
       "name": "F1 Kapasite 100: 60 + 60 anahtarda en eski 20 sıfırlanıp düşürülüyor, kalan 100 FIFO veriliyor; düşürülen key_ID yeniden gelince diriltilmiyor",
@@ -10,6 +10,16 @@
       "name": "F2 Atomik içe aktarım: yarım anahtarlı, yinelenen key_ID'li ya da geçersiz etiketli dosya bütünüyle reddediliyor (400, hiçbir anahtar eklenmiyor); teslim edilmiş key_ID atlanıyor",
       "ok": true,
       "detail": "yarım anahtar → 400, yinelenen key_ID → 400, geçersiz etiket → 400; ret sonrası depo boş: true; teslim edilmiş + yeni → yalnız yeni eklendi (diriltme reddi 1)"
+    },
+    {
+      "name": "F5 dec_keys kimlik denetimi: master kendisi ya da yanlış master adıyla → 401; geçersiz key_ID içeren ya da yinelenen istek hiçbir anahtarı tüketmiyor (400); doğru slave hepsini alıyor",
+      "ok": true,
+      "detail": "master kendisi → 401, yanlış master adı → 401, geçerli + bilinmeyen → 400, yinelenen → 400; doğru slave (SAE- öneksiz yazımla da) → 3 anahtar, aynı baytlar"
+    },
+    {
+      "name": "F6 Test PKI kök sertifikası keyUsage (critical, Certificate Sign, CRL Sign) taşıyor",
+      "ok": true,
+      "detail": "X509v3 Key Usage: critical Certificate Sign, CRL Sign"
     },
     {
       "name": "F3 KME boşken 503; LEO geçiş oturumunun anahtarı köprüyle gelen kutusuna, yeniden başlatmadan havuza giriyor; enc_keys 200 ile oturumun gerçek anahtar parçası, slave aynısını alıyor; fiber bloğu etiketiyle ekleniyor, kapasite 40 aşılınca en eski LEO anahtarları düşürülüyor",
@@ -110,6 +120,6 @@
       }
     }
   },
-  "passed": 4,
-  "total": 4
+  "passed": 6,
+  "total": 6
 }

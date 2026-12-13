@@ -36,7 +36,7 @@ skipped (`gh run watch` on the user's machine). The public run page shows no ann
 notice, after `44c6573` moved `action-junit-report` and `setup-python` to their Node 24 releases. `download-artifact@v4`, used only by
 gate 4, was not exercised in this run. Scheduled runs #95–#106 (22–28 Nov) succeeded; #94 is the only failure on the first page of runs. Its failed-step log (`gh run view 44897487726 --log-failed`, read on the user's machine) shows `✗ core_v4_session_test.js (çıkış 1)` after 222 s. That run is one of the two named in `2ac75d4` (2026-11-23): T1–T5 drew session entropy from `crypto.randomBytes` and compared random outcomes with fixed thresholds (9 of 120 local runs failed); they now use a fixed-seed generator, pass conditions and core unchanged. The same log shows the Node.js 20 deprecation notice for `checkout@v4`, `setup-node@v4`, `setup-python@v5` and `upload-artifact@v4`, which `1054d48` and `44c6573` later moved to Node 24 releases.
 
-## Core v6.0 (`a469678`: free-space gate and blackout; `27c7fac`: HAL ephemeris feed-forward; `9a9c570`: KME key lifetime; `ce21057`: KME live feeding; `0a24fdb`: retired-ID bound)
+## Core v6.0 (`a469678`: free-space gate and blackout; `27c7fac`: HAL ephemeris feed-forward; `9a9c570`: KME key lifetime; `ce21057`: KME live feeding; `0a24fdb`: retired-ID bound; `f880e90`/`81eb582`: public-data anchors and third-party interop)
 
 `a469678` adds an opt-in detection gate and an opt-in blackout of faded rounds to the free-space hop; without them the core is
 bit-identical to v5.9 (`core_v60_freespace_gate_test` G1, digests recorded on v5.9). `27c7fac` (HAL) and `9a9c570` (KME) do not touch
@@ -47,6 +47,7 @@ the core. They follow the LEO stress matrix (`5cae035`, docs/LEO_STRESS_MATRIX.m
 
 | Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run (UTC) |
 |---|---|---|---|---|---|---|
+| `81eb582` | third-party ETSI 014 interop + SGP4 anchor; `dec_keys` 401 for any caller but the named slave; test PKI `keyUsage`; `kme_live_feed_test.js` 6 checks | clean | `99fdfbb1…b488ef` | `ba86f1c7…` (120 files) | **122/122** | 2026-12-12 23:50:08 → 00:08:01 |
 | `0a24fdb` | KME retired-`key_ID` bound (lifetime pruning, cap + import watermark, restart state); new runner item `kme_retired_bound_test.js` (5 checks) | clean | `99fdfbb1…b488ef` | `66eb677e…` (120 files) | **122/122** | 2026-12-12 22:49:13 → 23:08:17 |
 | `ce21057` | KME live feeding (capacity, atomic import, replay guard, session bridge); new runner item `kme_live_feed_test.js` (4 checks); `buffer_starvation_test.js` gains a live-feeding phase | clean | `99fdfbb1…b488ef` | `b0eae9fd…` (119 files) | **121/121** | 2026-12-12 21:44:57 → 22:03:01 |
 | `a469678` | core v6.0 + HAL feed-forward + KME key lifetime; new runner items `core_v60_freespace_gate_test.js` (6 checks), `kme_key_age_test.js` (4), `hal/test_leo_holdover.py` (5) | clean | `99fdfbb1…b488ef` | `0b919b22…` (118 files) | **120/120** | 2026-12-12 20:55:47 → 21:14:31 |
@@ -61,6 +62,8 @@ the core. They follow the LEO stress matrix (`5cae035`, docs/LEO_STRESS_MATRIX.m
 | `bb84/tools/leo_stress_matrix.js` | 5/5 integrity checks; C2 now holds with the v6.0 options (60 s cloud from 15°: QBER_LIMIT without options, delivered with blackout or a 1 ns gate) |
 | `repro_micius2017.js`, `network_planner.js`, `repro_lim2014.js`, `repro_boaron2018.js` | rerun on v6.0: results identical to the committed reports apart from timestamps and wall-clock fields (not recommitted) |
 | `ell_audit.js`, `test_inventory.js`, `capture_screenshots.js` | regenerated; 718/718 checks in 88 reports |
+| `interop_thirdparty.py` on `81eb582` (qkdsec `d3edfc2117`, etsi-qkd-014-client `66674cbe3d`) | 4/4; doctor: 8 pass, 1 warn (404 not in V1.1.1), 1 fail (round trip with the master's certificate, refused with 401 per §5.4) |
+| `anchor_public_data.js --sgp4` (python-sgp4 `8e234f81a9`) | 4/4 checks; A1/A1b hold (Doppler error ≤ 0.35 ppm), A2 within ×2.2, A3 fails on the safe side (no aperture averaging), A4 between bounds |
 
 ## Core v5.9 (`db8d79a`: satellite downlink options; `b16a0b0`: Micius rerun; `bb41078`: planner certificate)
 

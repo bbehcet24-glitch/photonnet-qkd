@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T22:50:42.534Z",
+  "generatedAt": "2026-12-12T23:51:28.225Z",
   "checks": [
     {
       "name": "E1 Metin ↔ bit UTF-8: Türkçe ve emoji kayıpsız gidiş-dönüş, \"Merhaba Dünya\" = 112 bit",
@@ -9,12 +9,12 @@
     {
       "name": "E2 Toeplitz tohumu: her atlamada n + ℓ − 1 bit (tam 2-evrensel aile), entropiden; anahtarlar eşleşti, mesaj çözüldü",
       "ok": true,
-      "detail": "#0: n 3289 + ℓ 296 − 1 = 3584 bit · #1: n 3294 + ℓ 184 − 1 = 3477 bit · #2: n 6758 + ℓ 1484 − 1 = 8241 bit · çözülen \"Teşekkürler, İğdır\""
+      "detail": "#0: n 6570 + ℓ 1475 − 1 = 8044 bit · #1: n 3286 + ℓ 301 − 1 = 3586 bit · #2: n 3280 + ℓ 185 − 1 = 3464 bit · çözülen \"Teşekkürler, İğdır\""
     },
     {
       "name": "E3 PE alt kümesi: tam k, tekrarsız, düzgün (her indis ≈ k/N); aynı akış aynı, farklı akış farklı alt küme",
       "ok": true,
-      "detail": "N=50, k=10, 20000 çekiliş: sıklık 0.192–0.208 (beklenen 0.200, en büyük sapma 0.0082)"
+      "detail": "N=50, k=10, 20000 çekiliş: sıklık 0.194–0.206 (beklenen 0.200, en büyük sapma 0.0060)"
     },
     {
       "name": "E4 QKDSecurityProof.run: aynı entanglementSeed ile iki çağrı farklı anahtar (tohum oturum tohumundan değil); PE süzgeci rng fonksiyonu kabul ediyor",

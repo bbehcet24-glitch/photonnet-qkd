@@ -1,53 +1,53 @@
 {
-  "generatedAt": "2026-12-12T22:50:23.269Z",
+  "generatedAt": "2026-12-12T23:51:10.275Z",
   "coreShaVerified": "99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef",
   "workerAvailableInThisEnv": false,
   "totalAsyncBlocksTested": 20,
   "dispatchLatencyStats": {
-    "meanMs": 68,
-    "maxMs": 159,
+    "meanMs": 71,
+    "maxMs": 208,
     "samples": [
       {
         "scenario": "A",
         "t": 0,
         "routeKey": "KAOS-B-0",
         "nBits": 52000,
-        "dispatchLatencyMs": 159
+        "dispatchLatencyMs": 208
       },
       {
         "scenario": "A",
         "t": 0,
         "routeKey": "KAOS-A-0",
         "nBits": 46000,
-        "dispatchLatencyMs": 83
+        "dispatchLatencyMs": 181
       },
       {
         "scenario": "A",
         "t": 0,
         "routeKey": "KAOS-C-0",
         "nBits": 2000,
-        "dispatchLatencyMs": 80
+        "dispatchLatencyMs": 65
       },
       {
         "scenario": "B",
         "t": 0,
         "routeKey": "KAOS-D-0",
         "nBits": 48000,
-        "dispatchLatencyMs": 55
+        "dispatchLatencyMs": 75
       },
       {
         "scenario": "B",
         "t": 0,
         "routeKey": "KAOS-D-0",
         "nBits": 54000,
-        "dispatchLatencyMs": 51
+        "dispatchLatencyMs": 45
       },
       {
         "scenario": "A",
         "t": 1,
         "routeKey": "KAOS-B-1",
         "nBits": 52000,
-        "dispatchLatencyMs": 50
+        "dispatchLatencyMs": 54
       },
       {
         "scenario": "A",
@@ -61,167 +61,167 @@
         "t": 1,
         "routeKey": "KAOS-C-1",
         "nBits": 2000,
-        "dispatchLatencyMs": 84
+        "dispatchLatencyMs": 67
       },
       {
         "scenario": "B",
         "t": 1,
         "routeKey": "KAOS-D-1",
         "nBits": 48000,
-        "dispatchLatencyMs": 48
+        "dispatchLatencyMs": 45
       },
       {
         "scenario": "B",
         "t": 1,
         "routeKey": "KAOS-D-1",
         "nBits": 54000,
-        "dispatchLatencyMs": 58
+        "dispatchLatencyMs": 85
       },
       {
         "scenario": "A",
         "t": 2,
         "routeKey": "KAOS-B-2",
         "nBits": 52000,
-        "dispatchLatencyMs": 48
+        "dispatchLatencyMs": 60
       },
       {
         "scenario": "A",
         "t": 2,
         "routeKey": "KAOS-A-2",
         "nBits": 46000,
-        "dispatchLatencyMs": 60
+        "dispatchLatencyMs": 59
       },
       {
         "scenario": "A",
         "t": 2,
         "routeKey": "KAOS-C-2",
         "nBits": 2000,
-        "dispatchLatencyMs": 62
+        "dispatchLatencyMs": 67
       },
       {
         "scenario": "B",
         "t": 2,
         "routeKey": "KAOS-D-2",
         "nBits": 48000,
-        "dispatchLatencyMs": 65
+        "dispatchLatencyMs": 76
       },
       {
         "scenario": "B",
         "t": 2,
         "routeKey": "KAOS-D-2",
         "nBits": 54000,
-        "dispatchLatencyMs": 90
+        "dispatchLatencyMs": 99
       },
       {
         "scenario": "A",
         "t": 3,
         "routeKey": "KAOS-B-3",
         "nBits": 52000,
-        "dispatchLatencyMs": 119
+        "dispatchLatencyMs": 45
       },
       {
         "scenario": "A",
         "t": 3,
         "routeKey": "KAOS-A-3",
         "nBits": 46000,
-        "dispatchLatencyMs": 128
+        "dispatchLatencyMs": 47
       },
       {
         "scenario": "A",
         "t": 3,
         "routeKey": "KAOS-C-3",
         "nBits": 2000,
-        "dispatchLatencyMs": 47
+        "dispatchLatencyMs": 103
       },
       {
         "scenario": "B",
         "t": 3,
         "routeKey": "KAOS-D-3",
         "nBits": 48000,
-        "dispatchLatencyMs": 48
+        "dispatchLatencyMs": 41
       },
       {
         "scenario": "B",
         "t": 3,
         "routeKey": "KAOS-D-3",
         "nBits": 54000,
-        "dispatchLatencyMs": 45
+        "dispatchLatencyMs": 73
       },
       {
         "scenario": "A",
         "t": 4,
         "routeKey": "KAOS-B-4",
         "nBits": 52000,
-        "dispatchLatencyMs": 43
+        "dispatchLatencyMs": 39
       },
       {
         "scenario": "A",
         "t": 4,
         "routeKey": "KAOS-A-4",
         "nBits": 46000,
-        "dispatchLatencyMs": 45
+        "dispatchLatencyMs": 44
       },
       {
         "scenario": "A",
         "t": 4,
         "routeKey": "KAOS-C-4",
         "nBits": 2000,
-        "dispatchLatencyMs": 78
+        "dispatchLatencyMs": 49
       },
       {
         "scenario": "B",
         "t": 4,
         "routeKey": "KAOS-D-4",
         "nBits": 48000,
-        "dispatchLatencyMs": 52
+        "dispatchLatencyMs": 51
       },
       {
         "scenario": "B",
         "t": 4,
         "routeKey": "KAOS-D-4",
         "nBits": 54000,
-        "dispatchLatencyMs": 52
+        "dispatchLatencyMs": 43
       }
     ]
   },
   "reconciliationScalingBenchmark": [
     {
       "n": 10000,
-      "cascadeMs": 20,
-      "ldpcMs": 1017,
-      "ldpcVsCascadeRatio": 50.9,
+      "cascadeMs": 14,
+      "ldpcMs": 720,
+      "ldpcVsCascadeRatio": 51.4,
       "cascadeConverged": true,
       "ldpcConverged": true
     },
     {
       "n": 25000,
-      "cascadeMs": 47,
-      "ldpcMs": 2001,
-      "ldpcVsCascadeRatio": 42.6,
+      "cascadeMs": 30,
+      "ldpcMs": 1833,
+      "ldpcVsCascadeRatio": 61.1,
       "cascadeConverged": true,
       "ldpcConverged": true
     },
     {
       "n": 50000,
-      "cascadeMs": 82,
-      "ldpcMs": 3884,
-      "ldpcVsCascadeRatio": 47.4,
+      "cascadeMs": 73,
+      "ldpcMs": 3201,
+      "ldpcVsCascadeRatio": 43.8,
       "cascadeConverged": true,
       "ldpcConverged": true
     },
     {
       "n": 100000,
-      "cascadeMs": 95,
-      "ldpcMs": 11984,
-      "ldpcVsCascadeRatio": 126.1,
+      "cascadeMs": 93,
+      "ldpcMs": 10812,
+      "ldpcVsCascadeRatio": 116.3,
       "cascadeConverged": true,
       "ldpcConverged": true
     },
     {
       "n": 150000,
-      "cascadeMs": 242,
-      "ldpcMs": 20071,
-      "ldpcVsCascadeRatio": 82.9,
+      "cascadeMs": 200,
+      "ldpcMs": 18448,
+      "ldpcVsCascadeRatio": 92.2,
       "cascadeConverged": true,
       "ldpcConverged": true
     }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T23:42:02.279Z",
+  "generatedAt": "2026-12-13T00:09:15.283Z",
   "sources": {
     "tle": {
       "cite": "Micius (QSS, NORAD 41731) TLE, epoch 2025-07-18, source AFSPC as listed by n2yo.com",
@@ -115,6 +115,74 @@
           "after": 183
         }
       }
+    ],
+    "tcaS": [
+      111822,
+      157826
+    ]
+  },
+  "A1sgp4": {
+    "checksums": [
+      true,
+      true
+    ],
+    "semiMajorKm": 6776.939097673688,
+    "periodMin": 92.53586826005164,
+    "passes": [
+      {
+        "tcaUtc": "2025-07-20T03:52:41.852Z",
+        "maxElDeg": 70.0579186788341,
+        "altKm": 406.07182216323145,
+        "tcaRangeKm": 431.3588600323289,
+        "maxDopplerPpmReal": 23.793090612376325,
+        "maxDopplerPpmModel": 23.545757191687592,
+        "maxDelayAccelNsS2Real": 436.02021369852406,
+        "maxDelayAccelNsS2Model": 428.50082511242465,
+        "worstElErrDeg": 0.43857859439084024,
+        "worstRangeErrKm": 17.25037404924751,
+        "worstRangeRateErrMs": 104.418648040439,
+        "worstDopplerErrPpm": 0.34830311855423324,
+        "above10Real": 372,
+        "above10Model": 374.7353018503357,
+        "asymmetryS": {
+          "before": 185,
+          "after": 186
+        }
+      },
+      {
+        "tcaUtc": "2025-07-20T16:38:47.852Z",
+        "maxElDeg": 59.834870225879236,
+        "altKm": 399.76516751166764,
+        "tcaRangeKm": 458.74176381953515,
+        "maxDopplerPpmReal": 23.586507876049303,
+        "maxDopplerPpmModel": 23.3942903224382,
+        "maxDelayAccelNsS2Real": 409.1794583221737,
+        "maxDelayAccelNsS2Model": 403.3098992498494,
+        "worstElErrDeg": 0.2898299280413994,
+        "worstRangeErrKm": 14.394651987858879,
+        "worstRangeRateErrMs": 93.41943002729369,
+        "worstDopplerErrPpm": 0.311613676509813,
+        "above10Real": 365,
+        "above10Model": 367.29699696941793,
+        "asymmetryS": {
+          "before": 183,
+          "after": 181
+        }
+      }
+    ],
+    "tcaS": [
+      111745,
+      157711
+    ],
+    "sgp4Commit": "8e234f81a93b226689a8b67d80a4f1a82be7439b",
+    "accelerated": false
+  },
+  "A1diff": {
+    "maxPosDiffKm": 964.4607563723855,
+    "atHours": 47.18333333333333,
+    "tcaShiftS": [
+      -77,
+      -115
     ]
   },
   "A2": [
@@ -172,6 +240,12 @@
       "claim": "The core's pass geometry (circular orbit, non-rotating Earth) reproduces a real LEO pass well enough for Doppler and timing",
       "verdict": "HOLDS (Doppler error < 1.5 ppm, delay acceleration within 2 %)",
       "evidence": "2 passes of Micius over Xinglong (max el. 74°, 65°): worst elevation error 0.36°, range 13.6 km, range rate 98 m/s (0.33 ppm of Doppler); max Doppler real/model 23.79/23.59, 23.65/23.49 ppm; delay acceleration real/model ratio 1.014, 1.012"
+    },
+    {
+      "id": "A1b",
+      "claim": "Same comparison with the official SGP4 propagator (python-sgp4) instead of two-body + J2",
+      "verdict": "HOLDS (Doppler error < 1.5 ppm, delay acceleration within 2 %)",
+      "evidence": "2 passes (max el. 70.1°, 59.8°): worst elevation error 0.44°, range 17.3 km, range rate 104 m/s (0.35 ppm); delay acceleration real/model 1.018, 1.015; two-body + J2 differs from SGP4 by up to 964.5 km over two days (closest-approach shift -77 s, -115 s)"
     },
     {
       "id": "A2",
