@@ -23,6 +23,14 @@ license:
   - Apache-2.0
   - MIT
 repository-code: "https://github.com/bbehcet24-glitch/photonnet-qkd"
+doi: "10.5281/zenodo.25154789"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25154789"
+    description: "Concept DOI: all versions, resolves to the latest release"
+  - type: doi
+    value: "10.5281/zenodo.25154790"
+    description: "Version v1.1.0"
 keywords:
   - quantum key distribution
   - BB84

@@ -1,6 +1,8 @@
 # PhotonNet: QKD Network Simulator with ETSI-014 Key Management
 
-**photonicquantumcore** · core engine v5.6 · `npm test`: 114 runner items (JavaScript + Python HAL) in CI — what that number counts is in [`docs/TEST_INVENTORY.md`](docs/TEST_INVENTORY.md)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25154789.svg)](https://doi.org/10.5281/zenodo.25154789)
+
+**photonicquantumcore** · core engine v6.0 · `npm test`: 122 runner items (JavaScript + Python HAL) in CI — what that number counts is in [`docs/TEST_INVENTORY.md`](docs/TEST_INVENTORY.md)
 
 PhotonNet simulates an end-to-end QKD network on a classical computer and wraps the simulation in the
 software a real deployment needs. It consists of:
@@ -803,7 +805,7 @@ Copyright (C) 2026 Behçet Büyükacar (**photonicquantumcore**). A three-licenc
 
 Contribution terms (DCO + commercial relicensing grant): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-**Citing this software.** Citation metadata is in [`CITATION.cff`](CITATION.cff) (GitHub shows it under "Cite this repository"). Releases are archived on Zenodo, which assigns each release a DOI; the metadata of the archived record comes from [`.zenodo.json`](.zenodo.json).
+**Citing this software.** Citation metadata is in [`CITATION.cff`](CITATION.cff) (GitHub shows it under "Cite this repository"). Releases are archived on Zenodo, which assigns each release a DOI; the metadata of the archived record comes from [`.zenodo.json`](.zenodo.json). All versions: [10.5281/zenodo.25154789](https://doi.org/10.5281/zenodo.25154789) (always resolves to the latest release). v1.1.0: [10.5281/zenodo.25154790](https://doi.org/10.5281/zenodo.25154790).
 
 ---
 

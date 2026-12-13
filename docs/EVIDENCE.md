@@ -13,6 +13,7 @@ Read from screenshots of the Actions pages sent by the repository owner on 2026-
 
 | Run | # | Event | Commit | Conclusion | Duration |
 |---|---|---|---|---|---|
+| — | 134 | workflow_dispatch (seal v1.1.0) | `6f09877` (EVIDENCE for #129–#133) | **success**; Gate 4 sealed tag `v1.1.0` (annotated, `d6981f2` → `6f09877`) and the GitHub Release; Zenodo archived it as [10.5281/zenodo.25154790](https://doi.org/10.5281/zenodo.25154790) (all versions: [10.5281/zenodo.25154789](https://doi.org/10.5281/zenodo.25154789)) | 22 m 47 s |
 | — | 133 | push | `507565c` (evidence for `9664310`, seeded phase-buffer test) | **success** | 22 m 30 s |
 | — | 132 | push | `d9f3fe1` (evidence for `81eb582`) | **failure** (Gate 5, see below) | 15 m 41 s |
 | — | 131 | schedule | — | **success** | 21 m 43 s |
