@@ -35,6 +35,24 @@ const {
 } = require("./quantum_phase_buffer.js");
 const core = require("./photonnet_core.js");
 
+// Tohumlu rastgelelik (CI'da görülen kararsızlığın düzeltmesi). Eskiden
+// bütün rastgelelik Math.random'dandı; iki istatistiksel denetim her
+// çalıştırmada küçük bir olasılıkla düşüyordu. Yerelde ölçüldü:
+// Test 3'teki %25'lik varyans toleransı 300 denemeyle 4000 tekrarın 15'inde
+// (%0,4), Test 6'daki "kapalıyken hata > 0,02" denetimi 1000 çalıştırmanın
+// 2'sinde (%0,2) aşıldı; modelin kendisi doğruydu (varyans oranı ortalaması
+// 0,9999, yayılımı kuramsal 0,082 ile aynı). Artık her rastgele kaynak
+// core.mulberry32'den, sabit bir kök tohumdan türetilen ayrı tohumlarla
+// besleniyor: sonuç her çalıştırmada aynı. QPB_SEED ortam değişkeni kök
+// tohumu değiştirir (başka tohumlarla tarama için). 1–1000 kök tohum
+// taramasında varyans denetimi hiç düşmedi; Test 6'nın "kapalıyken hata >
+// 0,02" denetimi 2 tohumda düştü (tek bir 20 ms'lik rastgele yürüyüş sıfıra
+// yakın kalabiliyor). Varsayılan kök tohum (tarih) tarama yapılmadan önce
+// seçildi; tarama sonucuna göre seçilmedi.
+const SEED = /^[0-9]+$/.test(process.env.QPB_SEED || "") ? Number(process.env.QPB_SEED) : 20261213;
+let seedCounter = 0;
+const rngFor = () => core.mulberry32((SEED + 7919 * ++seedCounter) >>> 0);
+
 const findings = [];
 function check(name, ok, detail) {
   console.log(`  [${ok ? "OK" : "FAIL"}] ${name}${detail ? " — " + detail : ""}`);
@@ -80,10 +98,14 @@ function testDriftModelStatistics() {
   const T = 2.0; // toplam süre (s)
   const dt = 0.01;
   const steps = Math.round(T / dt);
-  const trials = 300;
+  // Örneklem varyansının göreli standart sapması ≈ √(2/(N−1)); tolerans bunun
+  // 5 katı (yanlış alarm olasılığı ~1e-6). 3000 denemeyle ±%12,9: eski
+  // %25'ten SIKI, ama artık şansa bağlı değil.
+  const trials = 3000;
+  const relTol = 5 * Math.sqrt(2 / (trials - 1));
   const finalDeltas = [];
   for (let t = 0; t < trials; t++) {
-    const m = new PhaseDriftModel({ sigmaRadPerSqrtS: sigma });
+    const m = new PhaseDriftModel({ sigmaRadPerSqrtS: sigma, rng: rngFor() });
     for (let i = 0; i < steps; i++) m.step(dt);
     finalDeltas.push(m.delta);
   }
@@ -91,12 +113,12 @@ function testDriftModelStatistics() {
   const variance = finalDeltas.reduce((a, b) => a + (b - mean) ** 2, 0) / trials;
   const theoreticalVariance = sigma * sigma * T;
   const relErr = Math.abs(variance - theoreticalVariance) / theoreticalVariance;
-  check(`ölçülen varyans (${variance.toFixed(4)}), teorik σ²·T (${theoreticalVariance.toFixed(4)}) ile %25 toleransta eşleşiyor`,
-    relErr < 0.25, `relatif hata=${(relErr * 100).toFixed(1)}%, ${trials} deneme`);
+  check(`ölçülen varyans (${variance.toFixed(4)}), teorik σ²·T (${theoreticalVariance.toFixed(4)}) ile ±%${(relTol * 100).toFixed(1)} (5σ) toleransta eşleşiyor`,
+    relErr < relTol, `relatif hata=${(relErr * 100).toFixed(1)}%, ${trials} deneme`);
   check("ortalama δ ~0'a yakın (Wiener sürecinin beklenen değeri sıfırdır, sürüklenme YOK)",
     approxEqual(mean, 0, 4 * Math.sqrt(theoreticalVariance / trials)), `ölçülen ortalama=${mean.toFixed(4)}`);
 
-  const m2 = new PhaseDriftModel({ sigmaRadPerSqrtS: sigma });
+  const m2 = new PhaseDriftModel({ sigmaRadPerSqrtS: sigma, rng: rngFor() });
   m2.step(1.0);
   check("step() sonrası δ artık 0 DEĞİL (drift gerçekten ilerledi)", m2.delta !== 0);
   m2.correct();
@@ -125,7 +147,8 @@ function testBufferContainsPhaseError() {
   const deltaMax = deltaMaxFromTargetError(0.01);
 
   const bufferOn = new QuantumPhaseBuffer({
-    driftModel: new PhaseDriftModel({ sigmaRadPerSqrtS: sigmaAccelerated }),
+    driftModel: new PhaseDriftModel({ sigmaRadPerSqrtS: sigmaAccelerated, rng: rngFor() }),
+    monitorRng: rngFor(),
     deltaMaxRad: deltaMax,
     correctionIntervalS: 50e-6, // SI3N4_PIC_DESIGN.md §5 ile tutarlı fiziksel yanıt süresi
   });
@@ -136,7 +159,8 @@ function testBufferContainsPhaseError() {
   let totalCorrectionsOff = 0;
   for (let trial = 0; trial < offTrials; trial++) {
     const bufferOff = new QuantumPhaseBuffer({
-      driftModel: new PhaseDriftModel({ sigmaRadPerSqrtS: sigmaAccelerated }),
+      driftModel: new PhaseDriftModel({ sigmaRadPerSqrtS: sigmaAccelerated, rng: rngFor() }),
+      monitorRng: rngFor(),
       deltaMaxRad: Infinity, // düzeltme ASLA tetiklenmez — "buffer YOK" senaryosu
       correctionIntervalS: 50e-6,
     });
@@ -164,10 +188,11 @@ function testApplyBufferToBits() {
   check("uzunluk uyuşmazlığı RangeError", threw);
 
   const n = 2000;
-  const bits = Array.from({ length: n }, () => (Math.random() < 0.5 ? 0 : 1));
+  const bitRng = rngFor();
+  const bits = Array.from({ length: n }, () => (bitRng() < 0.5 ? 0 : 1));
   const heldIndices = new Set([3, 17, 42, 100, 999]);
   const pulseLogZeroDelta = bits.map((_, i) => ({ held: heldIndices.has(i), deltaAtEncode: 0 }));
-  const resultZero = applyPhaseBufferToBits(bits, pulseLogZeroDelta);
+  const resultZero = applyPhaseBufferToBits(bits, pulseLogZeroDelta, rngFor());
   check("δ=0 iken (mükemmel kalibrasyon) HİÇ bit çevrilmiyor", resultZero.flippedCount === 0, `flippedCount=${resultZero.flippedCount}`);
   check("tutulan darbe sayısı DOĞRU (5 tanesi işaretlendi)", resultZero.heldCount === heldIndices.size, `heldCount=${resultZero.heldCount}`);
   check("çıktı dizisi uzunluğu = girdi - tutulanlar", resultZero.bits.length === n - heldIndices.size, `çıktı=${resultZero.bits.length}, beklenen=${n - heldIndices.size}`);
@@ -175,7 +200,7 @@ function testApplyBufferToBits() {
   const constDelta = 0.6; // sabit orta-büyüklük faz hatası
   const expectedFlipRate = phaseErrorToBitFlipProb(constDelta);
   const pulseLogConst = bits.map(() => ({ held: false, deltaAtEncode: constDelta }));
-  const resultConst = applyPhaseBufferToBits(bits, pulseLogConst);
+  const resultConst = applyPhaseBufferToBits(bits, pulseLogConst, rngFor());
   const measuredFlipRate = resultConst.flippedCount / n;
   check(`sabit δ=${constDelta} ile ölçülen flip oranı (${measuredFlipRate.toFixed(3)}), teorik P_hata (${expectedFlipRate.toFixed(3)}) ile istatistiksel tutarlı (±0.05)`,
     approxEqual(measuredFlipRate, expectedFlipRate, 0.05));
@@ -202,7 +227,8 @@ function testRealCoreComparison() {
   // "orijinal niyet edilen bit" ile "bozulmuş çalıştırmanın Bob'un aldığı
   // bit"ini POZİSYON POZİSYON karşılaştırmayı GEÇERLİ kılar.
   const n = 20000;
-  const bits = Array.from({ length: n }, () => (Math.random() < 0.5 ? 0 : 1));
+  const bitRng = rngFor();
+  const bits = Array.from({ length: n }, () => (bitRng() < 0.5 ? 0 : 1));
   const sigmaAccelerated = 8.0; // Test 4'teki gerekçeyle AYNI — test-amaçlı hızlandırma
   const deltaMax = deltaMaxFromTargetError(0.01);
   const pulsePeriodS = 1e-6;
@@ -213,15 +239,17 @@ function testRealCoreComparison() {
   // çünkü bu test yalnızca "flip" etkisini izole ediyor; "held" davranışı
   // zaten Test 5'te ayrıca doğrulandı. Bu yüzden burada uzunluk-koruyan
   // bir yardımcı kullanılır: held bayrağını YOK SAYIP yalnızca flip uygular.
+  const flipRng = rngFor();
   function applyFlipOnly(bitsIn, pulseLog) {
     return bitsIn.map((b, i) => {
       const p = phaseErrorToBitFlipProb(pulseLog[i].deltaAtEncode);
-      return Math.random() < p ? (b ^ 1) : b;
+      return flipRng() < p ? (b ^ 1) : b;
     });
   }
 
   const bufferOff = new QuantumPhaseBuffer({
-    driftModel: new PhaseDriftModel({ sigmaRadPerSqrtS: sigmaAccelerated }),
+    driftModel: new PhaseDriftModel({ sigmaRadPerSqrtS: sigmaAccelerated, rng: rngFor() }),
+    monitorRng: rngFor(),
     deltaMaxRad: Infinity,
     correctionIntervalS: 50e-6,
   });
@@ -229,7 +257,8 @@ function testRealCoreComparison() {
   const bitsOff = applyFlipOnly(bits, logOff);
 
   const bufferOn = new QuantumPhaseBuffer({
-    driftModel: new PhaseDriftModel({ sigmaRadPerSqrtS: sigmaAccelerated }),
+    driftModel: new PhaseDriftModel({ sigmaRadPerSqrtS: sigmaAccelerated, rng: rngFor() }),
+    monitorRng: rngFor(),
     deltaMaxRad: deltaMax,
     correctionIntervalS: 50e-6,
   });
