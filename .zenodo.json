@@ -1,0 +1,23 @@
+{
+  "upload_type": "software",
+  "title": "Hybrid satellite-fiber BB84 QKD simulator with ETSI GS QKD 014 key delivery",
+  "creators": [
+    {
+      "name": "Büyükacar, Behçet"
+    }
+  ],
+  "description": "<p>Open-source simulator that joins decoy-state BB84 with finite-key security bounds, low-Earth-orbit pass geometry, an atmospheric channel model, timing tracking and an ETSI GS QKD 014 V1.1.1 key management entity (HTTPS with mutual TLS) in one reproducible repository. Results are tied to commits and checked against published measurements and independent open-source software (see docs/EVIDENCE.md, docs/PUBLIC_DATA_ANCHORS.md and docs/INTEROP_THIRDPARTY.md in the archive).</p><p>Technology readiness level 3: simulation only. No hardware, single-photon measurement or vendor KME was involved.</p><p>Licensing: the core, KME, tests and documentation are available under GPL-3.0-or-later or a separate commercial licence; the integration interfaces listed in LICENSE are under Apache-2.0; the embedded React runtime is under MIT. The file-to-licence mapping is in REUSE.toml.</p><p>Much of the code was written with the help of an AI coding assistant; the commit history records this. The author reviewed and is responsible for the content.</p>",
+  "access_right": "open",
+  "license": "gpl-3.0-or-later",
+  "language": "eng",
+  "keywords": [
+    "quantum key distribution",
+    "BB84",
+    "decoy state",
+    "finite-key analysis",
+    "satellite communication",
+    "free-space optics",
+    "ETSI GS QKD 014",
+    "simulation"
+  ]
+}

@@ -768,6 +768,7 @@ photonnet/
 ├── config.json                       # Detector profiles — SINGLE source (core v3)
 ├── LICENSE, NOTICE, REUSE.toml, LICENSES/   # Licensing (§11)
 ├── CONTRIBUTING.md                   # Contribution terms (DCO + commercial relicensing grant)
+├── CITATION.cff, .zenodo.json       # Citation and Zenodo archive metadata (§11)
 ├── package.json                      # npm test and helper scripts
 ├── bundler/                          # Custom bundler that embeds React into a single file
 ├── hal/                              # Python hardware abstraction layer (§4.6)
@@ -801,6 +802,8 @@ Copyright (C) 2026 Behçet Büyükacar (**photonicquantumcore**). A three-licenc
 | Embedded React/ReactDOM (`bundler/`, the React runtime inside the HTML files) | MIT (Meta Platforms, Inc.) |
 
 Contribution terms (DCO + commercial relicensing grant): [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+**Citing this software.** Citation metadata is in [`CITATION.cff`](CITATION.cff) (GitHub shows it under "Cite this repository"). Releases are archived on Zenodo, which assigns each release a DOI; the metadata of the archived record comes from [`.zenodo.json`](.zenodo.json).
 
 ---
 
