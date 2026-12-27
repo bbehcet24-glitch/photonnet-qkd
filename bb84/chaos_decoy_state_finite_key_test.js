@@ -202,7 +202,7 @@ function testCombinedSecurityEpsilon() {
 function testCoreAndDecoyProtocolUntouched() {
   console.log("\n── Test 7: çekirdek VE decoy_state_protocol.js bu çalışma boyunca DEĞİŞMEDİ ──");
   const coreHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
-  const expectedCoreHash = "b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4";
+  const expectedCoreHash = "b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022";
   check("bb84/photonnet_core.js SHA-256 beklenen değerle eşleşiyor", coreHash === expectedCoreHash, `hash=${coreHash}`);
 
   const decoyHashAfter = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "decoy_state_protocol.js"))).digest("hex");

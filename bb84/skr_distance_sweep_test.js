@@ -25,7 +25,7 @@ const DP = require("./detector_profile.js");
 const ING = DP.activeDetectorProfile("ingaas"), SNS = DP.activeDetectorProfile("snspd");
 const etaFor = (km, prof) => NET.linkEta(km, { detectorEfficiency: prof.efficiency });
 
-const CORE_SHA = "b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4";
+const CORE_SHA = "b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022";
 const coreSha = () => crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
 const RATE = 1e9, ED = 0.02, E0 = 0.5, F_EC = 1.16;
 const h2 = (p) => (p <= 0 || p >= 1 ? 0 : -p * Math.log2(p) - (1 - p) * Math.log2(1 - p));

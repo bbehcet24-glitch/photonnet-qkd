@@ -23,7 +23,7 @@ const path = require("path");
 const crypto = require("crypto");
 const Q = require("./quantum_phase_buffer.js");
 
-const CORE_SHA = "b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4";
+const CORE_SHA = "b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022";
 const coreSha = () => crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
 function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 

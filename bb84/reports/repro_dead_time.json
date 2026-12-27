@@ -1,0 +1,228 @@
+{
+  "generatedAt": "2026-12-27T14:58:06.316Z",
+  "sources": [
+    "arXiv:1804.05426",
+    "arXiv:2210.16126",
+    "arXiv:2007.15447",
+    "arXiv:2003.06290"
+  ],
+  "tolerances": {
+    "rate": 0.25,
+    "shape": 0.15,
+    "curve": 0.05
+  },
+  "checks": [
+    {
+      "name": "C1 Ölü zaman 0 iken canlı oran 1; ölü zaman hızı yalnız düşürür",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C2 ING hızı ölü zamanın izin verdiği üst sınırı (1/τ) aşmıyor",
+      "ok": true,
+      "detail": "39.2 < 63.7 kcps, 25.3 < 51.8 kcps, 9.0 < 37.0 kcps"
+    },
+    {
+      "name": "C3 Kalibrasyon noktaları aynen geri geliyor",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": 3,
+  "total": 3,
+  "verdicts": [
+    {
+      "id": "D1",
+      "claim": "InGaAs at 2.5 GHz: raw key rate from the published dead times, no calibration, within 25 %",
+      "verdict": "FAILS",
+      "ev": "101.6 km +34.7 % (without dead time +688.8 %), 151.6 km +44.6 % (without dead time +393.6 %), 202.1 km +42.5 % (without dead time +118.4 %)"
+    },
+    {
+      "id": "D2",
+      "claim": "InGaAs: with one common factor from 202 km, the two saturated distances within 15 %",
+      "verdict": "FAILS",
+      "ev": "101.6 km (live 17 %): factor after the detector −5.5 %, before it +21.2 %; 151.6 km (live 29 %): factor after the detector +1.5 %, before it +21.4 %; factor 0.70 / 0.61"
+    },
+    {
+      "id": "D3",
+      "claim": "14-pixel SNSPD: the 1/(1 + n·τ) form follows the measured efficiency curve within 5 % up to 610 Mcps",
+      "verdict": "HOLDS",
+      "ev": "τ = 0.69 ns from the 320 Mcps point; 100 Mcps +0.5 %, 150 Mcps +0.8 %, 225 Mcps +0.5 %, 460 Mcps +0.2 %, 610 Mcps +1.5 %, 760 Mcps +4.7 %, 880 Mcps +18.2 %"
+    },
+    {
+      "id": "D4",
+      "claim": "14-pixel SNSPD: sifted rate at 10 km from the detector's own curve and one loss factor from 102 km, within 15 %",
+      "verdict": "HOLDS",
+      "ev": "loss before the detector +12.9 %, after it −1.4 %; without dead time +39.4 %"
+    },
+    {
+      "id": "D5",
+      "claim": "5 GHz: the measured recovery time of this group's MoSi detectors (42–98 ns) brings the 101 km rate within 25 %",
+      "verdict": "FAILS",
+      "ev": "+77.6 % → +62.0 % (42 ns) … +45.1 % (98 ns); 151.5 km +22.2 % → +19.5 %"
+    }
+  ],
+  "ING": [
+    {
+      "km": 101.6,
+      "us": 15.7,
+      "live": 0.17072156073572173,
+      "none": 278454.89623719786,
+      "model": 47538.25448011787,
+      "meas": 35300,
+      "scaled": 33365.06940712186,
+      "scaledPre": 42783.44762950842
+    },
+    {
+      "km": 151.6,
+      "us": 19.3,
+      "live": 0.2929535245894024,
+      "none": 112547.13255434066,
+      "model": 32971.079164224764,
+      "meas": 22800,
+      "scaled": 23140.991539816863,
+      "scaledPre": 27690.1346179647
+    },
+    {
+      "km": 202.1,
+      "us": 27,
+      "live": 0.6524934467774296,
+      "none": 17752.74806405361,
+      "model": 11583.55177408568,
+      "meas": 8130,
+      "scaled": 8130,
+      "scaledPre": 8129.99999996162
+    }
+  ],
+  "PIX": {
+    "eta0": 0.82,
+    "tau": 6.859756097560975e-10,
+    "fig": [
+      [
+        100000000,
+        0.76
+      ],
+      [
+        150000000,
+        0.73
+      ],
+      [
+        225000000,
+        0.69
+      ],
+      [
+        460000000,
+        0.56
+      ],
+      [
+        610000000,
+        0.47
+      ],
+      [
+        760000000,
+        0.375
+      ],
+      [
+        880000000,
+        0.275
+      ]
+    ],
+    "curve": [
+      {
+        "m": 100000000,
+        "meas": 0.76,
+        "model": 0.7637499999999999
+      },
+      {
+        "m": 150000000,
+        "meas": 0.73,
+        "model": 0.7356250000000001
+      },
+      {
+        "m": 225000000,
+        "meas": 0.69,
+        "model": 0.6934375
+      },
+      {
+        "m": 460000000,
+        "meas": 0.56,
+        "model": 0.56125
+      },
+      {
+        "m": 610000000,
+        "meas": 0.47,
+        "model": 0.47687500000000005
+      },
+      {
+        "m": 760000000,
+        "meas": 0.375,
+        "model": 0.39250000000000007
+      },
+      {
+        "m": 880000000,
+        "meas": 0.275,
+        "model": 0.32500000000000007
+      }
+    ],
+    "cPre": 0.625074901893647,
+    "cPost": 0.6290726268061413,
+    "P10": {
+      "pre": {
+        "sift": 179999670.47843063,
+        "clicks": 276922569.96681637,
+        "live": 0.8100378712117875
+      },
+      "post": {
+        "sift": 157186021.549877,
+        "clicks": 384414514.6897234,
+        "live": 0.7363010188866227
+      },
+      "none": {
+        "sift": 222211426.00303072,
+        "clicks": 341863732.3123549,
+        "live": 1
+      },
+      "blind": {
+        "sift": 249869434.5483202,
+        "clicks": 384414514.6897234,
+        "live": 0.7363010188866227
+      },
+      "blind102": {
+        "sift": 12399204.269308787,
+        "clicks": 18786673.135316342,
+        "live": 0.9871128004407128
+      }
+    }
+  },
+  "GEN": [
+    {
+      "km": 101,
+      "dB": 20.2,
+      "meas": 2320200,
+      "none": 4121434.023627998,
+      "lo": 3759860.311971542,
+      "hi": 3366114.3627039203,
+      "perDet": 2289685.568682221
+    },
+    {
+      "km": 151.5,
+      "dB": 30.3,
+      "meas": 330000,
+      "none": 403126.3537746263,
+      "lo": 399369.7692671352,
+      "hi": 394468.5615828799,
+      "perDet": 223959.08543034794
+    }
+  ],
+  "ratio": {
+    "meas": 7.030909090909091,
+    "none": 10.223677973512359,
+    "lo": 9.414484022842004,
+    "hi": 8.533289317649924
+  },
+  "diagnosis": {
+    "tauNeed": 2.3121119223900385e-7,
+    "lossNeed": 0.8609906271115813,
+    "tauNeed2": 2.6861157336269496e-7
+  }
+}

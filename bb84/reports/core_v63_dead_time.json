@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-12-27T14:58:06.406Z",
+  "checks": [
+    {
+      "name": "Z1 Ölü zaman verilmezse ya da 0 iken oturum v6.2 ile bit bit aynı (tek-foton, ard-darbeli, decoy)",
+      "ok": true,
+      "detail": "3/3 eşleşti, deadTimeS 0 ile de"
+    },
+    {
+      "name": "Z2 Canlı oranı kapı kapı benzetimle uyuşuyor (|z| < 5)",
+      "ok": true,
+      "detail": "p 0.002, d 50: canlı 90.9 %, z -0.20; p 0.01, d 100: canlı 50.0 %, z 0.05; p 0.05, d 40: canlı 33.3 %, z 0.55; p 0.2, d 10: canlı 33.3 %, z -0.47"
+    },
+    {
+      "name": "Z3 Örnekleyiciler beklenen canlı oranı veriyor; Z daha çok kayıplı, kayıp yoğunluk sınıfından bağımsız; duyuru yalnız gerçek tıklamalar",
+      "ok": true,
+      "detail": "tek-foton canlı 24.9 % (z 1.28); decoy Z 7.0 % (z 0.11; μ1 -0.18, μ2 0.88), X 23.1 % (z 0.18)"
+    },
+    {
+      "name": "Z4 Ölü zamanla (5 GHz, 100 ns) oturum teslim ediyor ve daha çok darbe harcıyor; decoy da teslim ediyor",
+      "ok": true,
+      "detail": "darbe 81920 → 1196032; decoy DELIVERED, 67108864 darbe"
+    },
+    {
+      "name": "Z5 Geçersiz ölü zaman ve darbe kipi reddediliyor",
+      "ok": true,
+      "detail": "negatif süre, NaN, darbe kipi, 0 dedektör, darbe örnekleyicisi"
+    },
+    {
+      "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "b2b450d22505eac6…"
+    }
+  ],
+  "passed": 6,
+  "total": 6
+}

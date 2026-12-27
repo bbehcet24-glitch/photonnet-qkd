@@ -32,6 +32,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v6.0 | `99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef` | `99fdfbb1…b488ef` |
 | v6.1 | `28e9fe0fcb0380357acf3f79a5f855b01fc75485626e24190953f5e6262432f6` | `28e9fe0f…2432f6` |
 | v6.2 | `b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4` | `b2f7f71a…b93ee4` |
+| v6.3 | `b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022` | `b2b450d2…c0f022` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -66,12 +67,29 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v5.9 | db8d79a | 2026-11-29 | `66d3fc03…027c73` | `e1611f14…812cac` | algoritma (uydu aşağı-bağlantısında isteğe bağlı açısal işaretleme ve görüş-sınırlı bağlama; varsayılan v5.8 ile aynı) |
 | v6.0 | a469678 | 2026-12-12 | `99fdfbb1…b488ef` | `75d6dfcb…4af74b` | algoritma (serbest-uzay atlamasında isteğe bağlı algılama kapısı ve sönümlü turların karartması; varsayılan v5.9 ile aynı) |
 | v6.1 | 2cc6ba2 | 2026-12-27 | `28e9fe0f…2432f6` | `fa69e515…3dce56` | algoritma (yinelenen değerlendirmede Cascade sızıntısı birikiyor; tek turda biten oturum v6.0 ile aynı) |
-| v6.2 | (bu commit) | 2026-12-27 | `b2f7f71a…b93ee4` | `445bc69b…f79842` | algoritma (hata düzeltme öncesi sızıntı tahmini: sabit f_EC 1,16 yerine ölçülmüş Cascade eğrisi) |
+| v6.2 | 34ba598 | 2026-12-27 | `b2f7f71a…b93ee4` | `445bc69b…f79842` | algoritma (hata düzeltme öncesi sızıntı tahmini: sabit f_EC 1,16 yerine ölçülmüş Cascade eğrisi) |
+| v6.3 | (bu commit) | 2026-12-27 | `b2b450d2…c0f022` | `2b5a72c5…72fc78` | algoritma (olay kipinde isteğe bağlı dedektör ölü zamanı; varsayılan v6.2 ile aynı) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v6.3 (2026-12-27) — dedektör ölü zamanı (isteğe bağlı)
+
+**Algoritma eklendi, varsayılan davranış değişmedi.** Yayımlanmış deneylerin kör tahmininde (`docs/REPRODUCTION_BLIND_RATES.md`) yüksek sayım
+hızında model fazla hız veriyordu; çekirdekte ölü zaman yoktu.
+
+- `QuantumKeyDistribution.deadTimeLiveFraction(p, d)` = 1/(1 + p·d) (uzamayan ölü zaman) ve `deadTimeTerms(ctx)` (`deadTimeGates`,
+  `deadTimeDetectorsPerBasis`, varsayılan 2). Oturum: `opts.deadTimeS` (s; `pulseRateHz` ile kapıya çevrilir), yalnız `channelMode: "event"`.
+- Kör dedektöre düşen tıklama Bob'un baz duyurusundan önce düşer. Yük baz başına hesaplanır (eğik bazda Z daha çok doyar); kayıp yoğunluk
+  sınıfından bağımsızdır. `events.deadTimeLost` düşen sayıyı verir.
+- Yayımlanmış ölçümlere karşı (`tools/repro_dead_time.js`, `docs/REPRODUCTION_DEAD_TIME.md`): 14 pikselli SNSPD'nin verim eğrisi 610 Mcps'e
+  kadar %2 içinde; InGaAs'ta sapma +%689 → +%35 (101,6 km). 5 GHz deneyinde ölçülmüş 42–98 ns toparlanma +%78'i +%62…+%45'e indirir,
+  tamamını AÇIKLAMAZ; kalan için uydurulmuş bir değer çekirdeğe konmadı.
+- Modellenmeyen: tıklamalar arası korelasyon, iki dedektörden yalnız biri körken doğan bit yanlılığı (yan kanal), arayüz ayarı.
+- Test: `bb84/core_v63_dead_time_test.js` (Z1–Z5). `PHOTONNET_CORE_VERSION` "v6.3".
+- Dosya SHA-256 `b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022`, protokol parmak izi `2b5a72c58b9d9794f20b28b9774804bd38c36a90c1808642d316e83d6872fc78`.
 
 ## v6.2 (2026-12-27) — sızıntı tahmini sabit f_EC = 1,16 yerine ölçülmüş Cascade eğrisi
 

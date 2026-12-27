@@ -92,7 +92,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v6.2";
+const PHOTONNET_CORE_VERSION = "v6.3";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -1105,6 +1105,8 @@ class QuantumKeyDistribution {
   // — verilmezse (mevcut TÜM eski çağrı yerleri) karanlık sayım/arka plan
   // gürültüsü HİÇ devreye girmez, eski davranış BİREBİR korunur.
   deriveSiftedKey(bits, totalKm, evesdrop, historicalRng, detectorCtx) {
+    if (detectorCtx && detectorCtx.deadTimeGates != null)
+      throw new TypeError("deriveSiftedKey: ölü zaman (deadTimeGates) yalnız olay kipinde (deriveSiftedKeyEvents) desteklenir"); // v6.3
     if (detectorCtx && (detectorCtx.gateWindowS != null || detectorCtx.gateInFraction != null))
       throw new TypeError("deriveSiftedKey: algılama kapısı (gateWindowS/gateInFraction) yalnız olay kipinde (deriveSiftedKeyEvents) desteklenir"); // v6.0
     const recon = this.reconcileBases(bits.length, historicalRng);
@@ -1265,6 +1267,22 @@ class QuantumKeyDistribution {
     if (!(inGate > 0)) throw new RangeError("QuantumKeyDistribution.gateTerms: gateInFraction > 0 olmalı");
     return { windowS, inGate };
   }
+  /**
+   * ÇEKİRDEK v6.3 — dedektör ölü zamanı (isteğe bağlı; detectorCtx alanları, yalnız olay kipinde; verilmezse v6.2).
+   * deadTimeGates: her tıklamadan sonra AYNI dedektörün kör kaldığı kapı sayısı d (ölü zaman × darbe hızı); deadTimeDetectorsPerBasis:
+   * bir bazın tıklamalarını eşit paylaşan dedektör sayısı (varsayılan 2). Uzamayan (non-paralyzable) ölü zaman: canlıyken kapı başına
+   * tıklama olasılığı p olan dedektörün yenileme çevrimi d + 1/p kapıdır, canlı oranı 1/(1 + p·d). SNSPD'nin kademeli toparlanması
+   * etkin ölü zaman ∫(1 − η(t)/η₀)dt ile yaklaşıklanır. Ortalama-alan: kayıp bağımsız seyreltmedir; tıklamalar arası korelasyon ve
+   * iki dedektörden yalnız biri körken doğan bit yanlılığı (bir yan kanal) MODELLENMEZ.
+   */
+  static deadTimeTerms(ctx) {
+    const c = ctx || {};
+    const gates = c.deadTimeGates == null ? 0 : _requireFiniteNumber("QuantumKeyDistribution.deadTimeTerms", "deadTimeGates", c.deadTimeGates, 0, 1e12);
+    const perBasis = c.deadTimeDetectorsPerBasis == null ? 2 : _requireFiniteNumber("QuantumKeyDistribution.deadTimeTerms", "deadTimeDetectorsPerBasis", c.deadTimeDetectorsPerBasis, 1, 1024);
+    return { gates, perBasis };
+  }
+  /** v6.3: ölü zamanlı dedektörün canlı kapı oranı. @param {number} p canlıyken kapı başına tıklama olasılığı @param {number} gates ölü kapı sayısı */
+  static deadTimeLiveFraction(p, gates) { return 1 / (1 + Math.max(0, p) * gates); }
   static noiseTerms(ctx) {
     const c = ctx || {};
     const pick = (k, def, hi) => (c[k] == null ? def : _requireFiniteNumber("QuantumKeyDistribution.noiseTerms", k, c[k], 0, hi));
@@ -1336,6 +1354,14 @@ class QuantumKeyDistribution {
     for (let i = 0; i < nDark; i++) types.push(1);
     for (let i = 0; i < nAp; i++) types.push(2);
     for (let i = types.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = types[i]; types[i] = types[j]; types[j] = t; }
+    // v6.3: kör dedektöre düşen tıklama oluşmaz (baz duyurusundan ÖNCE düşer); bazlar 1/2 olduğundan her baz yükün yarısını taşır
+    const dt = QuantumKeyDistribution.deadTimeTerms(detectorCtx);
+    let deadTimeLost = 0;
+    if (dt.gates > 0) {
+      const p = pArrive * (1 - missP) + gatedP, live = QuantumKeyDistribution.deadTimeLiveFraction(p * (1 + nz.afterpulseProb) / (2 * dt.perBasis), dt.gates);
+      const kept = types.filter(() => rng() < live);
+      deadTimeLost = types.length - kept.length; types.length = 0; for (const t of kept) types.push(t);
+    }
     const recon = this.reconcileBases(types.length);
     const aBits = _requireBits("deriveSiftedKeyEvents.entropyBits", entropyBits(types.length));
     const aliceKeyBits = [], bobKeyBits = [];
@@ -1366,7 +1392,7 @@ class QuantumKeyDistribution {
     const qber = siftedKeyBits.length ? keyErrors / siftedKeyBits.length : 0;
     const lostCount = Math.max(0, Math.round(nPulses / 2) - siftedKeyBits.length); // tanı: elenmiş ama tıklamasız kapılar (yaklaşık)
     return { recon, siftedKeyBits, bobKeyBits, qber, eavesdropDetected: qber > 0.11, lostCount, detectedCount: siftedKeyBits.length,
-      eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, pArrive, nSig, nDark, nAp, nMissed } };
+      eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, pArrive, nSig, nDark, nAp, nMissed, ...(dt.gates > 0 ? { deadTimeLost } : {}) } };
   }
 
   /**
@@ -1412,10 +1438,19 @@ class QuantumKeyDistribution {
       let t = types[i]; types[i] = types[j]; types[j] = t; t = cls[i]; cls[i] = cls[j]; cls[j] = t;
     }
     const aliceBases = [], bobBases = [], matched = [];
-    for (let i = 0; i < types.length; i++) {
+    // v6.3: kör dedektöre düşen tıklama oluşmaz. Yük bazla orantılıdır (Z dedektörleri pZ payını alır); kayıp yoğunluk sınıfından
+    // bağımsızdır (dedektörün durumu önceki darbelere bağlıdır), bu yüzden decoy varsayımı korunur.
+    const dt = QuantumKeyDistribution.deadTimeTerms(detectorCtx);
+    const load = (pClickAvg + gatedP) * (1 + nz.afterpulseProb) / dt.perBasis;
+    const liveZ = QuantumKeyDistribution.deadTimeLiveFraction(load * source.pZ, dt.gates), liveX = QuantumKeyDistribution.deadTimeLiveFraction(load * (1 - source.pZ), dt.gates);
+    let deadTimeLost = 0, w = 0;
+    for (let i = 0, nEv = types.length; i < nEv; i++) {
       const ab = this.rng() < source.pZ ? "REC" : "DIAG", bb = this.rng() < source.pZ ? "REC" : "DIAG";
+      if (dt.gates > 0 && rng() >= (bb === "REC" ? liveZ : liveX)) { deadTimeLost++; continue; }
+      types[w] = types[i]; cls[w] = cls[i]; w++;
       aliceBases.push(ab); bobBases.push(bb); matched.push(ab === bb);
     }
+    types.length = w; cls.length = w;
     const recon = { aliceBases, bobBases, matched, matchRate: types.length ? matched.filter(Boolean).length / types.length : 0 };
     const aBits = _requireBits("deriveSiftedKeyEvents.entropyBits", entropyBits(types.length));
     const aliceKeyBits = [], bobKeyBits = [], siftedBasis = [], siftedClass = [];
@@ -1444,7 +1479,7 @@ class QuantumKeyDistribution {
     const qber = aliceKeyBits.length ? keyErrors / aliceKeyBits.length : 0;
     return { recon, siftedKeyBits: aliceKeyBits, bobKeyBits, siftedBasis, siftedClass, qber, eavesdropDetected: qber > 0.11,
       lostCount: Math.max(0, Math.round(nPulses * (source.pZ * source.pZ + (1 - source.pZ) * (1 - source.pZ))) - aliceKeyBits.length), // tanı (yaklaşık)
-      detectedCount: aliceKeyBits.length, eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, etaEff, perClass } };
+      detectedCount: aliceKeyBits.length, eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, etaEff, perClass, ...(dt.gates > 0 ? { deadTimeLost } : {}) } };
   }
 
   // ══════════════════════════════════════════════════════════
@@ -1953,6 +1988,7 @@ class SecureMessageSession {
     authPreSharedBits: 61 + 122 * 4, // v5.3: atlama başına önceden paylaşılmış kimlik doğrulama sırrı (r + 4 maske çifti)
     // v5.5 (isteğe bağlı; null/0 → v5.4 davranışı): kanal modu, fiber zayıflaması ve gürültü terimleri
     channelMode: "pulse", fiberDbPerKm: null, misalignmentED: null, timingErrorProb: 0, afterpulseProb: 0,
+    deadTimeS: null, deadTimeDetectorsPerBasis: null, // v6.3 (yalnız olay kipi): null = ölü zaman yok
     source: null, // v5.6: null = ideal tek-foton kaynağı; {kind:"decoy", mu:[μ1,μ2,μ3], p:[p1,p2,p3], pZ} (yalnız olay modunda)
   });
   /** v5.3: kimlik doğrulama transkriptine giren açık kanal mesaj türleri. */
@@ -1987,6 +2023,7 @@ class SecureMessageSession {
    * @param p.opts.fiberDbPerKm tüm fiber atlamalarında zayıflama (dB/km); hopChannels[i] = {kind:"fiber", km, lossDb?, dbPerKm?}
    *   atlama bazında geçersiz kılar. Verilirse geçirgenlik tam 10^(−dB/10); varsayılan modelin saçılma/dekoherans ekleri uygulanmaz.
    * @param p.opts.misalignmentED · p.opts.timingErrorProb · p.opts.afterpulseProb gürültü terimleri (QuantumKeyDistribution.noiseTerms)
+   * @param p.opts.deadTimeS · p.opts.deadTimeDetectorsPerBasis v6.3: dedektör ölü zamanı (s) ve baz başına dedektör (QuantumKeyDistribution.deadTimeTerms); yalnız olay kipi
    * ÇEKİRDEK v5.6 (isteğe bağlı): p.opts.source = {kind:"decoy", mu:[μ1,μ2,μ3], p:[p1,p2,p3], pZ} — zayıf koherent kaynak, üç
    *   yoğunluk (μ1 > μ2 + μ3, μ2 > μ3 ≥ 0), eğik baz (Z anahtar, X test). Yalnız channelMode "event" ile. Anahtar uzunluğu
    *   Lim ve ark. 2014 sonlu-boyut sınırlarıyla (QKDSecurityProof.decoyBounds / decoyKeyLength); X bazının tamamı test.
@@ -2000,6 +2037,12 @@ class SecureMessageSession {
     if (this.o.misalignmentED != null) this.noise.misalignmentED = this.o.misalignmentED;
     if (this.o.timingErrorProb) this.noise.timingErrorProb = this.o.timingErrorProb;
     if (this.o.afterpulseProb) this.noise.afterpulseProb = this.o.afterpulseProb;
+    if (this.o.deadTimeS != null) { // v6.3
+      if (this.o.channelMode !== "event") throw new TypeError('SecureMessageSession: opts.deadTimeS yalnız channelMode "event" ile kullanılabilir');
+      this.noise.deadTimeGates = _requireFiniteNumber("SecureMessageSession", "opts.deadTimeS", this.o.deadTimeS, 0, 1) * this.o.pulseRateHz;
+      if (this.o.deadTimeDetectorsPerBasis != null) this.noise.deadTimeDetectorsPerBasis = this.o.deadTimeDetectorsPerBasis;
+      QuantumKeyDistribution.deadTimeTerms(this.noise);
+    }
     QuantumKeyDistribution.noiseTerms(this.noise); // aralık denetimi (fail-closed)
     this.source = SecureMessageSession._validateSource(this.o.source, this.o.channelMode);
     if (this.source) for (const k of ["epsPE", "epsPA", "epsCor"]) { // v5.6: ε ∈ (0, 1) — sınırlar 0 ya da ≥ 1'de tanımsız
