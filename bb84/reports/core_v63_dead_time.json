@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T14:58:06.406Z",
+  "generatedAt": "2026-12-27T15:00:07.459Z",
   "checks": [
     {
       "name": "Z1 Ölü zaman verilmezse ya da 0 iken oturum v6.2 ile bit bit aynı (tek-foton, ard-darbeli, decoy)",

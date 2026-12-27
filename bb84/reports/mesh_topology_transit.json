@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T14:31:09.993Z",
+  "generatedAt": "2026-12-27T15:03:06.486Z",
   "part": "1/3 topoloji + transit daraltma",
   "checks": [
     {
@@ -33,9 +33,9 @@
       "detail": "kapalı: ceza 0, BKR↔ATS BKR→KDK→ATS, KDK'dan geçen transit 174000 bit"
     },
     {
-      "name": "Çekirdek ve yeniden kullanılan modüller değişmedi (photonnet_core.js SHA-256 = b2f7f71a…b93ee4)",
+      "name": "Çekirdek ve yeniden kullanılan modüller değişmedi (photonnet_core.js SHA-256 = b2b450d2…c0f022)",
       "ok": true,
-      "detail": "photonnet_core.js b2f7f71a56e3… · adaptive_shielding_mitigation.js ac19ff793cc8… · qkd_network_scale.js b5bdf72ef541…"
+      "detail": "photonnet_core.js b2b450d22505… · adaptive_shielding_mitigation.js ac19ff793cc8… · qkd_network_scale.js b5bdf72ef541…"
     }
   ],
   "passed": 7,

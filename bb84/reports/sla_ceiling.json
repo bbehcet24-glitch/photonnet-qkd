@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T14:32:08.085Z",
+  "generatedAt": "2026-12-27T15:04:26.786Z",
   "checks": [
     {
       "name": "Uzatılmış akış hâlâ durağan (18 epoch, 61.2 s)",
@@ -81,7 +81,7 @@
     },
     "ePh": 0.052866,
     "leakPerBit": 0.0013,
-    "buildSeconds": 28.4
+    "buildSeconds": 34.6
   },
   "ceilingBps": 1881.59,
   "curve": [
