@@ -31,6 +31,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.9 | `66d3fc031e6eb79faeac59529a32edc3719fa421dd6b61e29cca128a04027c73` | `66d3fc03…027c73` |
 | v6.0 | `99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef` | `99fdfbb1…b488ef` |
 | v6.1 | `28e9fe0fcb0380357acf3f79a5f855b01fc75485626e24190953f5e6262432f6` | `28e9fe0f…2432f6` |
+| v6.2 | `b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4` | `b2f7f71a…b93ee4` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -65,11 +66,32 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v5.9 | db8d79a | 2026-11-29 | `66d3fc03…027c73` | `e1611f14…812cac` | algoritma (uydu aşağı-bağlantısında isteğe bağlı açısal işaretleme ve görüş-sınırlı bağlama; varsayılan v5.8 ile aynı) |
 | v6.0 | a469678 | 2026-12-12 | `99fdfbb1…b488ef` | `75d6dfcb…4af74b` | algoritma (serbest-uzay atlamasında isteğe bağlı algılama kapısı ve sönümlü turların karartması; varsayılan v5.9 ile aynı) |
 | v6.1 | 2cc6ba2 | 2026-12-27 | `28e9fe0f…2432f6` | `fa69e515…3dce56` | algoritma (yinelenen değerlendirmede Cascade sızıntısı birikiyor; tek turda biten oturum v6.0 ile aynı) |
+| v6.2 | (bu commit) | 2026-12-27 | `b2f7f71a…b93ee4` | `445bc69b…f79842` | algoritma (hata düzeltme öncesi sızıntı tahmini: sabit f_EC 1,16 yerine ölçülmüş Cascade eğrisi) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v6.2 (2026-12-27) — sızıntı tahmini sabit f_EC = 1,16 yerine ölçülmüş Cascade eğrisi
+
+**Sorun (v6.1 ve öncesi).** Oturum, Cascade'i koşmadan önce ℓ'yi `n · 1,16 · h₂(Q)` sızıntısıyla tahmin ediyordu. Çekirdeğin Cascade'i bu
+verime ulaşmıyor: gerçek dedektör sayımlarında 1,30–1,33 (`docs/MEASURED_DATA_CORA.md`, doi:10.34810/data190). Tahmin iyimser olduğu için
+oturum yetmeyecek bloklarda Cascade koşuyordu. Oturumda teslim edilen ℓ ölçülen sızıntıyla hesaplandığından güvenlik etkilenmiyordu;
+sızıntısı ölçülmeyen çağrılarda (`realLeakEC` yok: `secureKeyLength`, `QKDSecurityProof.run`, `qber_abort_policy.js`) ise ℓ olduğundan
+büyük çıkıyordu.
+
+- `QKDSecurityProof.EC_LEAK_CURVE` ve `expectedLeakEC(n, q, fEC)`: bit başına açıklanan parite, QBER'e göre doğrusal ara değer. f_EC olarak
+  %1'de 1,22, %5'te 1,30, %11'de 1,40. QBER → 0'da sızıntı sıfır değildir (geçişlerin blok pariteleri).
+- `SecureMessageSession.DEFAULTS.fEC` artık `null` (= eğri). Sayı verilirse eski sabit çarpan formülü kullanılır.
+- Aynı değişiklik: `production_security_audit.js` (bağımsız kopya), `qber_abort_policy.js`, `tools/network_planner.js`.
+- Gerçek sayımlarda tahminin sapması: −%9,9 / −%13,2 → +%0,8 / −%1,1 (46 / 49 dB).
+- Etki (v6.1 → v6.2; 60 km, SNSPD): teslim e_d %1,5'te 60/60 → 60/60, %4'te 60/60 → 60/60, %5'te 40/40 → 40/40, %6'da 22/25 → 23/25;
+  Cascade koşusu %4'te 88 → 71, %5'te 57 → 41, %6'da 45 → 29. Decoy kipinde teslim aynı (5/5, 4/4).
+- Yayımlanmış deneyleri yeniden üreten araçlar (Lim 2014, Boaron 2018, Micius, LEO matrisi) f_EC = 1,16'yı kendi girdisi olarak kullanmaya
+  devam eder; bu çekirdeğin Cascade'i hakkında bir iddia değildir. `decoy_state_protocol.js` asimptotik formülünün varsayılanı da 1,16 kaldı.
+- Test: `bb84/core_v62_ec_leak_test.js` (L1–L5). `PHOTONNET_CORE_VERSION` "v6.2".
+- Dosya SHA-256 `b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4`, protokol parmak izi `445bc69bd265adb70e1ae573d2fbaf8d0ef20319793c3f339bd383d632f79842`.
 
 ## v6.1 (2026-12-27) — yinelenen değerlendirmede Cascade sızıntısı ℓ'den düşülüyor (güvenlik muhasebesi düzeltmesi)
 

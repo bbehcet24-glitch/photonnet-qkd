@@ -236,7 +236,7 @@ async function main() {
   const after = hashes();
   const unchanged = GUARDED.every((f) => before[f] === after[f]);
   chk("Bütünlük: çekirdek, ağ, karar katmanı ve KME sunucusu SHA-256'sı test boyunca değişmedi; kilit HAL'i çekirdeği import etmiyor",
-    unchanged && after["photonnet_core.js"] === "28e9fe0fcb0380357acf3f79a5f855b01fc75485626e24190953f5e6262432f6" && !/require\(["']\.\/photonnet_core/.test(fs.readFileSync(path.join(__dirname, "cabinet_lock_hal.js"), "utf8")),
+    unchanged && after["photonnet_core.js"] === "b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4" && !/require\(["']\.\/photonnet_core/.test(fs.readFileSync(path.join(__dirname, "cabinet_lock_hal.js"), "utf8")),
     `${GUARDED.length} dosya ${unchanged ? "değişmedi" : "DEĞİŞTİ"}`);
 
   out.allChecksPassed = out.checks.every((x) => x.ok);

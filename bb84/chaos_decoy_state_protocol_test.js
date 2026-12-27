@@ -216,7 +216,7 @@ function testPnsWorstCaseDemonstration() {
 function testCoreUntouched() {
   console.log("\n── Test 8: çekirdek dosyası bu çalışma boyunca DEĞİŞMEDİ ──");
   const hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
-  const expected = "28e9fe0fcb0380357acf3f79a5f855b01fc75485626e24190953f5e6262432f6";
+  const expected = "b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4";
   check("bb84/photonnet_core.js SHA-256 beklenen değerle eşleşiyor", hash === expected, `hash=${hash}`);
 }
 

@@ -28,7 +28,7 @@ const b1 = LIS.map((r) => { const n = 1e6, L = P.decoyKeyLength({ sZ0: 0, sZ1: r
 // ── kör hız zinciri ── p3: çekirdeğin sınırı üç yoğunluk ister, deneyler iki → decoy darbelerinin VAC payı vakuma ayrılır
 const VAC = 0.2;
 const RUNS = [
-  { id: "LIS 16.68 dB", f: 15e6, mu: [0.264, 0.096], pMu: 0.28, pA: 0.49, pB: 0.5, eta: 0.9, dcr: 60, win: 6e-9, dB: 16.68, block: 1e6, leak: (n, q) => 1.16 * n * P.h2(q), meas: { sift: 1e5 / LIS[3].t, q: LIS[3].qx, phi: LIS[3].phi, skr: LIS[3].skr } },
+  { id: "LIS 16.68 dB", f: 15e6, mu: [0.264, 0.096], pMu: 0.28, pA: 0.49, pB: 0.5, eta: 0.9, dcr: 60, win: 6e-9, dB: 16.68, block: 1e6, leak: (n, q) => P.expectedLeakEC(n, q), meas: { sift: 1e5 / LIS[3].t, q: LIS[3].qx, phi: LIS[3].phi, skr: LIS[3].skr } },
   ...[[101.0, 20.2, 2320.2e3, 3.67, 1.93, 392.7e3], [151.5, 30.3, 330.0e3, 3.50, 1.88, 54.5e3]].map(([km, dB, sift, phi, q, skr]) => ({ id: `GEN ${km} km`, f: 5e9, mu: [0.3, 0.15], pMu: 0.6, pA: 0.9, pB: 0.5, eta: 0.8, dcr: 191, win: 200e-12, dB,
     block: 4192 * 1944, leak: (n) => n / 3, meas: { sift, q: q / 100, phi: phi / 100, skr } })),
 ];
@@ -91,7 +91,7 @@ ${T(["Run", "Sifted kbps: model / measured", "QBER: core default / measured", "P
 - Added after the run: a receiver loss of about 0.9 dB would explain the 151.5 km sifted rate; the same loss leaves the model about 45 % high at 101 km. Detector saturation is the likely reason, not a tested one.
 - The GEN detection window is not published; one clock period (200 ps) is used. Dark counts are negligible at these losses either way.
 - Both experiments use one decoy intensity. The core's bound needs three intensities, so ${100 * VAC} % of the decoy pulses are treated as vacuum. The key rates therefore compare similar, not identical, protocols.
-- GEN leakage is the paper's fixed code rate (one third of the sifted key); LIS uses the core's default f_EC 1.16.
+- GEN leakage is the paper's fixed code rate (one third of the sifted key); LIS uses the core's leakage estimate (core v6.2: measured Cascade curve; the first run, on v6.1 with f_EC 1.16, gave −33.9 % for the LIS key rate).
 
 ## B4 Error correction
 

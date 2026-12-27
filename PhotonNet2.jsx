@@ -92,7 +92,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v6.1";
+const PHOTONNET_CORE_VERSION = "v6.2";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -1947,7 +1947,8 @@ function routeHopChannels(segs, nHops, opts = {}) {
 class SecureMessageSession {
   static DEFAULTS = Object.freeze({
     roundPulses: 16384, maxPulses: 4194304, firstCheckSifted: 2048, testFraction: 0.2, minTestBits: 64,
-    theoreticalQberLimit: 0.11, epsPE: 1e-10, epsCor: 1e-15, epsPA: 1e-10, fEC: 1.16,
+    theoreticalQberLimit: 0.11, epsPE: 1e-10, epsCor: 1e-15, epsPA: 1e-10,
+    fEC: null, // v6.2: null = QKDSecurityProof.EC_LEAK_CURVE (ölçülmüş Cascade sızıntısı); sayı verilirse sabit f_EC · n · h₂(Q)
     pulseRateHz: SAT_PULSE_RATE_HZ, warnAlpha: 1e-3, epsSplitAcrossHops: true, maxPeEvaluations: 16,
     authPreSharedBits: 61 + 122 * 4, // v5.3: atlama başına önceden paylaşılmış kimlik doğrulama sırrı (r + 4 maske çifti)
     // v5.5 (isteğe bağlı; null/0 → v5.4 davranışı): kanal modu, fiber zayıflaması ve gürültü terimleri
@@ -2354,7 +2355,7 @@ class SecureMessageSession {
     // Eve'dedir. Toplamları ℓ'den düşülür; blok atılınca (yakınsamama) sıfırlanır. Uzlaşmış önek (h.corrB) yeniden uzlaştırılmaz:
     // Cascade yalnız yeni bitlerde koşar. QBER testi Bob'un HAM bitleriyle (h.B) yapılır, düzeltilmişlerle değil.
     const priorLeak = h.priorLeak;
-    const pre = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, realLeakEC: priorLeak + (n - h.corrB.length) * o.fEC * QKDSecurityProof.h2(Math.min(q, 0.5)) });
+    const pre = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, realLeakEC: priorLeak + QKDSecurityProof.expectedLeakEC(n - h.corrB.length, q, o.fEC) });
     // v5.2: değerlendirme sayısı (ε_PE birleşim sınırı) ve İLK değerlendirmenin QBER'i. Kabul edilen değerlendirmenin
     // QBER'i erken durdurma yüzünden aşağı yanlıdır (yüksek ölçülen atlama yeniden test edilir); ilk değerlendirme yansızdır.
     h.evals = (h.evals || 0) + 1;
@@ -2428,7 +2429,7 @@ class SecureMessageSession {
     const epsSec = (he.epsPE + he.epsPA) / o.maxPeEvaluations;
     const db = QKDSecurityProof.decoyBounds({ mu: src.mu, p: src.p, nZ, nX: h.xN.slice(), mX: h.xE.slice(), epsSec });
     const priorLeak = h.priorLeak; // v6.1: tutulan bitlerin önceki turlarda açıklanan pariteleri (bkz. _evaluateHop)
-    const pre = QKDSecurityProof.decoyKeyLength(db, priorLeak + o.fEC * (N - h.corrB.length) * QKDSecurityProof.h2(Math.min(q, 0.5)), epsSec, he.epsCor);
+    const pre = QKDSecurityProof.decoyKeyLength(db, priorLeak + QKDSecurityProof.expectedLeakEC(N - h.corrB.length, q, o.fEC), epsSec, he.epsCor);
     const decoy = { nZ, nX: h.xN.slice(), mX: h.xE.slice(), sZ0: db.sZ0, sZ1: db.sZ1, sX1: db.sX1, vX1: db.vX1, eX1: db.eX1, gamma: db.gamma, phiZ: db.phiZ, epsSec };
     h.lastCheck = { n: N, k, qTest: q, mu: db.gamma, qPhUpper: db.phiZ, ellEstimate: pre.ell, evals: h.evals, firstQ: h.first.qTest, firstK: h.first.k,
       decoy, ...this._warnBand(h, k, q) };
@@ -2943,10 +2944,29 @@ class QKDSecurityProof {
   // secureKeyLength (n=k, tek-parametreli μ) hem de KeyPoolBuffer'ın
   // gerçek n/k ayrımlı (statisticalFluctuation2) çağrıları bu ORTAK
   // çekirdeği kullanır — ℓ formülü TEK YERDE, tekrarsız.
+  /**
+   * v6.2: hata düzeltme KOŞULMADAN önceki sızıntı tahmini (bit). v6.1'e kadar sabit f_EC = 1,16 kullanılıyordu; bu çekirdeğin
+   * Cascade'i o verime ulaşmıyor (gerçek dedektör sayımlarında 1,30–1,33; docs/MEASURED_DATA_CORA.md), tahmin iyimserdi.
+   * EC_LEAK_CURVE: CascadeReconciliation.reconcile'ın bit başına açıkladığı parite sayısı, [QBER, bit/bit]; n = 2·10⁵, 5 koşu
+   * ortalaması, blok boyu ayarı max(QBER, 0,005) (oturumdaki gibi). f_EC olarak: %1'de 1,22, %5'te 1,30, %11'de 1,40. Çarpan
+   * değil bit başına sızıntı tutulur, çünkü QBER → 0 iken h₂ → 0 ama geçişlerin blok pariteleri yine açıklanır.
+   * Yalnız TAHMİNDİR: teslim edilen anahtarın ℓ'si ölçülen sızıntıyla hesaplanır (realLeakEC).
+   */
+  static EC_LEAK_CURVE = Object.freeze([[0, 0.01285], [0.001, 0.02065], [0.0025, 0.03242], [0.005, 0.05463], [0.0075, 0.07754],
+    [0.01, 0.09834], [0.015, 0.14018], [0.02, 0.17633], [0.03, 0.24784], [0.04, 0.31344], [0.05, 0.37326], [0.065, 0.46670],
+    [0.08, 0.54616], [0.095, 0.61776], [0.11, 0.69790], [0.15, 0.88147]]);
+  static expectedLeakEC(n, qBit, fEC = null) {
+    const q = Math.min(Math.max(qBit, 0), 0.5);
+    if (fEC != null) return n * fEC * this.h2(q);
+    const c = this.EC_LEAK_CURVE, last = c[c.length - 1];
+    if (q >= last[0]) return n * last[1] / this.h2(last[0]) * this.h2(q);
+    let i = 1; while (c[i][0] <= q) i++;
+    const [q0, l0] = c[i - 1], [q1, l1] = c[i];
+    return n * (l0 + (l1 - l0) * (q - q0) / (q1 - q0));
+  }
   static secureKeyLengthWithMu(n, qBit, mu, opts = {}) {
     const epsCor = opts.epsCor ?? 1e-15; // doğrulama (correctness) başarısızlık olasılığı
     const epsPA  = opts.epsPA  ?? 1e-10; // gizlilik yükseltme başarısızlık olasılığı
-    const fEC    = opts.fEC    ?? 1.16;  // Cascade tipi hata düzeltme verimsizliği (gerçekçi literatür değeri)
 
     if (n <= 0 || qBit == null || Number.isNaN(qBit)) {
       return { n, qBit: qBit ?? null, mu, ell: 0, secure: false, reason: "anahtar örneklemi boş" };
@@ -2956,7 +2976,7 @@ class QKDSecurityProof {
 
     // DÜZELTME (Cascade/LDPC entegrasyonu): opts.realLeakEC verilmişse —
     // yani GERÇEKTEN çalıştırılmış bir uzlaşma protokolünün (Cascade/LDPC)
-    // ÖLÇÜLMÜŞ sızıntı bit sayısı — teorik n·f_EC·h₂(Q) tahmini yerine bu
+    // ÖLÇÜLMÜŞ sızıntı bit sayısı — expectedLeakEC tahmini yerine bu
     // GERÇEK değer kullanılır. Gerçek üretim sistemlerinde leak_EC bir
     // tahmin DEĞİL, klasik (kimlik-doğrulamalı) kanalda GERÇEKTEN değiş
     // tokuş edilen parite/syndrome bit sayısıdır (bkz. CascadeReconciliation/
@@ -2966,7 +2986,7 @@ class QKDSecurityProof {
     // davranışı DEĞİŞMEDEN korunur.
     const leakEC = (opts.realLeakEC != null && opts.realLeakEC >= 0)
       ? opts.realLeakEC
-      : n * fEC * this.h2(Math.min(qBit, 0.5));
+      : this.expectedLeakEC(n, qBit, opts.fEC);
     const paTerm = 2 * Math.log2(1/(2*epsPA));
     const corTerm = Math.log2(2/epsCor);
 
@@ -3467,7 +3487,7 @@ class LDPCReconciliation {
 //
 // BU SINIF İLE bb84/production_security_audit.js BİREBİR AYNI FORMÜLÜ
 // kullanır (aynı Serfling(n,k) + GLLP formülasyonu, aynı sabit
-// varsayılanlar: ε_PE=1e-10, ε_cor=1e-15, ε_PA=1e-10, f_EC=1.16) —
+// varsayılanlar: ε_PE=1e-10, ε_cor=1e-15, ε_PA=1e-10, EC sızıntısı EC_LEAK_CURVE) —
 // IBM (veya başka bir denetçi) `keyPoolBuffer.exportProductionBlocks()`
 // ile dışa aktarılan JSON'u, bu React uygulamasından TAMAMEN BAĞIMSIZ
 // olarak bb84/production_security_audit.js'e verip AYNI sayıları elde

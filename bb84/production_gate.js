@@ -119,7 +119,7 @@ function productionGate(state) {
     state.secureKeyPositive ? `ℓ>0 gerçek QBER %${state.realQberPct}'de` : "ℓ≤0 — güvenli anahtar üretilemiyor");
   // 5) Casus-iptal davranışı — KANIT İSTER (boolean beyan değil). DÜZELTME: önceki sürüm
   // state.eavesdropAborts=true beyanını kabul ediyordu; oysa çekirdeğin %11 bayrağı anahtarı
-  // iptal etmiyor ve sonlu-anahtar uçurumunun (n=10⁶'da ≈%9,5) ÜSTÜNDE duruyordu.
+  // iptal etmiyor ve sonlu-anahtar uçurumunun (n=k=10⁶'da ≈%8,3) ÜSTÜNDE duruyordu.
   // state.qberAbort = QberAbortPolicy.gateEvidence() (bkz. qber_abort_policy.js).
   {
     const qa = state.qberAbort;

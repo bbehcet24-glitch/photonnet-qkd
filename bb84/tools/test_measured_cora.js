@@ -78,8 +78,8 @@ const m6 = [
 const delivered = m6.filter((r) => r.code === "OK");
 add("M6", "Post-processing on real clicks: every accepted block ends in identical keys, the true key error lies below Q + μ, and the wrong-basis run is refused",
   delivered.length > 0 && delivered.every((r) => r.keyOk && r.trueKeyError <= r.qTest + r.mu) && m6[4].code === "QBER_LIMIT", m6.map((r) => `${r.label}: ${r.code}${r.ell ? ` ℓ ${r.ell}` : ""}`).join("; "));
-const fMax = Math.max(...delivered.map((r) => r.fEC));
-add("M7", "Cascade on real errors reaches the f_EC = 1.16 the core assumes in its estimate", fMax <= 1.16 * 1.05, `measured f_EC ${delivered.map((r) => r.fEC.toFixed(2)).join(", ")} (true ℓ uses the measured leakage, so this costs efficiency, not security)`);
+const est = delivered.map((r) => P.expectedLeakEC(r.n, r.qTest) / r.leakEC - 1), est116 = delivered.map((r) => P.expectedLeakEC(r.n, r.qTest, 1.16) / r.leakEC - 1);
+add("M7", "The leakage the core estimates before error correction matches Cascade on real errors within 5 %", est.every((x) => Math.abs(x) <= 0.05), `estimate vs measured leakage ${est.map((x) => pc(x, 1)).join(", ")}; measured f_EC ${delivered.map((r) => r.fEC.toFixed(2)).join(", ")}. Core v6.1 assumed f_EC 1.16 and failed this (${est116.map((x) => pc(x, 1)).join(", ")}); v6.2 was changed because of it, so this is a regression check, not a blind test`);
 
 // ══ M8 ══ Q + μ sınırının kapsaması, gerçek zaman sırasıyla (kaymalar dahil), ε = 0,05: rastgele test alt kümesi (çekirdeğin
 // yöntemi) ve karşılaştırma için bloğun ilk %20'si
