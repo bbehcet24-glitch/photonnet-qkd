@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T09:34:37.856Z",
+  "generatedAt": "2026-12-27T14:45:07.013Z",
   "checks": [
     {
       "name": "feedforward verilmezse senkron, veri ve gezinme senaryolarında çıktı bit bit aynı",

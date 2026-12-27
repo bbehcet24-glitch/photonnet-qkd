@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T14:04:32.991Z",
+  "generatedAt": "2026-12-27T14:45:54.484Z",
   "source": "doi:10.34810/data190",
   "checks": [
     {
@@ -59,9 +59,9 @@
     },
     {
       "id": "M7",
-      "claim": "Cascade on real errors reaches the f_EC = 1.16 the core assumes in its estimate",
-      "verdict": "FAILS",
-      "ev": "measured f_EC 1.30, 1.33 (true ℓ uses the measured leakage, so this costs efficiency, not security)"
+      "claim": "The leakage the core estimates before error correction matches Cascade on real errors within 5 %",
+      "verdict": "HOLDS",
+      "ev": "estimate vs measured leakage -1.9 %, 0.3 %; measured f_EC 1.30, 1.33. Core v6.1 assumed f_EC 1.16 and failed this (-12.2 %, -12.1 %); v6.2 was changed because of it, so this is a regression check, not a blind test"
     },
     {
       "id": "M8",
@@ -322,11 +322,10 @@
       "code": "NO_KEY",
       "qTest": 0.08123234369170088,
       "n": 150308,
-      "leakEC": 83212,
       "ell": 0,
-      "fEC": 1.3555823044803113,
+      "fEC": null,
       "keyOk": null,
-      "reason": "ℓ=0 (gerçek Cascade sızıntısı 83212 bit)"
+      "reason": "ön kestirim ℓ=0 (n=150308, k=37522, QBER_test %8.12)"
     },
     {
       "label": "H + V (MPC), 46 dB",
@@ -335,11 +334,10 @@
       "code": "NO_KEY",
       "qTest": 0.08006597196191619,
       "n": 159983,
-      "leakEC": 86732,
       "ell": 0,
-      "fEC": 1.3572721412309654,
+      "fEC": null,
       "keyOk": null,
-      "reason": "ℓ=0 (gerçek Cascade sızıntısı 86732 bit)"
+      "reason": "ön kestirim ℓ=0 (n=159983, k=40017, QBER_test %8.01)"
     },
     {
       "label": "D (wrong basis)",

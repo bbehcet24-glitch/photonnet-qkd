@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T09:34:46.180Z",
+  "generatedAt": "2026-12-27T14:45:18.981Z",
   "checks": [
     {
       "name": "HAL PE_TEST_FRACTION = çekirdek SecureMessageSession.DEFAULTS.testFraction",
@@ -24,7 +24,7 @@
     {
       "name": "yeni yolda anahtar ve test çiftleri daha fazla, ön ℓ daha büyük (aynı QBER ile)",
       "ok": true,
-      "detail": "eski: zamanlama için 5847 tıklama + PE → n=29950, k=7487, ön ℓ=13708; yeni: n=32246, k=8082, ön ℓ=15034 (+%9.7)"
+      "detail": "eski: zamanlama için 5847 tıklama + PE → n=29950, k=7487, ön ℓ=13398; yeni: n=32246, k=8082, ön ℓ=14701 (+%9.7)"
     },
     {
       "name": "tam periyot slip: test bitleriyle bulundu (+1), çekirdek ℓ > 0, anahtarlar eşleşti",

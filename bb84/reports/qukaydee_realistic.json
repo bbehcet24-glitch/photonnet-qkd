@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T09:31:01.736Z",
+  "generatedAt": "2026-12-27T14:40:53.773Z",
   "checks": [
     {
       "name": "(A) A1 QuKayDee TOPOLOJİSİ: master kme-1'de status+enc, slave kme-2'de dec; §6 + key-match",
@@ -9,7 +9,7 @@
     {
       "name": "(B) ÇAPRAZ-KME SENKRON: kme-1'de üretilen anahtar kme-2'den birebir çekiliyor",
       "ok": true,
-      "detail": "key_ID 455133be… kme-1'de (9701) üretildi, kme-2'den (9702) çekildi · master.key === slave.key ✓ — gerçek QuKayDee'nin KME'ler arası senkronizasyonu"
+      "detail": "key_ID 41453313… kme-1'de (9701) üretildi, kme-2'den (9702) çekildi · master.key === slave.key ✓ — gerçek QuKayDee'nin KME'ler arası senkronizasyonu"
     },
     {
       "name": "(C) A2 QKD-TLS: QuKayDee-yolundan gelen anahtar gerçek TLS oturumunun kökü",
@@ -19,12 +19,12 @@
     {
       "name": "(D) mTLS DAYATMASI: istemci sertifikası sunmayan bağlantı reddedilir",
       "ok": true,
-      "detail": "sertifikasız istemci → bağlantı REDDEDİLDİ (\"8088CA90647F0000:error:0A00045C:SSL rout…\"). QuKayDee gibi, SAE kimliği mTLS istemci sertifikasıyla zorunlu"
+      "detail": "sertifikasız istemci → bağlantı REDDEDİLDİ (\"8098F5856F7F0000:error:0A00045C:SSL rout…\"). QuKayDee gibi, SAE kimliği mTLS istemci sertifikasıyla zorunlu"
     },
     {
       "name": "(E) GERÇEKÇİ GECİKME: her isteğe ağ gecikmesi enjekte edildi (anlık loopback değil)",
       "ok": true,
-      "detail": "5 istek · ortalama gecikme 55.2 ms (47.6–60.7 ms) — bulut ucu gibi; sistem sıfır-gecikme loopback'te değil gerçekçi koşulda sınandı"
+      "detail": "5 istek · ortalama gecikme 54.3 ms (45.8–67.3 ms) — bulut ucu gibi; sistem sıfır-gecikme loopback'te değil gerçekçi koşulda sınandı"
     },
     {
       "name": "(F) TEK-SEFERLİK (çapraz-KME): kme-2'den çekilen anahtar tekrar çekilemez",
@@ -34,7 +34,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 28e9fe0fcb038035… — emülatör çekirdeği require ETMEZ"
+      "detail": "SHA-256 b2f7f71a56e3d157… — emülatör çekirdeği require ETMEZ"
     }
   ],
   "a1": {
@@ -49,7 +49,7 @@
     }
   },
   "crossKme": {
-    "key_ID": "455133be",
+    "key_ID": "41453313",
     "mintedAt": "kme-1",
     "fetchedAt": "kme-2",
     "synced": true
@@ -62,20 +62,20 @@
   },
   "mtls": {
     "rejected": true,
-    "error": "8088CA90647F0000:error:0A00045C:SSL routines:ssl3_read_bytes:tlsv13 alert certificate required:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 116\n"
+    "error": "8098F5856F7F0000:error:0A00045C:SSL routines:ssl3_read_bytes:tlsv13 alert certificate required:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 116\n"
   },
   "latency": {
     "samples": 5,
-    "meanMs": 55.2,
-    "minMs": 47.6,
-    "maxMs": 60.7
+    "meanMs": 54.3,
+    "minMs": 45.8,
+    "maxMs": 67.3
   },
   "oneTime": {
     "status": 400
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "28e9fe0fcb038035"
+    "sha256": "b2f7f71a56e3d157"
   },
   "allChecksPassed": true
 }

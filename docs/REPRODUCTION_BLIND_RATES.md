@@ -10,7 +10,7 @@ Inputs are the hardware values in the papers. No constant is fitted to a measure
 |---|---|---|---|
 | B1 | Core key-length formula with the measured intermediate quantities gives the measured key rate within 5 % | **FAILS** | 1.33 dB +1.8 %, 4.76 dB +6.4 %, 10.21 dB +25.7 %, 16.68 dB +3.1 %, 24.82 dB +0.7 % |
 | B2 | Sifted rate predicted without calibration within 25 % | **FAILS** | LIS 16.68 dB −5.4 %, GEN 101 km +77.6 %, GEN 151.5 km +22.2 % |
-| B3 | Secret key rate predicted without calibration (core default e_d = 1.5 %) within 50 % | **FAILS** | LIS 16.68 dB −33.9 %, GEN 101 km +102.2 %, GEN 151.5 km +41.3 % |
+| B3 | Secret key rate predicted without calibration (core default e_d = 1.5 %) within 50 % | **FAILS** | LIS 16.68 dB −35.2 %, GEN 101 km +102.2 %, GEN 151.5 km +41.3 % |
 | B4 | Core Cascade leaks no more than the experiment's Cascade + 5 % | **FAILS** | 1.33 dB 1.22 vs 1.12, 4.76 dB 1.21 vs 1.11, 10.21 dB 1.21 vs 1.12, 16.68 dB 1.20 vs 1.12, 24.82 dB 1.21 vs 1.14 |
 
 ## B1 Key-length formula (LIS, all five losses)
@@ -31,7 +31,7 @@ Added after the run: the 10.21 dB deviation is in the published row, not in the 
 
 | Run | Sifted kbps: model / measured | QBER: core default / measured | Phase error bound: core / paper | SKR kbps: core default | SKR kbps: e_d = measured QBER | SKR kbps: measured |
 |---|---|---|---|---|---|---|
-| LIS 16.68 dB | 10.1 / 10.7 | 1.51 % / 0.51 % | 2.56 % / 0.70 % | 4.57 (−33.9 %) | 5.87 (−15.1 %) | 6.91 |
+| LIS 16.68 dB | 10.1 / 10.7 | 1.51 % / 0.51 % | 2.56 % / 0.70 % | 4.47 (−35.2 %) | 5.85 (−15.4 %) | 6.91 |
 | GEN 101 km | 4.12e+3 / 2.32e+3 | 1.50 % / 1.93 % | 3.82 % / 3.67 % | 794 (+102.2 %) | 690 (+75.8 %) | 393 |
 | GEN 151.5 km | 403 / 330 | 1.52 % / 1.88 % | 3.84 % / 3.50 % | 77.0 (+41.3 %) | 68.1 (+24.9 %) | 54.5 |
 
@@ -40,7 +40,7 @@ Added after the run: the 10.21 dB deviation is in the published row, not in the 
 - Added after the run: a receiver loss of about 0.9 dB would explain the 151.5 km sifted rate; the same loss leaves the model about 45 % high at 101 km. Detector saturation is the likely reason, not a tested one.
 - The GEN detection window is not published; one clock period (200 ps) is used. Dark counts are negligible at these losses either way.
 - Both experiments use one decoy intensity. The core's bound needs three intensities, so 20 % of the decoy pulses are treated as vacuum. The key rates therefore compare similar, not identical, protocols.
-- GEN leakage is the paper's fixed code rate (one third of the sifted key); LIS uses the core's default f_EC 1.16.
+- GEN leakage is the paper's fixed code rate (one third of the sifted key); LIS uses the core's leakage estimate (core v6.2: measured Cascade curve; the first run, on v6.1 with f_EC 1.16, gave −33.9 % for the LIS key rate).
 
 ## B4 Error correction
 

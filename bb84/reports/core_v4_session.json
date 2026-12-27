@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T09:18:58.990Z",
+  "generatedAt": "2026-12-27T14:27:44.379Z",
   "checks": [
     {
       "name": "T1 (K1) Turlar bağımsız: 3 turun hata konumları en çok %25 örtüşüyor (v3 yolu aynı koşulda birebir tekrar ediyor)",
@@ -9,7 +9,7 @@
     {
       "name": "T2 (K2) Zincirde her atlamanın KENDİ kanıtı: 31 atlamanın hepsinde test alt kümesi, ℓ ≥ mesaj biti; uçtan uca anahtar 30 açık röle yayınıyla taşındı ve Bob mesajı çözdü",
       "ok": true,
-      "detail": "DELIVERED · atlama ℓ min/maks 127/1455 · qTest maks %2.06 · uçtan uca 127 bit, röle 3810 bit · 409.600 darbe/link"
+      "detail": "DELIVERED · atlama ℓ min/maks 120/1390 · qTest maks %1.73 · uçtan uca 120 bit, röle 3600 bit · 409.600 darbe/link"
     },
     {
       "name": "T3 (K2) %11'in ALTINDAKİ gürültülü tek atlama (#3, +%6,5 hata) kendi sonlu-anahtar hesabına giriyor: qTest'i yüksek, ℓ'si en küçük ve zincirin ℓ'sini o belirliyor (ya da bütçe o atlamada bitiyor)",
@@ -19,7 +19,7 @@
     {
       "name": "T4 Tek atlamada dinleme imzası (%25) → HOP_QBER, iptal mesajı atlama #2'yi gösteriyor; mesaj ve anahtar dönmüyor",
       "ok": true,
-      "detail": "HOP_QBER: hop #2 QBER_test %25.1 ≥ %11 (k=455 test biti) — dinleme ya da aşırı gürültü; an"
+      "detail": "HOP_QBER: hop #2 QBER_test %25.3 ≥ %11 (k=458 test biti) — dinleme ya da aşırı gürültü; an"
     },
     {
       "name": "T5 Tek bir Cascade doğrulama başarısızlığında blok atılıp yeniden toplanıyor ve mesaj teslim ediliyor; sürekli başarısızlıkta 3. denemede EC_FAIL (anahtar yok)",
@@ -29,12 +29,12 @@
     {
       "name": "T6 Varsayılan demo rotası (1842 km, 31 güvenilir atlama): SNSPD 10/10, InGaAs 6/6 teslim (v3'te InGaAs 12'de 5 KEY_BUDGET), ortanca darbe bütçenin %90'ının altında, en çok 1 oturum bütçe sonunda (sabit tohum)",
       "ok": true,
-      "detail": "SNSPD 10/10 (en çok 409600 darbe/link) · InGaAs 6/6 (ortanca 3178496, en çok 4194304; bütçe 4194304; bütçe sonundaki son değerlendirmeyle teslim: 1)"
+      "detail": "SNSPD 10/10 (en çok 409600 darbe/link) · InGaAs 6/6 (ortanca 3194880, en çok 4194304; bütçe 4194304; bütçe sonundaki son değerlendirmeyle teslim: 1)"
     },
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "28e9fe0fcb038035…"
+      "detail": "b2f7f71a56e3d157…"
     }
   ],
   "demo": {
@@ -49,7 +49,7 @@
       "ok": 6,
       "N": 6,
       "maxPulses": 4194304,
-      "medianPulses": 3178496,
+      "medianPulses": 3194880,
       "atBudgetEnd": 1
     }
   },

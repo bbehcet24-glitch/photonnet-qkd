@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T09:22:35.164Z",
+  "generatedAt": "2026-12-27T14:31:59.112Z",
   "checks": [
     {
       "name": "(A) TERMAL/EM AYRIŞTIRMASI: yer-tabanlı ve uydu-kalibreli referanslar AÇIKÇA farklı (~2000×) — biri diğerinin yerine zorla KONULMUYOR",
@@ -14,7 +14,7 @@
     {
       "name": "(C) SECRET KEY RATE: temizlenmiş kanalda ÖLÇÜLEBİLİR bir artış (gerçek saat süresine göre, ham darbe = n/siftYield)",
       "ok": true,
-      "detail": "ESKİ kafes: 33.52 Mbit/s · YENİ kafes: 43.62 Mbit/s (tabanla AYNI) → %30.1 artış. (n=1e6 elenmiş bit için sonlu-anahtar kanıtı ℓ=572.580→766.400 bit, her iki durumda da ℓ>0/güvenli)"
+      "detail": "ESKİ kafes: 32.32 Mbit/s · YENİ kafes: 43.25 Mbit/s (tabanla AYNI) → %33.8 artış. (n=1e6 elenmiş bit için sonlu-anahtar kanıtı ℓ=552.178→759.983 bit, her iki durumda da ℓ>0/güvenli)"
     },
     {
       "name": "(D) JİTTER HİZALAMA: AYNI koinsidans penceresinde temiz kanal HER ZAMAN daha düşük QBER veriyor (pencere taraması boyunca monoton)",
@@ -24,7 +24,7 @@
     {
       "name": "ÇEKİRDEĞE DOKUNULMADI: photonnet_core.js SHA-256 değişmedi (bu dosya QKDSecurityProof/DetectorNoiseModel'i SALT OKUNUR çağırır)",
       "ok": true,
-      "detail": "SHA-256 28e9fe0fcb038035… öncesi = sonrası — production_gate.js ile AYNI, zaten kabul edilmiş salt-okunur core çağrı deseni"
+      "detail": "SHA-256 b2f7f71a56e3d157… öncesi = sonrası — production_gate.js ile AYNI, zaten kabul edilmiş salt-okunur core çağrı deseni"
     }
   ],
   "thermalCrossCheck": {
@@ -41,25 +41,25 @@
     "baseline": {
       "qberPct": 1.2124,
       "siftYieldPct": 5.69,
-      "ell": 766400,
+      "ell": 759983,
       "secure": true,
-      "skrBps": 43618889.6
+      "skrBps": 43253672.462
     },
     "dirty": {
       "qberPct": 2.8493,
       "siftYieldPct": 5.85,
-      "ell": 572580,
+      "ell": 552178,
       "secure": true,
-      "skrBps": 33518833.2
+      "skrBps": 32324500.12
     },
     "clean": {
       "qberPct": 1.2124,
       "siftYieldPct": 5.69,
-      "ell": 766400,
+      "ell": 759983,
       "secure": true,
-      "skrBps": 43618889.6
+      "skrBps": 43253672.462
     },
-    "skrIncreasePct": 30.1,
+    "skrIncreasePct": 33.8,
     "cleanMatchesBaseline": true
   },
   "jitterSweep": {
@@ -162,7 +162,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "28e9fe0fcb038035"
+    "sha256": "b2f7f71a56e3d157"
   },
   "allChecksPassed": true
 }
