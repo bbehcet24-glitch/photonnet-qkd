@@ -98,7 +98,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v6.0";
+const PHOTONNET_CORE_VERSION = "v6.1";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -2173,7 +2173,7 @@ class SecureMessageSession {
             hop: h,
             qkd: new QuantumKeyDistribution(((p.publicSeed >>> 0) ^ Math.imul(h + 1, 0x9e3779b1) ^ 0x51d0c0de) >>> 0),
             chanRng: mulberry32(seedFromEntropy()), // kanal (doğa) rastgeleliği: tur ve atlama başına bağımsız akış
-            A: [], B: [], target: this.o.firstCheckSifted, sifted: 0, tested: 0, lastCheck: null, result: null,
+            A: [], B: [], corrB: [], priorLeak: 0, target: this.o.firstCheckSifted, sifted: 0, tested: 0, lastCheck: null, result: null,
             lost: 0, dark: 0, ...SecureMessageSession._hopChannel(p.hopChannels ? p.hopChannels[h] : null, this.hopKm, h),
             ...(this.source ? { cls: [], xN: [0, 0, 0], xE: [0, 0, 0] } : {}), // v5.6: Z bitlerinin yoğunluk sınıfı; X (test) sayımları
         }));
@@ -2553,6 +2553,14 @@ class SecureMessageSession {
         }
         return { done: false, ...this._stats() };
     }
+    /** v6.1: yalnız henüz uzlaşmamış bitleri (önek h.corrB'den sonrası) uzlaştırır; leakedBits bu turda açıklanan pariteler. */
+    _reconcileNew(h, A, B, qEst, rng, opts) {
+        const m = h.corrB.length;
+        if (m >= A.length)
+            return { correctedBobBits: h.corrB, leakedBits: 0, residualErrors: 0, converged: true };
+        const c = m ? CascadeReconciliation.reconcile(A.slice(m), B.slice(m), qEst, rng, opts) : CascadeReconciliation.reconcile(A, B, qEst, rng, opts);
+        return m ? { ...c, correctedBobBits: h.corrB.concat(c.correctedBobBits) } : c;
+    }
     /** Tek atlamanın parametre kestirimi + EC + sonlu-anahtar + PA. İptalde sonuç döner, aksi hâlde null. */
     _evaluateHop(h) {
         if (this.source)
@@ -2579,12 +2587,17 @@ class SecureMessageSession {
             if (!isTest[i])
                 keep.push(i);
         const A = keep.map((i) => h.A[i]), B = keep.map((i) => h.B[i]); // test bitleri AÇIKLANDI → atıldı
+        h.corrB = keep.filter((i) => i < h.corrB.length).map((i) => h.corrB[i]); // v6.1: uzlaşmış önek, sıra korunur
         h.A = A;
         h.B = B;
         h.lastEvalN = A.length;
         const he = this.hopEps;
         const n = A.length, mu = QKDSecurityProof.statisticalFluctuation2(n, k, he.epsPE / o.maxPeEvaluations);
-        const pre = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, fEC: o.fEC });
+        // v6.1: bu bitler hakkında ÖNCEKİ turlarda (Cascade yakınsadı ama ℓ yetmedi, bitler tutuldu) açıklanan pariteler de
+        // Eve'dedir. Toplamları ℓ'den düşülür; blok atılınca (yakınsamama) sıfırlanır. Uzlaşmış önek (h.corrB) yeniden uzlaştırılmaz:
+        // Cascade yalnız yeni bitlerde koşar. QBER testi Bob'un HAM bitleriyle (h.B) yapılır, düzeltilmişlerle değil.
+        const priorLeak = h.priorLeak;
+        const pre = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, realLeakEC: priorLeak + (n - h.corrB.length) * o.fEC * QKDSecurityProof.h2(Math.min(q, 0.5)) });
         // v5.2: değerlendirme sayısı (ε_PE birleşim sınırı) ve İLK değerlendirmenin QBER'i. Kabul edilen değerlendirmenin
         // QBER'i erken durdurma yüzünden aşağı yanlıdır (yüksek ölçülen atlama yeniden test edilir); ilk değerlendirme yansızdır.
         h.evals = (h.evals || 0) + 1;
@@ -2610,7 +2623,7 @@ class SecureMessageSession {
             return null;
         }
         const parA = [], parB = [];
-        const casc = CascadeReconciliation.reconcile(A, B, Math.max(q, 0.005), mulberry32((this.publicRng() * 4294967296) >>> 0), { onParity: (pa, pb) => { parA.push(pa); parB.push(pb); } });
+        const casc = this._reconcileNew(h, A, B, Math.max(q, 0.005), mulberry32((this.publicRng() * 4294967296) >>> 0), { onParity: (pa, pb) => { parA.push(pa); parB.push(pb); } });
         this._pub(h, "AB", SecureMessageSession.MSG.PARITY_A, parA); // v5.3: Cascade pariteleri açık kanaldan
         this._pub(h, "BA", SecureMessageSession.MSG.PARITY_B, parB);
         if (!casc.converged) {
@@ -2622,14 +2635,19 @@ class SecureMessageSession {
                 return this._abort("EC_FAIL", `${chain ? `hop #${h.hop}: ` : ""}Cascade uzlaşması ${h.ecFailures} kez yakınsamadı (son: ${casc.residualErrors} kalıntı hata) — anahtar kullanılmadı`, { qTest: q });
             h.A = [];
             h.B = [];
+            h.priorLeak = 0;
+            h.corrB = [];
             h.target = o.firstCheckSifted;
             h.lastCheck = { ...h.lastCheck, ecDiscarded: h.ecFailures };
             return null;
         }
-        const proof = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, fEC: o.fEC, realLeakEC: casc.leakedBits });
-        h.lastCheck = { ...h.lastCheck, ell: proof.ell, leakEC: casc.leakedBits };
+        const leakEC = priorLeak + casc.leakedBits; // v6.1
+        const proof = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, fEC: o.fEC, realLeakEC: leakEC });
+        h.lastCheck = { ...h.lastCheck, ell: proof.ell, leakEC, priorLeak };
         this.lastCheck = chain ? { hop: h.hop, ...h.lastCheck } : h.lastCheck;
         if (proof.ell < this.needBits) {
+            h.priorLeak = leakEC;
+            h.corrB = casc.correctedBobBits;
             h.target = Math.max(h.target * 2, n + 1);
             return null;
         }
@@ -2644,7 +2662,7 @@ class SecureMessageSession {
         const keyA = QKDSecurityProof.toeplitzHash(A, proof.ell, _bitsAsRng(paSeedBits));
         const keyB = QKDSecurityProof.toeplitzHash(casc.correctedBobBits, proof.ell, _bitsAsRng(paSeedBits));
         h.lastCheck = { ...h.lastCheck, paSeedBits: paSeedBits.length };
-        h.result = { keyA, keyB, proof, q, n, k, leakEC: casc.leakedBits };
+        h.result = { keyA, keyB, proof, q, n, k, leakEC };
         return null;
     }
     /**
@@ -2670,7 +2688,8 @@ class SecureMessageSession {
             h.first = { qTest: q, k };
         const epsSec = (he.epsPE + he.epsPA) / o.maxPeEvaluations;
         const db = QKDSecurityProof.decoyBounds({ mu: src.mu, p: src.p, nZ, nX: h.xN.slice(), mX: h.xE.slice(), epsSec });
-        const pre = QKDSecurityProof.decoyKeyLength(db, o.fEC * N * QKDSecurityProof.h2(Math.min(q, 0.5)), epsSec, he.epsCor);
+        const priorLeak = h.priorLeak; // v6.1: tutulan bitlerin önceki turlarda açıklanan pariteleri (bkz. _evaluateHop)
+        const pre = QKDSecurityProof.decoyKeyLength(db, priorLeak + o.fEC * (N - h.corrB.length) * QKDSecurityProof.h2(Math.min(q, 0.5)), epsSec, he.epsCor);
         const decoy = { nZ, nX: h.xN.slice(), mX: h.xE.slice(), sZ0: db.sZ0, sZ1: db.sZ1, sX1: db.sX1, vX1: db.vX1, eX1: db.eX1, gamma: db.gamma, phiZ: db.phiZ, epsSec };
         h.lastCheck = { n: N, k, qTest: q, mu: db.gamma, qPhUpper: db.phiZ, ellEstimate: pre.ell, evals: h.evals, firstQ: h.first.qTest, firstK: h.first.k,
             decoy, ...this._warnBand(h, k, q) };
@@ -2693,7 +2712,7 @@ class SecureMessageSession {
             return null;
         }
         const parA = [], parB = [];
-        const casc = CascadeReconciliation.reconcile(A, B, Math.max(q, 0.005), mulberry32((this.publicRng() * 4294967296) >>> 0), { onParity: (pa, pb) => { parA.push(pa); parB.push(pb); } });
+        const casc = this._reconcileNew(h, A, B, Math.max(q, 0.005), mulberry32((this.publicRng() * 4294967296) >>> 0), { onParity: (pa, pb) => { parA.push(pa); parB.push(pb); } });
         this._pub(h, "AB", SecureMessageSession.MSG.PARITY_A, parA);
         this._pub(h, "BA", SecureMessageSession.MSG.PARITY_B, parB);
         if (!casc.converged) {
@@ -2710,16 +2729,21 @@ class SecureMessageSession {
             h.xN = [0, 0, 0];
             h.xE = [0, 0, 0];
             h.tested = 0;
+            h.priorLeak = 0;
+            h.corrB = [];
             h.target = o.firstCheckSifted;
             h.lastCheck = { ...h.lastCheck, ecDiscarded: h.ecFailures };
             return null;
         }
-        const proof = QKDSecurityProof.decoyKeyLength(db, casc.leakedBits, epsSec, he.epsCor);
-        h.lastCheck = { ...h.lastCheck, ell: proof.ell, leakEC: casc.leakedBits };
+        const leakEC = priorLeak + casc.leakedBits; // v6.1
+        const proof = QKDSecurityProof.decoyKeyLength(db, leakEC, epsSec, he.epsCor);
+        h.lastCheck = { ...h.lastCheck, ell: proof.ell, leakEC, priorLeak };
         this.lastCheck = chain ? { hop: h.hop, ...h.lastCheck } : h.lastCheck;
         if (proof.ell < this.needBits) {
             if (h.evals >= o.maxPeEvaluations)
                 return budgetOut();
+            h.priorLeak = leakEC;
+            h.corrB = casc.correctedBobBits;
             h.target = Math.max(h.target * 2, N + 1);
             return null;
         }
@@ -2731,7 +2755,7 @@ class SecureMessageSession {
         const keyA = QKDSecurityProof.toeplitzHash(A, proof.ell, _bitsAsRng(paSeedBits));
         const keyB = QKDSecurityProof.toeplitzHash(casc.correctedBobBits, proof.ell, _bitsAsRng(paSeedBits));
         h.lastCheck = { ...h.lastCheck, paSeedBits: paSeedBits.length };
-        h.result = { keyA, keyB, proof, q, n: N, k, leakEC: casc.leakedBits };
+        h.result = { keyA, keyB, proof, q, n: N, k, leakEC };
         return null;
     }
     /**

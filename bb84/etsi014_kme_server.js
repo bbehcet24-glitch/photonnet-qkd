@@ -296,6 +296,7 @@ class KMEKeyStore {
     this.routes = {};           // routeKey -> Map<key_ID, entry>
     this.unissued = {};         // routeKey -> [key_ID, ...]  (issuedToMaster=false, FIFO)
     this.head = {};             // routeKey -> tüketilmiş ön-ek işaretçisi
+    this.sizeCounts = {};       // routeKey -> Map<sizeBits, kullanılmamış anahtar sayısı> (boyut denetimi O(1))
     this.deliveredCount = 0;
     this.destroyedCount = 0; // her iki SAE'ye de teslim edilip bellekten SİLİNEN anahtar sayısı (denetim istatistiği)
     this.expiredCount = 0;   // TTL'i dolan yarı-açık anahtar sayısı
@@ -319,7 +320,7 @@ class KMEKeyStore {
       for (let i = this.head[rk] || 0; i < q.length; i++) {
         const e = map.get(q[i]);
         if (!e) continue;
-        if (now - e.bornAt >= this.keyMaxAgeMs) { this._zeroizeAndDelete(map, e); this.expiredAgedCount++; n++; } else keep.push(q[i]);
+        if (now - e.bornAt >= this.keyMaxAgeMs) { this._countSize(rk, e.sizeBits, -1); this._zeroizeAndDelete(map, e); this.expiredAgedCount++; n++; } else keep.push(q[i]);
       }
       this.unissued[rk] = keep; this.head[rk] = 0;
     }
@@ -368,8 +369,20 @@ class KMEKeyStore {
     return n;
   }
 
+  _resetRoute(routeKey) { this.routes[routeKey] = new Map(); this.unissued[routeKey] = []; this.head[routeKey] = 0; this.sizeCounts[routeKey] = new Map(); }
+  _countSize(routeKey, sizeBits, d) {
+    const m = this.sizeCounts[routeKey], c = (m.get(sizeBits) || 0) + d;
+    if (c > 0) m.set(sizeBits, c); else m.delete(sizeBits);
+  }
+  /** Rotada verilen boyutta kullanılmamış anahtar sayısı. O(1). */
+  countOfSize(routeKey, sizeBits) { return (this.sizeCounts[routeKey] && this.sizeCounts[routeKey].get(sizeBits)) || 0; }
+  /** Boyut belirtilmeyen isteğin ve /status key_size'ın boyutu: `preferred` depoda varsa (ya da depo boşsa) o, yoksa en eski anahtarınki. */
+  defaultSize(routeKey, preferred) {
+    if (!this._available(routeKey) || this.countOfSize(routeKey, preferred) > 0) return preferred;
+    return this.routes[routeKey].get(this.unissued[routeKey][this.head[routeKey] || 0]).sizeBits;
+  }
   _ensure(routeKey) {
-    if (!this.routes[routeKey]) { this.routes[routeKey] = new Map(); this.unissued[routeKey] = []; this.head[routeKey] = 0; }
+    if (!this.routes[routeKey]) { this._resetRoute(routeKey); }
     return this.routes[routeKey];
   }
   _add(routeKey, entry) {
@@ -386,6 +399,7 @@ class KMEKeyStore {
     Object.defineProperty(entry, "key", { enumerable: false, configurable: true, get() { return this.keyBuf ? this.keyBuf.toString("base64") : null; } });
     this._ensure(routeKey).set(entry.key_ID, entry);
     this.unissued[routeKey].push(entry.key_ID);
+    this._countSize(routeKey, entry.sizeBits, 1);
   }
   // Baş-işaretçili O(1) dequeue: `n` un-issued key_ID döndürür. Baş,
   // dizinin yarısını geçince bir kez sıkıştırılır (amortize O(1)).
@@ -398,6 +412,17 @@ class KMEKeyStore {
       this.unissued[routeKey] = q.slice(h); h = 0;
     }
     this.head[routeKey] = h;
+    for (const id of out) this._countSize(routeKey, this.routes[routeKey].get(id).sizeBits, -1);
+    return out;
+  }
+  /** Yalnız `sizeBits` boyutlu ilk n key_ID (FIFO). Depo tek boyutluysa O(n) baş-işaretçili yol; karışıksa kuyruk taranır. */
+  _dequeueOfSize(routeKey, n, sizeBits) {
+    if (this.sizeCounts[routeKey].size === 1) return this._dequeue(routeKey, n);
+    const q = this.unissued[routeKey], map = this.routes[routeKey], out = [], skipped = [];
+    let i = this.head[routeKey] || 0;
+    for (; i < q.length && out.length < n; i++) (map.get(q[i]).sizeBits === sizeBits ? out : skipped).push(q[i]);
+    this.unissued[routeKey] = skipped.concat(q.slice(i)); this.head[routeKey] = 0;
+    this._countSize(routeKey, sizeBits, -out.length);
     return out;
   }
   _available(routeKey) {
@@ -468,7 +493,7 @@ class KMEKeyStore {
     }
     for (const [routeKey, entries] of Object.entries(exportObj.routes)) {
       if (!merge || !this.routes[routeKey]) {
-        this.routes[routeKey] = new Map(); this.unissued[routeKey] = []; this.head[routeKey] = 0;
+        this._resetRoute(routeKey);
       }
       const map = this.routes[routeKey];
       for (const e of entries || []) {
@@ -529,7 +554,7 @@ class KMEKeyStore {
 
   // Master SAE çağırır (enc_keys) — henüz kimseye verilmemiş `n` anahtarı
   // FIFO sırayla ayırır ve issuedToMaster=true işaretler. Baş-işaretçili
-  // dequeue sayesinde O(n_taken) — depo boyutundan BAĞIMSIZ.
+  // dequeue sayesinde O(n_taken) — depo boyutundan BAĞIMSIZ (depo tek boyutluysa).
   /**
    * @param {{master: string, slave: string}} [parties] kimliği doğrulanmış master SAE ve yoldaki slave SAE. Verilirse anahtara
    *   yazılır; dec_keys yalnız bu slave'e, bu master adıyla verilir (ETSI GS QKD 014 V1.1.1 §5.4: aksi hâlde 401).
@@ -537,19 +562,16 @@ class KMEKeyStore {
   takeForMaster(routeKey, n, sizeBits, parties = null) {
     this.expireAged(routeKey);                  // ömrü dolan anahtar hiçbir zaman teslim edilmez
     const map = this.routes[routeKey] || new Map();
-    const avail = this._available(routeKey);
-    if (sizeBits != null && avail > 0) {
-      // Boyut homojen — ilk un-issued kaydı kontrol etmek yeterli.
-      const firstId = this.unissued[routeKey][this.head[routeKey] || 0];
-      const first = map.get(firstId);
-      if (first && first.sizeBits !== sizeBits) {
-        throw new KMEError(400, `İstenen anahtar boyutu (${sizeBits} bit) depodaki anahtar boyutuyla (${first.sizeBits} bit) eşleşmiyor — bu referans KME, ZATEN ÜRETİLMİŞ sabit-boyutlu finite-key bloklarını dinamik olarak yeniden boyutlandırmaz (gerçek KME'ler XOR-birleştirme ile bunu destekleyebilir, bu basitleştirilmiş demo desteklemiyor)`);
-      }
+    // İstekteki HER anahtar istenen boyutta olmalı: depo karışık boyutlu olabilir (arayüzün dışa aktardığı havuz blokları).
+    const size = sizeBits != null ? sizeBits : this.defaultSize(routeKey, 256);
+    const avail = this.countOfSize(routeKey, size);
+    if (avail === 0 && this._available(routeKey) > 0) {
+      throw new KMEError(400, `İstenen anahtar boyutu (${size} bit) depodaki anahtar boyutlarıyla (${[...this.sizeCounts[routeKey].keys()].slice(0, 8).join(", ")} bit) eşleşmiyor — bu referans KME, ZATEN ÜRETİLMİŞ finite-key bloklarını dinamik olarak yeniden boyutlandırmaz (gerçek KME'ler XOR-birleştirme ile bunu destekleyebilir, bu basitleştirilmiş demo desteklemiyor)`);
     }
     if (avail < n) {
-      throw new KMEError(503, `Yetersiz anahtar stoku: istenen=${n}, mevcut=${avail} (rota=${routeKey})${this.keyMaxAgeMs != null ? ` [anahtar ömrü ${this.keyMaxAgeMs / 1000} s; ömrü dolan ${this.expiredAgedCount}]` : ""} — PhotonNet tarayıcısında daha fazla blok tamamlanmasını bekleyin ve KME deposunu yeniden dışa aktarın`);
+      throw new KMEError(503, `Yetersiz anahtar stoku: istenen=${n}, mevcut=${avail} (rota=${routeKey}, boyut=${size} bit)${this.keyMaxAgeMs != null ? ` [anahtar ömrü ${this.keyMaxAgeMs / 1000} s; ömrü dolan ${this.expiredAgedCount}]` : ""} — PhotonNet tarayıcısında daha fazla blok tamamlanmasını bekleyin ve KME deposunu yeniden dışa aktarın`);
     }
-    const ids = this._dequeue(routeKey, n);     // O(n_taken), depo boyutundan bağımsız
+    const ids = this._dequeueOfSize(routeKey, n, size); // tek boyutlu depoda O(n_taken), depo boyutundan bağımsız
     const chosen = ids.map(id => map.get(id));
     const t = Date.now();
     for (const e of chosen) {
@@ -906,15 +928,15 @@ const ROUTE_RE = {
 async function handleStatus(req, res, counterpartSaeId) {
   const callerSaeId = await authenticate(req); // bu çağrıda "master" rolündeki taraf
   const routeKey = KMEKeyStore.routeKeyFromSAEPair(callerSaeId, counterpartSaeId);
-  const avail = store.availableCount(routeKey);
+  const total = store.availableCount(routeKey), keySize = store.defaultSize(routeKey, DEFAULT_KEY_SIZE_BITS);
   // ETSI GS QKD 014 §6.1 "Status" JSON alanları:
   sendJson(res, 200, {
     source_KME_ID: "PhotonNet-KME-1",
     target_KME_ID: "PhotonNet-KME-1", // bu referans sunucuda tek KME örneği hem master hem slave'e hizmet eder (bkz. dosya-üstü mimari notu)
     master_SAE_ID: callerSaeId,
     slave_SAE_ID: counterpartSaeId,
-    key_size: DEFAULT_KEY_SIZE_BITS,
-    stored_key_count: avail,
+    key_size: keySize,
+    stored_key_count: store.countOfSize(routeKey, keySize), // key_size boyutunda teslim edilebilen; toplam: status_extension.stored_total
     max_key_count: MAX_KEY_COUNT != null ? MAX_KEY_COUNT : 100000,
     max_key_per_request: 128,
     max_key_size: 4096,
@@ -937,6 +959,8 @@ async function handleStatus(req, res, counterpartSaeId) {
       retired_pruned_count: store.retiredPrunedCount,
       import_watermark_ms: store.watermarkMs,
       rejected_watermark_count: store.rejectedWatermarkCount,
+      stored_total: total,
+      stored_by_size: Object.fromEntries(store.sizeCounts[routeKey] || []),
       stored_by_source: store.storedBySource(routeKey),
     },
   });

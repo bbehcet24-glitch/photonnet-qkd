@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-27T09:00:03.744Z",
+  "checks": [
+    {
+      "name": "S2 Hiç bulunmayan boyut 400, yetersiz boyut 503; anahtar tüketilmiyor",
+      "ok": true,
+      "detail": "512 bit → 400; 4 × 256 bit → 503; depoda 6/6"
+    },
+    {
+      "name": "S1 Karışık depoda yalnız istenen boyut, FIFO sırasıyla, bir kez",
+      "ok": true,
+      "detail": "2×256, 2×128, 1×256, 1×64 → 256+256 | 128+128 | 256 | 64; kalan 0"
+    },
+    {
+      "name": "S3 Rastgele içe aktarma/teslim/ömür/kapasite sırasında boyut sayaçları kuyrukla tutarlı, yanlış boyut ve mükerrer teslim yok",
+      "ok": true,
+      "detail": "2000 adım, 2417 teslim; tutarsız sayaç 0, yanlış boyut 0, mükerrer 0; ömrü dolan 903, kapasiteden düşen 1024"
+    },
+    {
+      "name": "S4 mTLS: status teslim edilebileni bildiriyor, size'sız istek key_size (256) veriyor, fazlası 503, slave aynı baytları alıyor",
+      "ok": true,
+      "detail": "key_size 256, stored 2, toplam 4, boyutlar {\"64\":1,\"128\":1,\"256\":2}; 3×256 → 503; 2 (size yok) → 256+256; slave aynı: true; sonra key_size 128, stored 1"
+    },
+    {
+      "name": "S5 mTLS: 256 bit yoksa key_size en eski anahtarın boyutu; size'sız istek onu veriyor, 256 isteği 400",
+      "ok": true,
+      "detail": "key_size 128, size'sız → 128 bit, 256 → 400"
+    }
+  ],
+  "passed": 5,
+  "total": 5
+}

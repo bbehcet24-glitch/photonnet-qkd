@@ -30,6 +30,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.8 (yalnız arayüz: atlama kuralı) | `4970cfde2b082a65734474a76be28a6e828f542c9562f6733a2367d01b5f98d1` | `4970cfde…5f98d1` |
 | v5.9 | `66d3fc031e6eb79faeac59529a32edc3719fa421dd6b61e29cca128a04027c73` | `66d3fc03…027c73` |
 | v6.0 | `99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef` | `99fdfbb1…b488ef` |
+| v6.1 | `28e9fe0fcb0380357acf3f79a5f855b01fc75485626e24190953f5e6262432f6` | `28e9fe0f…2432f6` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -63,11 +64,28 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v5.8 | f163303 | 2026-11-29 | `4970cfde…5f98d1` | `62ca682b…374794` | yalnız arayüz (atlama kuralı ⌈km / 60⌉; sürüm adı değişmedi) |
 | v5.9 | db8d79a | 2026-11-29 | `66d3fc03…027c73` | `e1611f14…812cac` | algoritma (uydu aşağı-bağlantısında isteğe bağlı açısal işaretleme ve görüş-sınırlı bağlama; varsayılan v5.8 ile aynı) |
 | v6.0 | a469678 | 2026-12-12 | `99fdfbb1…b488ef` | `75d6dfcb…4af74b` | algoritma (serbest-uzay atlamasında isteğe bağlı algılama kapısı ve sönümlü turların karartması; varsayılan v5.9 ile aynı) |
+| v6.1 | (bu commit) | 2026-12-27 | `28e9fe0f…2432f6` | `fa69e515…3dce56` | algoritma (yinelenen değerlendirmede Cascade sızıntısı birikiyor; tek turda biten oturum v6.0 ile aynı) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v6.1 (2026-12-27) — yinelenen değerlendirmede Cascade sızıntısı ℓ'den düşülüyor (güvenlik muhasebesi düzeltmesi)
+
+**Hata (v6.0 ve öncesi).** Cascade yakınsayıp ölçülen sızıntıyla ℓ < mesaj biti çıkınca atlama aynı bitleri tutup daha çok bit
+topluyor, sonra hepsini yeniden uzlaştırıyordu. Önceki turda açık kanalda duyurulan pariteler aynı bitler hakkındaydı, ama ℓ'den
+yalnız son turun sızıntısı düşülüyordu; ℓ ve artan anahtar (`spareKeyBits`, KME'ye aktarılan) olduğundan büyük çıkıyordu.
+
+- Ölçüm (v6.0, SNSPD): varsayılan 31 atlamalı rotada 14 oturumun 10'unda en az bir atlama etkilendi, mesaj için yeterli ℓ kaldı.
+  Tek atlama 60 km, e_d %4: 60 teslimin 27'sinde düzeltilmiş ℓ mesaj bitinin (112) altındaydı, yani o teslimlerin kanıtı geçersizdi.
+- Düzeltme: `h.priorLeak` tutulan bitler hakkında açıklanan bütün pariteleri toplar; hem ön tahmin hem ℓ onu düşer. Uzlaşmış önek
+  (`h.corrB`) saklanır ve Cascade yalnız yeni bitlerde koşar (`_reconcileNew`), böylece sızıntı bir kez ödenir. QBER testi Bob'un ham
+  bitleriyle yapılmaya devam eder. Blok atılınca (yakınsamama) ikisi de sıfırlanır. Tek-foton ve decoy (Lim 2014) yollarının ikisi de.
+- `leakEC` artık tutulan bitlerin toplam sızıntısıdır; `hopChecks[i].priorLeak` önceki turların payı.
+- Etki (v6.0 → v6.1): e_d %4 ve %5'te teslim değişmedi (60/60, 40/40); %6'da 25/25 → 23/25 (kalanı KEY_BUDGET).
+- Test: `bb84/core_v61_leak_accounting_test.js` (A1–A5; v6.0'da A1, A2, A4 kalır). `PHOTONNET_CORE_VERSION` "v6.1".
+- Dosya SHA-256 `28e9fe0fcb0380357acf3f79a5f855b01fc75485626e24190953f5e6262432f6`, protokol parmak izi `fa69e515d4cb9496961f1c8b4b0da92793378fb02cf11643ddd3f82fc83dce56`.
 
 ## v6.0 (2026-12-12) — serbest-uzay atlamasında algılama kapısı ve karartma (isteğe bağlı)
 
