@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:20:13.291Z",
+  "generatedAt": "2026-12-27T09:21:52.460Z",
   "part": "2/3 karantina",
   "checks": [
     {
@@ -43,9 +43,9 @@
       "detail": "tek link: neden ambiguous, karantina {AVR, MSL} · iki link: neden tx/tx, karantina {AVR}"
     },
     {
-      "name": "Çekirdek ve yeniden kullanılan modüller değişmedi (photonnet_core.js SHA-256 = 99fdfbb1…b488ef)",
+      "name": "Çekirdek ve yeniden kullanılan modüller değişmedi (photonnet_core.js SHA-256 = 28e9fe0f…2432f6)",
       "ok": true,
-      "detail": "photonnet_core.js 99fdfbb16725… · adaptive_shielding_mitigation.js ac19ff793cc8… · qkd_network_scale.js b5bdf72ef541…"
+      "detail": "photonnet_core.js 28e9fe0fcb03… · adaptive_shielding_mitigation.js ac19ff793cc8… · qkd_network_scale.js b5bdf72ef541…"
     }
   ],
   "passed": 9,

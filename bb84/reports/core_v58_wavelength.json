@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-13T11:16:12.749Z",
+  "generatedAt": "2026-12-27T09:19:14.664Z",
   "checks": [
     {
-      "name": "W1 Tamamı 1550 nm rotada her atlama null ve oturum v5.7 ile bit bit aynı (85 km/1, 452 km/8 null dizisiyle, 180 km/3)",
+      "name": "W1 Tamamı 1550 nm rotada her atlama null ve oturum kayıtlı özetle bit bit aynı (85 km/1 ve 180 km/3: v5.7; 452 km/8 null dizisiyle: v6.1)",
       "ok": true,
-      "detail": "85 km/1: aynı (b1ad8c92bb…) · 452 km/8: aynı (7ce59717f2…) · 180 km/3: aynı (db01719979…)"
+      "detail": "85 km/1: aynı (b1ad8c92bb…) · 452 km/8: aynı (4e1ab86961…) · 180 km/3: aynı (db01719979…)"
     },
     {
       "name": "W2 Bölme aritmetiği: elle hesaplanmış örnekler (sınırı kesen atlama, baseDbPerKm) ve 200 rastgele rotada fazla toplamı korunuyor, atlamalar eşit",
@@ -29,7 +29,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "99fdfbb16725e8cb…"
+      "detail": "28e9fe0fcb038035…"
     }
   ],
   "passed": 6,

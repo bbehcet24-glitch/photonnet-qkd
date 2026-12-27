@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:16:08.803Z",
+  "generatedAt": "2026-12-27T09:19:14.019Z",
   "checks": [
     {
       "name": "A1 Ard-darbe kapalıyken ve decoy dışı yolda v5.6 ile bit bit aynı (decoy örneklemesi, 50 km decoy oturumu, tek-foton olay modu ard-darbeli)",
@@ -19,12 +19,12 @@
     {
       "name": "A4 Decoy + ard-darbe (%2) oturumu teslim ediyor; φ_Z ∈ (0, 0,5), ℓ > 0",
       "ok": true,
-      "detail": "DELIVERED OK; φ_Z %7.04, ℓ 23836, ard-darbe tıklaması 9954"
+      "detail": "DELIVERED OK; φ_Z %7.04, ℓ 23694, ard-darbe tıklaması 9954"
     },
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "99fdfbb16725e8cb…"
+      "detail": "28e9fe0fcb038035…"
     }
   ],
   "passed": 5,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:20:11.394Z",
+  "generatedAt": "2026-12-27T09:21:49.840Z",
   "part": "3/3 optik bypass",
   "checks": [
     {
@@ -38,9 +38,9 @@
       "detail": "69 s sonra: QUARANTINED · KDK kanıtı: self=1.06, neighbor=null · operatör onayı → PROBATION"
     },
     {
-      "name": "Çekirdek ve yeniden kullanılan modüller değişmedi (photonnet_core.js SHA-256 = 99fdfbb1…b488ef)",
+      "name": "Çekirdek ve yeniden kullanılan modüller değişmedi (photonnet_core.js SHA-256 = 28e9fe0f…2432f6)",
       "ok": true,
-      "detail": "photonnet_core.js 99fdfbb16725… · adaptive_shielding_mitigation.js ac19ff793cc8… · qkd_network_scale.js b5bdf72ef541…"
+      "detail": "photonnet_core.js 28e9fe0fcb03… · adaptive_shielding_mitigation.js ac19ff793cc8… · qkd_network_scale.js b5bdf72ef541…"
     }
   ],
   "passed": 8,

@@ -2,7 +2,7 @@
 
 Every full `npm test` run since core v5.1 records, at the start of the run, the git commit, whether the working
 tree was clean and the SHA-256 of `bb84/photonnet_core.js` (`ci-reports/npm_test_summary.json`; the 📈 SONUÇLAR tab
-shows the commit). This file lists the runs behind the v5.1–v6.0 revisions, newest first. Since core v5.3 every run also
+shows the commit). This file lists the runs behind the v5.1–v6.1 revisions, newest first. Since core v5.3 every run also
 records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "only the tests changed" can be
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
@@ -54,6 +54,20 @@ Run 110 (`44c6573`): gates 1, 2, 3a (3 m 57 s), 3b ephemeral, 3c, 3d and 5 (`npm
 skipped (`gh run watch` on the user's machine). The public run page shows no annotations, in particular no Node.js 20 deprecation
 notice, after `44c6573` moved `action-junit-report` and `setup-python` to their Node 24 releases. `download-artifact@v4`, used only by
 gate 4, was not exercised in this run. Scheduled runs #95–#106 (22–28 Nov) succeeded; #94 is the only failure on the first page of runs. Its failed-step log (`gh run view 44897487726 --log-failed`, read on the user's machine) shows `✗ core_v4_session_test.js (çıkış 1)` after 222 s. That run is one of the two named in `2ac75d4` (2026-11-23): T1–T5 drew session entropy from `crypto.randomBytes` and compared random outcomes with fixed thresholds (9 of 120 local runs failed); they now use a fixed-seed generator, pass conditions and core unchanged. The same log shows the Node.js 20 deprecation notice for `checkout@v4`, `setup-node@v4`, `setup-python@v5` and `upload-artifact@v4`, which `1054d48` and `44c6573` later moved to Node 24 releases.
+
+## Core v6.1 (`2cc6ba2`: leakage accounting; KME key size) and `ec4d22a` (reference digest)
+
+`2cc6ba2` subtracts the Cascade parities of every evaluation round from ℓ (up to v6.0 only the last round's) and makes the KME
+hand out only keys of the requested size. New runner items: `core_v61_leak_accounting_test.js` (6 checks), `kme_key_size_test.js` (5);
+A1, A2, A4 and all five KME checks fail on the previous code. Details: `bb84/docs/CORE_CHANGELOG.md`, `docs/TEST_CHANGELOG.md`.
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run started (UTC) |
+|---|---|---|---|---|---|---|
+| `ec4d22a` | 452 km reference digest of `core_v58_wavelength_test` re-recorded on v6.1 | clean | `28e9fe0f…2432f6` | `9a3cc4cc…` (122 files) | **124/124** | 2026-12-27 09:18:18 |
+| `2cc6ba2` | core v6.1 + KME key size | clean | `28e9fe0f…2432f6` | — | 123/124: `core_v58_wavelength_test` W1 (old digest recorded the overstated ℓ) | 2026-12-27 |
+
+Not yet rerun on v6.1: `ell_audit.js`, `repro_boaron2018.js`, `repro_micius2017.js`, `repro_lim2014.js`, `network_planner.js`,
+`leo_stress_matrix.js`; their committed reports are from v6.0 or earlier.
 
 ## Core v6.0 (`a469678`: free-space gate and blackout; `27c7fac`: HAL ephemeris feed-forward; `9a9c570`: KME key lifetime; `ce21057`: KME live feeding; `0a24fdb`: retired-ID bound; `f880e90`/`81eb582`: public-data anchors and third-party interop)
 

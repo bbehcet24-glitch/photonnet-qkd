@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:15:39.266Z",
+  "generatedAt": "2026-12-27T09:18:48.548Z",
   "targetFiles": [
     "bb84/pki_tools/revoke_cert.sh",
     "bb84/pki_tools/ca_init.sh"

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:21:08.332Z",
+  "generatedAt": "2026-12-27T09:22:36.087Z",
   "assumptions": {
     "pulseRateHz": 1000000000,
     "lossDbPerKm": 0.2,
@@ -55,7 +55,7 @@
     {
       "name": "Çekirdek sabitlenmiş sürümle aynı (photonnet_core.js SHA-256)",
       "ok": true,
-      "detail": "99fdfbb16725e8cb…"
+      "detail": "28e9fe0fcb038035…"
     }
   ],
   "table": [
