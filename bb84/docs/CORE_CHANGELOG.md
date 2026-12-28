@@ -33,6 +33,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v6.1 | `28e9fe0fcb0380357acf3f79a5f855b01fc75485626e24190953f5e6262432f6` | `28e9fe0f…2432f6` |
 | v6.2 | `b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4` | `b2f7f71a…b93ee4` |
 | v6.3 | `b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022` | `b2b450d2…c0f022` |
+| v6.4 | `02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd` | `02ca6cac…4db1fd` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -68,12 +69,29 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v6.0 | a469678 | 2026-12-12 | `99fdfbb1…b488ef` | `75d6dfcb…4af74b` | algoritma (serbest-uzay atlamasında isteğe bağlı algılama kapısı ve sönümlü turların karartması; varsayılan v5.9 ile aynı) |
 | v6.1 | 2cc6ba2 | 2026-12-27 | `28e9fe0f…2432f6` | `fa69e515…3dce56` | algoritma (yinelenen değerlendirmede Cascade sızıntısı birikiyor; tek turda biten oturum v6.0 ile aynı) |
 | v6.2 | 34ba598 | 2026-12-27 | `b2f7f71a…b93ee4` | `445bc69b…f79842` | algoritma (hata düzeltme öncesi sızıntı tahmini: sabit f_EC 1,16 yerine ölçülmüş Cascade eğrisi) |
-| v6.3 | (bu commit) | 2026-12-27 | `b2b450d2…c0f022` | `2b5a72c5…72fc78` | algoritma (olay kipinde isteğe bağlı dedektör ölü zamanı; varsayılan v6.2 ile aynı) |
+| v6.3 | f4e10da | 2026-12-27 | `b2b450d2…c0f022` | `2b5a72c5…72fc78` | algoritma (olay kipinde isteğe bağlı dedektör ölü zamanı; varsayılan v6.2 ile aynı) |
+| v6.4 | (bu commit) | 2026-12-28 | `02ca6cac…4db1fd` | `19e5d746…310824` | algoritma (olay kipinde isteğe bağlı zincirleme ard-darbe; varsayılan v6.3 ile aynı) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v6.4 (2026-12-28) — zincirleme ard-darbe (isteğe bağlı)
+
+**Algoritma eklendi, varsayılan davranış değişmedi.** Ölçülmüş sayımlar (CORA data190) Poisson'dan daha çok dalgalanıyor (Fano medyanı 1,40);
+fazlalık ışıksız koşularda da var, dedektör verimiyle büyüyor ve iki modülde ortak değil. Çekirdeğin ard-darbesi (v5.7) yalnız ortalamayı verir.
+
+- `QuantumKeyDistribution.afterpulseChain(ctx)`; `detectorCtx.afterpulseModel` / `opts.afterpulseModel`: `null`/`"mean"` (v6.3) | `"chain"`.
+  Her kaydedilen tıklama P = `afterpulseProb` ile yenisini doğurur: tıklama 1/(1 − P) kat, Fano (1 + P)/(1 − P), QBER (1 − P)·e + P/2.
+- Ard-darbe doğuran tıklamanın dedektöründedir (Bob'un bazı ve biti aynı); yoğunluk sınıfı p_k ile çekilir, decoy varsayımı korunur.
+- Ölü zamanla: yük 1/(1 − P) ile büyür; P ölü zaman bittikten sonraki olasılıktır. `"chain"`, `afterpulseProb` verilmeden ve darbe
+  kipinde reddedilir. **Çekirdeğe gömülü bir P değeri yoktur.**
+- Ölçümle tutarlılık (`tools/test_afterpulse_cora.js`, `docs/AFTERPULSE_CHAIN.md`): ışıksız koşulardan alınan P, ışıklı koşuların Fano'sunu
+  iki standart hata içinde veriyor. Model bu veriye bakılarak eklendi; bağımsız kanıt DEĞİLDİR.
+- Modellenmeyen: tuzak ömrü, P'nin verim/sıcaklıkla değişimi, bazlar arasında paylaşılan dedektör, arayüz ayarı.
+- Test: `bb84/core_v64_afterpulse_chain_test.js` (A1–A8). `PHOTONNET_CORE_VERSION` "v6.4".
+- Dosya SHA-256 `02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd`, protokol parmak izi `19e5d746e1023cee62f7866eaa0cf5e4fd79823b9ad583aff04ba381ff310824`.
 
 ## v6.3 (2026-12-27) — dedektör ölü zamanı (isteğe bağlı)
 

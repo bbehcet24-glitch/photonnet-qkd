@@ -92,7 +92,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v6.3";
+const PHOTONNET_CORE_VERSION = "v6.4";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -1107,6 +1107,8 @@ class QuantumKeyDistribution {
   deriveSiftedKey(bits, totalKm, evesdrop, historicalRng, detectorCtx) {
     if (detectorCtx && detectorCtx.deadTimeGates != null)
       throw new TypeError("deriveSiftedKey: ölü zaman (deadTimeGates) yalnız olay kipinde (deriveSiftedKeyEvents) desteklenir"); // v6.3
+    if (QuantumKeyDistribution.afterpulseChain(detectorCtx))
+      throw new TypeError("deriveSiftedKey: zincirleme ard-darbe (afterpulseModel \"chain\") yalnız olay kipinde (deriveSiftedKeyEvents) desteklenir"); // v6.4
     if (detectorCtx && (detectorCtx.gateWindowS != null || detectorCtx.gateInFraction != null))
       throw new TypeError("deriveSiftedKey: algılama kapısı (gateWindowS/gateInFraction) yalnız olay kipinde (deriveSiftedKeyEvents) desteklenir"); // v6.0
     const recon = this.reconcileBases(bits.length, historicalRng);
@@ -1283,6 +1285,21 @@ class QuantumKeyDistribution {
   }
   /** v6.3: ölü zamanlı dedektörün canlı kapı oranı. @param {number} p canlıyken kapı başına tıklama olasılığı @param {number} gates ölü kapı sayısı */
   static deadTimeLiveFraction(p, gates) { return 1 / (1 + Math.max(0, p) * gates); }
+  /**
+   * ÇEKİRDEK v6.4 — zincirleme ard-darbe (isteğe bağlı; detectorCtx.afterpulseModel: "mean" varsayılan = v6.3 | "chain"; yalnız olay
+   * kipinde). Her KAYDEDİLEN tıklama P = afterpulseProb olasılığıyla bir ard-darbe doğurur, o da aynı P ile yenisini: küme boyu
+   * geometriktir, toplam tıklama 1/(1 − P) kat, toplam sayımın Fano çarpanı (1 + P)/(1 − P). Ard-darbe doğuran tıklamanın
+   * DEDEKTÖRÜNDEDİR: Bob'un bazı ve biti aynıdır, Alice'in yeni darbesinden bağımsızdır (hata 1/2). Yoğunluk sınıfı p_k ile çekilir
+   * (düştüğü kapının sınıfı), yani decoy varsayımı korunur. P ölü zaman BİTTİKTEN sonraki olasılıktır; ard-darbe ölü zamana takılmaz.
+   * "mean" (v5.7) yalnız ortalamayı verir: birinci mertebe, bağımsız, Fano 1. Varsayım: sonuç başına ayrı dedektör (pasif baz
+   * seçimi). Tuzak ömrü (P'nin gecikmeye bağlılığı) ve P'nin verim/sıcaklıkla değişimi MODELLENMEZ; P'yi çağıran verir.
+   */
+  static afterpulseChain(ctx) {
+    const m = ctx && ctx.afterpulseModel;
+    if (m == null || m === "mean") return false;
+    if (m !== "chain") throw new RangeError(`QuantumKeyDistribution.afterpulseChain: afterpulseModel "mean" ya da "chain" olmalı (alınan: ${String(m)})`);
+    return true;
+  }
   static noiseTerms(ctx) {
     const c = ctx || {};
     const pick = (k, def, hi) => (c[k] == null ? def : _requireFiniteNumber("QuantumKeyDistribution.noiseTerms", k, c[k], 0, hi));
@@ -1344,7 +1361,8 @@ class QuantumKeyDistribution {
     const nSig = nArrive - nMissed;
     const nIdle = nPulses - nSig;
     const nDark = B(nIdle, gatedP, rng);
-    const nAp = nz.afterpulseProb > 0 ? B(nIdle - nDark, nz.afterpulseProb * Math.min(1, pArrive + gatedP), rng) : 0;
+    const chainP = QuantumKeyDistribution.afterpulseChain(detectorCtx) ? nz.afterpulseProb : 0; // v6.4
+    let nAp = !chainP && nz.afterpulseProb > 0 ? B(nIdle - nDark, nz.afterpulseProb * Math.min(1, pArrive + gatedP), rng) : 0;
     ng.stats.missedRealClicks += nMissed;
     ng.stats.acceptedDarkClicks += nDark;
     ng.stats.filteredDarkClicks += B(nIdle - nDark, Math.max(0, rawP - gatedP), rng);
@@ -1358,16 +1376,25 @@ class QuantumKeyDistribution {
     const dt = QuantumKeyDistribution.deadTimeTerms(detectorCtx);
     let deadTimeLost = 0;
     if (dt.gates > 0) {
-      const p = pArrive * (1 - missP) + gatedP, live = QuantumKeyDistribution.deadTimeLiveFraction(p * (1 + nz.afterpulseProb) / (2 * dt.perBasis), dt.gates);
+      const p = pArrive * (1 - missP) + gatedP, live = QuantumKeyDistribution.deadTimeLiveFraction(p * (chainP ? 1 / (1 - chainP) : 1 + nz.afterpulseProb) / (2 * dt.perBasis), dt.gates);
       const kept = types.filter(() => rng() < live);
       deadTimeLost = types.length - kept.length; types.length = 0; for (const t of kept) types.push(t);
     }
+    if (chainP) { // v6.4: ard-darbeler doğuran tıklamanın hemen ardına
+      const prim = types.splice(0), room = nPulses - prim.length;
+      for (const t of prim) { types.push(t); while (nAp < room && rng() < chainP) { types.push(2); nAp++; } }
+    }
     const recon = this.reconcileBases(types.length);
+    if (chainP) {
+      for (let i = 1; i < types.length; i++) if (types[i] === 2) { recon.bobBases[i] = recon.bobBases[i - 1]; recon.matched[i] = recon.aliceBases[i] === recon.bobBases[i]; }
+      recon.matchRate = types.length ? recon.matched.filter(Boolean).length / types.length : 0;
+    }
+    let lastBit = null; // v6.4: son tıklamanın dedektörü (bit); eşleşmeyen bazda sonuç bilinmez → null
     const aBits = _requireBits("deriveSiftedKeyEvents.entropyBits", entropyBits(types.length));
     const aliceKeyBits = [], bobKeyBits = [];
     let keyErrors = 0, eveInducedErrors = 0, darkClickCount = 0, afterpulseClickCount = 0;
     for (let i = 0; i < types.length; i++) {
-      if (!recon.matched[i]) continue;
+      if (!recon.matched[i]) { if (types[i] !== 2) lastBit = null; continue; }
       const aliceBit = aBits[i];
       let bobBit;
       let eveDisturbed = false;
@@ -1381,9 +1408,10 @@ class QuantumKeyDistribution {
         if (nz.timingErrorProb > 0 && rng() < nz.timingErrorProb) flip = !flip;
         bobBit = flip ? (bitInTransit ^ 1) : bitInTransit;
       } else {
-        bobBit = rng() < 0.5 ? 0 : 1;
+        bobBit = chainP && types[i] === 2 && lastBit !== null ? lastBit : rng() < 0.5 ? 0 : 1;
         if (types[i] === 1) darkClickCount++; else afterpulseClickCount++;
       }
+      lastBit = bobBit;
       aliceKeyBits.push(aliceBit);
       bobKeyBits.push(bobBit);
       if ((aliceBit ^ bobBit) !== 0) { keyErrors++; if (eveDisturbed) eveInducedErrors++; }
@@ -1417,7 +1445,8 @@ class QuantumKeyDistribution {
     const gt = QuantumKeyDistribution.gateTerms(detectorCtx, det); // v6.0
     const gatedP = ng.effectivePhantomProbability(isNight, freeSpace, gt.windowS);
     const etaEff = eta * det.efficiency * gt.inGate * (1 - missP);
-    const types = [], cls = [];
+    const chainP = QuantumKeyDistribution.afterpulseChain(detectorCtx) ? nz.afterpulseProb : 0; // v6.4
+    let types = [], cls = [];
     let left = nPulses, pLeft = 1;
     const perClass = [];
     const pClickAvg = source.p.reduce((s, pk, k) => s + pk * (1 - Math.exp(-source.mu[k] * etaEff)), 0); // v5.7, sınıftan bağımsız
@@ -1426,7 +1455,7 @@ class QuantumKeyDistribution {
       left -= Nk; pLeft -= source.p[k];
       const pClick = 1 - Math.exp(-source.mu[k] * etaEff);
       const nSig = B(Nk, pClick, rng), nDark = B(Nk - nSig, gatedP, rng);
-      const nAp = nz.afterpulseProb > 0 ? B(Nk - nSig - nDark, nz.afterpulseProb * Math.min(1, pClickAvg + gatedP), rng) : 0;
+      const nAp = !chainP && nz.afterpulseProb > 0 ? B(Nk - nSig - nDark, nz.afterpulseProb * Math.min(1, pClickAvg + gatedP), rng) : 0;
       ng.stats.acceptedDarkClicks += nDark;
       for (let i = 0; i < nSig; i++) { types.push(0); cls.push(k); }
       for (let i = 0; i < nDark; i++) { types.push(1); cls.push(k); }
@@ -1441,7 +1470,7 @@ class QuantumKeyDistribution {
     // v6.3: kör dedektöre düşen tıklama oluşmaz. Yük bazla orantılıdır (Z dedektörleri pZ payını alır); kayıp yoğunluk sınıfından
     // bağımsızdır (dedektörün durumu önceki darbelere bağlıdır), bu yüzden decoy varsayımı korunur.
     const dt = QuantumKeyDistribution.deadTimeTerms(detectorCtx);
-    const load = (pClickAvg + gatedP) * (1 + nz.afterpulseProb) / dt.perBasis;
+    const load = (pClickAvg + gatedP) * (chainP ? 1 / (1 - chainP) : 1 + nz.afterpulseProb) / dt.perBasis;
     const liveZ = QuantumKeyDistribution.deadTimeLiveFraction(load * source.pZ, dt.gates), liveX = QuantumKeyDistribution.deadTimeLiveFraction(load * (1 - source.pZ), dt.gates);
     let deadTimeLost = 0, w = 0;
     for (let i = 0, nEv = types.length; i < nEv; i++) {
@@ -1451,12 +1480,26 @@ class QuantumKeyDistribution {
       aliceBases.push(ab); bobBases.push(bb); matched.push(ab === bb);
     }
     types.length = w; cls.length = w;
+    if (chainP) { // v6.4: ard-darbeler doğuran tıklamanın hemen ardına; Bob'un bazı aynı, Alice'in bazı ve sınıf yeni kapının
+      const T = [], C = [], A = aliceBases.splice(0), M = bobBases.splice(0); matched.length = 0;
+      let room = nPulses - w;
+      const put = (t, c, a, b) => { T.push(t); C.push(c); aliceBases.push(a); bobBases.push(b); matched.push(a === b); };
+      for (let i = 0; i < w; i++) {
+        put(types[i], cls[i], A[i], M[i]);
+        while (room > 0 && rng() < chainP) {
+          const u = rng(), k = u < source.p[0] ? 0 : u < source.p[0] + source.p[1] ? 1 : 2;
+          put(2, k, this.rng() < source.pZ ? "REC" : "DIAG", M[i]); perClass[k].nAp++; room--;
+        }
+      }
+      types = T; cls = C;
+    }
+    let lastBit = null;
     const recon = { aliceBases, bobBases, matched, matchRate: types.length ? matched.filter(Boolean).length / types.length : 0 };
     const aBits = _requireBits("deriveSiftedKeyEvents.entropyBits", entropyBits(types.length));
     const aliceKeyBits = [], bobKeyBits = [], siftedBasis = [], siftedClass = [];
     let keyErrors = 0, eveInducedErrors = 0, darkClickCount = 0, afterpulseClickCount = 0;
     for (let i = 0; i < types.length; i++) {
-      if (!matched[i]) continue;
+      if (!matched[i]) { if (types[i] !== 2) lastBit = null; continue; }
       const aliceBit = aBits[i];
       let bobBit, eveDisturbed = false;
       if (types[i] === 0) {
@@ -1469,9 +1512,10 @@ class QuantumKeyDistribution {
         if (nz.timingErrorProb > 0 && rng() < nz.timingErrorProb) flip = !flip;
         bobBit = flip ? (bitInTransit ^ 1) : bitInTransit;
       } else {
-        bobBit = rng() < 0.5 ? 0 : 1;
+        bobBit = chainP && types[i] === 2 && lastBit !== null ? lastBit : rng() < 0.5 ? 0 : 1;
         if (types[i] === 1) darkClickCount++; else afterpulseClickCount++;
       }
+      lastBit = bobBit;
       aliceKeyBits.push(aliceBit); bobKeyBits.push(bobBit);
       siftedBasis.push(aliceBases[i] === "REC" ? 0 : 1); siftedClass.push(cls[i]);
       if ((aliceBit ^ bobBit) !== 0) { keyErrors++; if (eveDisturbed) eveInducedErrors++; }
@@ -1989,6 +2033,7 @@ class SecureMessageSession {
     // v5.5 (isteğe bağlı; null/0 → v5.4 davranışı): kanal modu, fiber zayıflaması ve gürültü terimleri
     channelMode: "pulse", fiberDbPerKm: null, misalignmentED: null, timingErrorProb: 0, afterpulseProb: 0,
     deadTimeS: null, deadTimeDetectorsPerBasis: null, // v6.3 (yalnız olay kipi): null = ölü zaman yok
+    afterpulseModel: null, // v6.4: null/"mean" = v6.3; "chain" = zincirleme ard-darbe (yalnız olay kipi)
     source: null, // v5.6: null = ideal tek-foton kaynağı; {kind:"decoy", mu:[μ1,μ2,μ3], p:[p1,p2,p3], pZ} (yalnız olay modunda)
   });
   /** v5.3: kimlik doğrulama transkriptine giren açık kanal mesaj türleri. */
@@ -2024,6 +2069,7 @@ class SecureMessageSession {
    *   atlama bazında geçersiz kılar. Verilirse geçirgenlik tam 10^(−dB/10); varsayılan modelin saçılma/dekoherans ekleri uygulanmaz.
    * @param p.opts.misalignmentED · p.opts.timingErrorProb · p.opts.afterpulseProb gürültü terimleri (QuantumKeyDistribution.noiseTerms)
    * @param p.opts.deadTimeS · p.opts.deadTimeDetectorsPerBasis v6.3: dedektör ölü zamanı (s) ve baz başına dedektör (QuantumKeyDistribution.deadTimeTerms); yalnız olay kipi
+   * @param p.opts.afterpulseModel v6.4: "mean" (varsayılan) | "chain" zincirleme ard-darbe (QuantumKeyDistribution.afterpulseChain); yalnız olay kipi
    * ÇEKİRDEK v5.6 (isteğe bağlı): p.opts.source = {kind:"decoy", mu:[μ1,μ2,μ3], p:[p1,p2,p3], pZ} — zayıf koherent kaynak, üç
    *   yoğunluk (μ1 > μ2 + μ3, μ2 > μ3 ≥ 0), eğik baz (Z anahtar, X test). Yalnız channelMode "event" ile. Anahtar uzunluğu
    *   Lim ve ark. 2014 sonlu-boyut sınırlarıyla (QKDSecurityProof.decoyBounds / decoyKeyLength); X bazının tamamı test.
@@ -2037,6 +2083,11 @@ class SecureMessageSession {
     if (this.o.misalignmentED != null) this.noise.misalignmentED = this.o.misalignmentED;
     if (this.o.timingErrorProb) this.noise.timingErrorProb = this.o.timingErrorProb;
     if (this.o.afterpulseProb) this.noise.afterpulseProb = this.o.afterpulseProb;
+    if (QuantumKeyDistribution.afterpulseChain(this.o)) { // v6.4
+      if (this.o.channelMode !== "event") throw new TypeError('SecureMessageSession: opts.afterpulseModel "chain" yalnız channelMode "event" ile kullanılabilir');
+      if (!(this.o.afterpulseProb > 0)) throw new RangeError('SecureMessageSession: opts.afterpulseModel "chain" için opts.afterpulseProb > 0 verilmeli (varsayılan bir değer yok)');
+      this.noise.afterpulseModel = "chain";
+    }
     if (this.o.deadTimeS != null) { // v6.3
       if (this.o.channelMode !== "event") throw new TypeError('SecureMessageSession: opts.deadTimeS yalnız channelMode "event" ile kullanılabilir');
       this.noise.deadTimeGates = _requireFiniteNumber("SecureMessageSession", "opts.deadTimeS", this.o.deadTimeS, 0, 1) * this.o.pulseRateHz;

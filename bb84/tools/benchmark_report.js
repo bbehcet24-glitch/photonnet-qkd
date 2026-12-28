@@ -68,7 +68,7 @@ The blind rates in bold are the hardest test. ${blind.b2.filter((r) => Math.abs(
 [doi:10.34810/data190](https://doi.org/10.34810/data190), 26 runs. The only raw data in this report; the other sets are published averages.
 
 - QBER at 49 and 52 dB follows from the 46 dB run and the dark counts within ${Math.max(...cora.m1.map((r) => 100 * Math.abs(rel(r.model, r.measured)))).toFixed(1)} % of the measured value.
-- The core's Poisson sampling is **not** confirmed: the median Fano factor is ${cora.verdicts.find((v) => v.id === "M5").ev.match(/Fano ([\d.]+)/)[1]}, so real counts fluctuate more than simulated ones.
+- The core's Poisson sampling is **not** confirmed: the median Fano factor is ${cora.verdicts.find((v) => v.id === "M5").ev.match(/Fano ([\d.]+)/)[1]}, so real counts fluctuate more than simulated ones. An opt-in chained afterpulse model (core v6.4, [AFTERPULSE_CHAIN.md](AFTERPULSE_CHAIN.md)) reproduces this; it was built from the same data and is off by default.
 - Accepted blocks ended in identical keys, and the wrong-basis run was refused. The source sent one fixed state per run, so these are not secret keys.
 
 ## 2. Lisbon, deployed fiber (15 MHz)

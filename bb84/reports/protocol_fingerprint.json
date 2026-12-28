@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-27T15:03:50.032Z",
+  "generatedAt": "2026-12-28T22:33:21.591Z",
   "checks": [
     {
       "name": "F1 Kayıtlı protokol parmak izi güncel",
       "ok": true,
-      "detail": "2b5a72c58b9d9794… (98 sembol; atlanan sınıf örnekleri: 13)"
+      "detail": "19e5d746e1023cee… (98 sembol; atlanan sınıf örnekleri: 13)"
     },
     {
       "name": "F2 Yalnız arayüz metni değişince dosya hash'i değişiyor, protokol parmak izi değişmiyor",
       "ok": true,
-      "detail": "dosya b2b450d22505 → 34c5d51d3c0c; parmak izi 2b5a72c58b9d → 2b5a72c58b9d"
+      "detail": "dosya 02ca6caca441 → 999d94b222c5; parmak izi 19e5d746e102 → 19e5d746e102"
     },
     {
       "name": "F3 Fizik sabiti (e_d) değişince protokol parmak izi değişiyor",
       "ok": true,
-      "detail": "2b5a72c58b9d → d27cc431c3da"
+      "detail": "19e5d746e102 → edfee4968725"
     },
     {
       "name": "F5 Sürüm ↔ commit tablosu git geçmişiyle tutarlı (dosya hash'i ve protokol parmak izi)",
       "ok": true,
-      "detail": "24 satır, 24 denetlendi"
+      "detail": "25 satır, 25 denetlendi"
     },
     {
       "name": "F4 Protokol parmak izi CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "2b5a72c58b9d9794…"
+      "detail": "19e5d746e1023cee…"
     }
   ],
   "passed": 5,

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-28T22:05:28.469Z",
-  "coreVersion": "v6.3",
-  "coreSha256": "b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022",
+  "generatedAt": "2026-12-28T22:33:38.795Z",
+  "coreVersion": "v6.4",
+  "coreSha256": "02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd",
   "checks": [
     {
       "name": "K1 Dört kaynak hatasız koştu ve bütünlük denetimleri geçti",
