@@ -1,0 +1,921 @@
+{
+ "env": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 4,
+  "memGb": 15.7,
+  "node": "v22.24.0",
+  "openssl": "3.5.10",
+  "kernel": "6.18.44-fc-v5796",
+  "transport": "TLS over 127.0.0.1",
+  "loadavgStart": 1.55
+ },
+ "parts": {
+  "atomic": {
+   "measuredAt": "2026-12-28T22:51:49.649Z",
+   "seconds": 19,
+   "data": {
+    "exhaustion": {
+     "imported": 20000,
+     "clients": 64,
+     "granted": 304,
+     "refused503": 384,
+     "other": 0,
+     "partial": 0,
+     "duplicates": 0,
+     "delivered": 20000,
+     "leftBeforeLast": 0,
+     "over128Status": 400,
+     "stockUnchangedAfterRefusal": true,
+     "emptyStatus": 503
+    },
+    "decRace": {
+     "keyIds": 300,
+     "parallel": 32,
+     "exactlyOne": 300,
+     "wrongKey": 0,
+     "codes": {
+      "200": 300,
+      "400": 9300
+     }
+    },
+    "batch": {
+     "invalidStatus": 400,
+     "retryStatus": 200,
+     "recovered": 50
+    },
+    "capacity": {
+     "imported": 30000,
+     "stored": 194,
+     "destroyed": 6911,
+     "expiredHalfOpen": 2195,
+     "droppedCapacity": 20700,
+     "balance": 0,
+     "slaveReceived": 6911,
+     "abortedRequests": 1177,
+     "duplicates": 0,
+     "unexpected": 0,
+     "cap": 300
+    },
+    "retired": {
+     "fresh": 8000,
+     "replayed": 7600,
+     "given": 8000,
+     "duplicates": 0,
+     "retiredIds": 100,
+     "retiredMax": 100,
+     "evicted": 7900,
+     "rejectedReplay": 495,
+     "rejectedWatermark": 6905,
+     "freshNeverDelivered": 0
+    }
+   }
+  },
+  "rotation": {
+   "measuredAt": "2026-12-28T22:52:27.783Z",
+   "seconds": 38.1,
+   "data": {
+    "client": {
+     "rotations": 8,
+     "fileMissingMs": {
+      "n": 8,
+      "p50": 1351.5656540002674,
+      "p95": 3412.013080999721,
+      "p99": 3412.013080999721,
+      "max": 3412.013080999721,
+      "mean": 1874.404178750061
+     },
+     "rotateCommandMs": {
+      "n": 8,
+      "p50": 1384.6848699999973,
+      "p95": 3448.734869999811,
+      "p99": 3448.734869999811,
+      "max": 3448.734869999811,
+      "mean": 1910.5285540000186
+     },
+     "clients": {
+      "rereads": {
+       "ok": 268,
+       "errors": {
+        "ENOENT": 2323
+       },
+       "half": 0
+      },
+      "keepsValid": {
+       "ok": 1908,
+       "errors": {},
+       "half": 0
+      }
+     },
+     "accounting": {
+      "imported": 20000,
+      "stored": 17824,
+      "destroyed": 2176,
+      "expiredHalfOpen": 0
+     }
+    },
+    "slaveRevoked": {
+     "halfOpen": 50,
+     "recovered": 50,
+     "rotateCommandMs": 3095.540059999563,
+     "newCertAcceptedMs": 3106.570574000012,
+     "oldCertRejectedMs": 3115.959552999586,
+     "oldTicketAfterRevocation": {
+      "hadTicket": true,
+      "reused": false,
+      "http": null
+     }
+    },
+    "server": {
+     "plain": {
+      "newCertServedWithoutRestart": false,
+      "oldCertStillServed": true,
+      "newCertAfterRestart": true,
+      "outageMs": 58.013131000101566,
+      "unusedBefore": 60,
+      "storedAfter": 100,
+      "halfOpenBefore": 20,
+      "halfOpenDecStatus": 400,
+      "reissued": 40,
+      "reissuedAlreadyDelivered": 20
+     },
+     "retiredState": {
+      "newCertServedWithoutRestart": false,
+      "oldCertStillServed": true,
+      "newCertAfterRestart": true,
+      "outageMs": 64.60288699995726,
+      "unusedBefore": 60,
+      "storedAfter": 0,
+      "halfOpenBefore": 20,
+      "halfOpenDecStatus": 400,
+      "reissued": 0,
+      "reissuedAlreadyDelivered": 0
+     }
+    }
+   }
+  },
+  "handshake": {
+   "measuredAt": "2026-12-28T22:52:58.857Z",
+   "seconds": 15.2,
+   "data": {
+    "rows": [
+     {
+      "cert": "RSA-4096",
+      "mode": "full",
+      "n": 400,
+      "total": {
+       "n": 400,
+       "p50": 8.605496000032872,
+       "p95": 9.613085999619216,
+       "p99": 10.413534000050277,
+       "max": 21.23806000035256,
+       "mean": 8.601413324997994
+      },
+      "secureConnect": {
+       "n": 400,
+       "p50": 7.300822999794036,
+       "p95": 8.203459999989718,
+       "p99": 8.921574000269175,
+       "max": 10.438124000094831,
+       "mean": 7.28030786751071
+      },
+      "reused": 0,
+      "fail": 0,
+      "kmeCpuMs": 3.65
+     },
+     {
+      "cert": "RSA-4096",
+      "mode": "resumed",
+      "n": 400,
+      "total": {
+       "n": 400,
+       "p50": 2.447283999994397,
+       "p95": 2.8533439999446273,
+       "p99": 4.0254070004448295,
+       "max": 28.033121000044048,
+       "mean": 2.5486293449869843
+      },
+      "secureConnect": {
+       "n": 400,
+       "p50": 1.8672409998252988,
+       "p95": 2.1494889999739826,
+       "p99": 3.1487430003471673,
+       "max": 27.447577000129968,
+       "mean": 1.935217512496747
+      },
+      "reused": 400,
+      "fail": 0,
+      "kmeCpuMs": 1.15
+     },
+     {
+      "cert": "RSA-4096",
+      "mode": "warm",
+      "n": 1000,
+      "total": {
+       "n": 1000,
+       "p50": 0.4085439997725189,
+       "p95": 0.7150480002164841,
+       "p99": 0.9094310002401471,
+       "max": 3.878880999982357,
+       "mean": 0.41899973898986353
+      },
+      "reused": 0,
+      "fail": 0,
+      "kmeCpuMs": 0.27
+     },
+     {
+      "cert": "RSA-4096",
+      "mode": "full, 32 concurrent",
+      "n": 600,
+      "total": {
+       "n": 600,
+       "p50": 146.42326499987394,
+       "p95": 203.7264400003478,
+       "p99": 229.5432229996659,
+       "max": 240.93666699994355,
+       "mean": 149.76483457000072
+      },
+      "perS": 209.5996296413664
+     },
+     {
+      "cert": "ECDSA P-256",
+      "mode": "full",
+      "n": 400,
+      "total": {
+       "n": 400,
+       "p50": 3.891329000238329,
+       "p95": 4.35011800006032,
+       "p99": 4.723679000046104,
+       "max": 6.41928800009191,
+       "mean": 3.878530949994456
+      },
+      "secureConnect": {
+       "n": 400,
+       "p50": 2.673436999786645,
+       "p95": 2.991433000192046,
+       "p99": 3.1299809999763966,
+       "max": 5.089356999844313,
+       "mean": 2.634242107507307
+      },
+      "reused": 0,
+      "fail": 0,
+      "kmeCpuMs": 1.8
+     },
+     {
+      "cert": "ECDSA P-256",
+      "mode": "resumed",
+      "n": 400,
+      "total": {
+       "n": 400,
+       "p50": 2.4785099998116493,
+       "p95": 2.8999350001104176,
+       "p99": 3.272264000028372,
+       "max": 4.7883369997143745,
+       "mean": 2.4896220575156622
+      },
+      "secureConnect": {
+       "n": 400,
+       "p50": 1.8799140001647174,
+       "p95": 2.140554000157863,
+       "p99": 2.3255989998579025,
+       "max": 4.250905999913812,
+       "mean": 1.8751814400264992
+      },
+      "reused": 400,
+      "fail": 0,
+      "kmeCpuMs": 1.175
+     },
+     {
+      "cert": "ECDSA P-256",
+      "mode": "warm",
+      "n": 1000,
+      "total": {
+       "n": 1000,
+       "p50": 0.18128699995577335,
+       "p95": 0.5404290002770722,
+       "p99": 0.6918579996563494,
+       "max": 4.0824000001885,
+       "mean": 0.23517337699700147
+      },
+      "reused": 0,
+      "fail": 0,
+      "kmeCpuMs": 0.17
+     },
+     {
+      "cert": "ECDSA P-256",
+      "mode": "full, 32 concurrent",
+      "n": 600,
+      "total": {
+       "n": 600,
+       "p50": 51.34723800001666,
+       "p95": 73.13461899990216,
+       "p99": 84.50769099965692,
+       "max": 89.86293200030923,
+       "mean": 53.29737892334893
+      },
+      "perS": 590.0633601578758
+     },
+     {
+      "cert": "RSA-4096 + OCSP",
+      "mode": "cold (every request asks the responder)",
+      "n": 100,
+      "total": {
+       "n": 100,
+       "p50": 10.37566400039941,
+       "p95": 11.141110999975353,
+       "p99": 11.832313999999315,
+       "max": 110.78899799985811,
+       "mean": 11.304836789984256
+      },
+      "fail": 0
+     },
+     {
+      "cert": "RSA-4096 + OCSP",
+      "mode": "cached (30 s)",
+      "n": 500,
+      "total": {
+       "n": 500,
+       "p50": 0.1859190003015101,
+       "p95": 0.4446640000678599,
+       "p99": 0.6574630001559854,
+       "max": 1.0387320001609623,
+       "mean": 0.21984053999744355
+      },
+      "fail": 0
+     }
+    ]
+   }
+  },
+  "pool": {
+   "measuredAt": "2026-12-28T22:53:19.569Z",
+   "seconds": 20.7,
+   "data": [
+    {
+     "pool": 1000,
+     "keyMaxAge": false,
+     "enc": {
+      "n": 400,
+      "p50": 0.297927999868989,
+      "p95": 0.679638999979943,
+      "p99": 0.7876109997741878,
+      "max": 0.8470850000157952,
+      "mean": 0.3744479900074657
+     },
+     "status": {
+      "n": 200,
+      "p50": 0.2965259999036789,
+      "p95": 0.6766800000332296,
+      "p99": 0.7610030001960695,
+      "max": 0.9292810000479221,
+      "mean": 0.37971820499980824
+     },
+     "rssMb": 57.9140625
+    },
+    {
+     "pool": 1000,
+     "keyMaxAge": true,
+     "enc": {
+      "n": 400,
+      "p50": 0.49439699994400144,
+      "p95": 0.7496899999678135,
+      "p99": 0.8850250001996756,
+      "max": 4.340848000254482,
+      "mean": 0.519325524995802
+     },
+     "status": {
+      "n": 200,
+      "p50": 0.49049799982458353,
+      "p95": 0.6893480001017451,
+      "p99": 0.8696289998479187,
+      "max": 0.9164550001733005,
+      "mean": 0.4829974150029011
+     },
+     "rssMb": 60.93359375
+    },
+    {
+     "pool": 10000,
+     "keyMaxAge": false,
+     "enc": {
+      "n": 400,
+      "p50": 0.4905779999680817,
+      "p95": 0.7135720001533628,
+      "p99": 0.8552869996055961,
+      "max": 3.163282999768853,
+      "mean": 0.5137235949968454
+     },
+     "status": {
+      "n": 200,
+      "p50": 1.0353079997003078,
+      "p95": 1.2735799998044968,
+      "p99": 1.4734839997254312,
+      "max": 5.864912000019103,
+      "mean": 1.0606058849883266
+     },
+     "rssMb": 83.06640625
+    },
+    {
+     "pool": 10000,
+     "keyMaxAge": true,
+     "enc": {
+      "n": 400,
+      "p50": 1.1769540002569556,
+      "p95": 1.4539749999530613,
+      "p99": 1.5503320000134408,
+      "max": 1.957460000179708,
+      "mean": 1.1924558400246315
+     },
+     "status": {
+      "n": 200,
+      "p50": 1.675495999865234,
+      "p95": 1.9955500001087785,
+      "p99": 2.1345740002579987,
+      "max": 2.2078439998440444,
+      "mean": 1.7019398650038056
+     },
+     "rssMb": 92.21484375
+    },
+    {
+     "pool": 100000,
+     "keyMaxAge": false,
+     "enc": {
+      "n": 400,
+      "p50": 0.5109170000068843,
+      "p95": 0.7365149999968708,
+      "p99": 1.1337850000709295,
+      "max": 2.921617000363767,
+      "mean": 0.5387951525079552
+     },
+     "status": {
+      "n": 200,
+      "p50": 11.68092400021851,
+      "p95": 13.829528999980539,
+      "p99": 14.380143000278622,
+      "max": 15.298119000159204,
+      "mean": 11.60808144999668
+     },
+     "rssMb": 201.70703125
+    },
+    {
+     "pool": 100000,
+     "keyMaxAge": true,
+     "enc": {
+      "n": 400,
+      "p50": 15.601400999817997,
+      "p95": 18.3509279997088,
+      "p99": 20.614070000126958,
+      "max": 35.064200000371784,
+      "mean": 15.599778377495241
+     },
+     "status": {
+      "n": 200,
+      "p50": 25.295520999934524,
+      "p95": 29.812924000434577,
+      "p99": 30.930357999633998,
+      "max": 31.210254000034183,
+      "mean": 25.202979369978422
+     },
+     "rssMb": 294.234375
+    }
+   ]
+  },
+  "latency": {
+   "measuredAt": "2026-12-28T23:04:35.224Z",
+   "seconds": 126,
+   "data": {
+    "closed": [
+     {
+      "c": 1,
+      "processes": 1,
+      "runs": [
+       {
+        "enc": {
+         "n": 4000,
+         "p50": 0.18576399981975555,
+         "p95": 0.6677259998396039,
+         "p99": 0.8226219997741282,
+         "max": 7.46363199967891,
+         "mean": 0.2638931299961405
+        },
+        "dec": {
+         "n": 4000,
+         "p50": 0.1859809998422861,
+         "p95": 0.6764310002326965,
+         "p99": 0.8293490000069141,
+         "max": 8.967135999817401,
+         "mean": 0.26694661275343967
+        },
+        "pairs": 4000,
+        "pairsPerS": 1725.4520948482163,
+        "kmeCpuPct": 63.410364485671955,
+        "kmeCpuMsPerPair": 0.3675,
+        "errors": {},
+        "mismatch": 0
+       },
+       {
+        "enc": {
+         "n": 4000,
+         "p50": 0.17646099999547005,
+         "p95": 0.46023300010710955,
+         "p99": 0.6767249996773899,
+         "max": 3.364375999663025,
+         "mean": 0.21451484174630606
+        },
+        "dec": {
+         "n": 4000,
+         "p50": 0.17403599992394447,
+         "p95": 0.46194599987939,
+         "p99": 0.6892849998548627,
+         "max": 5.551132000051439,
+         "mean": 0.21266261500434486
+        },
+        "pairs": 4000,
+        "pairsPerS": 2122.807456527309,
+        "kmeCpuPct": 57.84650319036918,
+        "kmeCpuMsPerPair": 0.2725,
+        "errors": {},
+        "mismatch": 0
+       },
+       {
+        "enc": {
+         "n": 4000,
+         "p50": 0.17804899998009205,
+         "p95": 0.49716700008139014,
+         "p99": 0.7125929999165237,
+         "max": 3.999090999830514,
+         "mean": 0.22287299499928487
+        },
+        "dec": {
+         "n": 4000,
+         "p50": 0.1771319997496903,
+         "p95": 0.5026870002038777,
+         "p99": 0.6865230002440512,
+         "max": 4.268481999635696,
+         "mean": 0.22568211625213735
+        },
+        "pairs": 4000,
+        "pairsPerS": 2019.5144520280408,
+        "kmeCpuPct": 52.507375752729054,
+        "kmeCpuMsPerPair": 0.26,
+        "errors": {},
+        "mismatch": 0
+       }
+      ]
+     },
+     {
+      "c": 16,
+      "processes": 1,
+      "runs": [
+       {
+        "enc": {
+         "n": 8000,
+         "p50": 1.2443370004184544,
+         "p95": 2.899810000322759,
+         "p99": 4.810491000302136,
+         "max": 11.859608999919146,
+         "mean": 1.4471372588719242
+        },
+        "dec": {
+         "n": 8000,
+         "p50": 1.2433939999900758,
+         "p95": 2.9504399998113513,
+         "p99": 4.686646000016481,
+         "max": 12.169054999947548,
+         "mean": 1.4415812622494995
+        },
+        "pairs": 8000,
+        "pairsPerS": 5417.293366530584,
+        "kmeCpuPct": 96.15695725591786,
+        "kmeCpuMsPerPair": 0.1775,
+        "errors": {},
+        "mismatch": 0
+       },
+       {
+        "enc": {
+         "n": 8000,
+         "p50": 1.3338579996488988,
+         "p95": 3.267197999637574,
+         "p99": 5.798758999910206,
+         "max": 10.884866999927908,
+         "mean": 1.5548649272460024
+        },
+        "dec": {
+         "n": 8000,
+         "p50": 1.342798000201583,
+         "p95": 3.629137000069022,
+         "p99": 6.335512000136077,
+         "max": 14.880189999938011,
+         "mean": 1.6108794491273002
+        },
+        "pairs": 8000,
+        "pairsPerS": 4946.610958947618,
+        "kmeCpuPct": 97.077240069347,
+        "kmeCpuMsPerPair": 0.19625,
+        "errors": {},
+        "mismatch": 0
+       },
+       {
+        "enc": {
+         "n": 8000,
+         "p50": 1.3708830000832677,
+         "p95": 2.937051999848336,
+         "p99": 5.0518610002473,
+         "max": 7.812355000060052,
+         "mean": 1.5060218051258707
+        },
+        "dec": {
+         "n": 8000,
+         "p50": 1.380293000023812,
+         "p95": 2.921436000149697,
+         "p99": 5.01299300044775,
+         "max": 7.74010800011456,
+         "mean": 1.513093152375659
+        },
+        "pairs": 8000,
+        "pairsPerS": 5190.87800234526,
+        "kmeCpuPct": 97.32896254397362,
+        "kmeCpuMsPerPair": 0.1875,
+        "errors": {},
+        "mismatch": 0
+       }
+      ]
+     },
+     {
+      "c": 64,
+      "processes": 2,
+      "runs": [
+       {
+        "enc": {
+         "n": 12032,
+         "p50": 5.328462000004947,
+         "p95": 10.377137999981642,
+         "p99": 12.975658000446856,
+         "max": 21.777637999970466,
+         "mean": 5.783452173953033
+        },
+        "dec": {
+         "n": 12032,
+         "p50": 5.357352000195533,
+         "p95": 10.434489999897778,
+         "p99": 13.077665999997407,
+         "max": 19.6418639998883,
+         "mean": 5.833536733961352
+        },
+        "pairs": 12032,
+        "pairsPerS": 5437.9589746184365,
+        "kmeCpuPct": 101.23859793172622,
+        "kmeCpuMsPerPair": 0.18617021276595744,
+        "errors": {},
+        "mismatch": 0
+       },
+       {
+        "enc": {
+         "n": 12032,
+         "p50": 6.000212999992073,
+         "p95": 11.464453999884427,
+         "p99": 13.953666999936104,
+         "max": 27.79606800014153,
+         "mean": 6.335362015042266
+        },
+        "dec": {
+         "n": 12032,
+         "p50": 5.970602000132203,
+         "p95": 10.71207100013271,
+         "p99": 12.657128000166267,
+         "max": 24.48904599994421,
+         "mean": 6.009822299034645
+        },
+        "pairs": 12032,
+        "pairsPerS": 5116.383894443837,
+        "kmeCpuPct": 101.63029843517927,
+        "kmeCpuMsPerPair": 0.1986369680851064,
+        "errors": {},
+        "mismatch": 0
+       },
+       {
+        "enc": {
+         "n": 12032,
+         "p50": 5.768488000147045,
+         "p95": 10.832954999990761,
+         "p99": 13.039720000233501,
+         "max": 27.804980000015348,
+         "mean": 6.087728550035767
+        },
+        "dec": {
+         "n": 12032,
+         "p50": 5.770763000007719,
+         "p95": 10.780405000317842,
+         "p99": 13.002596999984235,
+         "max": 28.0180530003272,
+         "mean": 6.0786535240201
+        },
+        "pairs": 12032,
+        "pairsPerS": 5188.185019559578,
+        "kmeCpuPct": 102.19413643913066,
+        "kmeCpuMsPerPair": 0.1969747340425532,
+        "errors": {},
+        "mismatch": 0
+       }
+      ]
+     }
+    ],
+    "open": [
+     {
+      "name": "32 warm connections",
+      "rate": 2720,
+      "seconds": 60,
+      "enc": {
+       "n": 163200,
+       "p50": 0.6308830003254116,
+       "p95": 1.8526590000838041,
+       "p99": 9.006370999850333,
+       "max": 97.2629639999941,
+       "mean": 1.1536780872614456
+      },
+      "dec": {
+       "n": 163200,
+       "p50": 0.4380580000579357,
+       "p95": 1.7360070003196597,
+       "p99": 7.175414999946952,
+       "max": 58.39609599998221,
+       "mean": 0.7348135554656962
+      },
+      "pairFromSchedule": {
+       "n": 163200,
+       "p50": 0.8625585292465985,
+       "p95": 3.1245132936164737,
+       "p99": 21.49031558819115,
+       "max": 115.88344752928242,
+       "mean": 1.6812166284767662
+      },
+      "pairs": 163200,
+      "pairsPerS": 2712.231490591441,
+      "kmeCpuPct": 63.185687054097166,
+      "kmeCpuMsPerPair": 0.2329656862745098,
+      "errors": {},
+      "mismatch": 0,
+      "rssMbStart": 255.96484375,
+      "rssMbEnd": 325.97265625
+     },
+     {
+      "name": "8 warm, up to 128 opened on demand",
+      "rate": 2720,
+      "seconds": 20,
+      "enc": {
+       "n": 54400,
+       "p50": 0.6434090002439916,
+       "p95": 3.0587500003166497,
+       "p99": 19.219039000105113,
+       "max": 177.99564399989322,
+       "mean": 1.4282302941907599
+      },
+      "dec": {
+       "n": 54400,
+       "p50": 0.45968700014054775,
+       "p95": 2.8161550001241267,
+       "p99": 17.282314999960363,
+       "max": 193.30467500025406,
+       "mean": 1.1703265130160179
+      },
+      "pairFromSchedule": {
+       "n": 54400,
+       "p50": 0.9001094703562558,
+       "p95": 5.0515372939407825,
+       "p99": 97.98636470595375,
+       "max": 304.38251629378647,
+       "mean": 3.7917813848181687
+      },
+      "pairs": 54400,
+      "pairsPerS": 2713.4286575505316,
+      "kmeCpuPct": 65.34175627557347,
+      "kmeCpuMsPerPair": 0.24080882352941177,
+      "errors": {},
+      "mismatch": 0,
+      "rssMbStart": 123.10546875,
+      "rssMbEnd": 202.5390625
+     },
+     {
+      "name": "32 warm connections, low rate",
+      "rate": 1000,
+      "seconds": 20,
+      "enc": {
+       "n": 20000,
+       "p50": 0.5293279998004436,
+       "p95": 0.8431229996494949,
+       "p99": 1.2646360001526773,
+       "max": 9.786249000113457,
+       "mean": 0.5615524662998971
+      },
+      "dec": {
+       "n": 20000,
+       "p50": 0.31503199972212315,
+       "p95": 0.7097150003537536,
+       "p99": 1.1156860003247857,
+       "max": 10.570929999928921,
+       "mean": 0.3826541281997226
+      },
+      "pairFromSchedule": {
+       "n": 20000,
+       "p50": 0.5006589996628463,
+       "p95": 1.43995299981907,
+       "p99": 2.0736419996246696,
+       "max": 19.113910999614745,
+       "mean": 0.5992829494520323
+      },
+      "pairs": 20000,
+      "pairsPerS": 998.9105950973718,
+      "kmeCpuPct": 40.35598804193382,
+      "kmeCpuMsPerPair": 0.404,
+      "errors": {},
+      "mismatch": 0,
+      "rssMbStart": 85.31640625,
+      "rssMbEnd": 125.1484375
+     }
+    ]
+   }
+  },
+  "scenarios": {
+   "measuredAt": "2026-12-28T23:08:55.707Z",
+   "seconds": 57.9,
+   "data": {
+    "exitCode": 0,
+    "rows": [
+     {
+      "id": "S1",
+      "title": "Planlı rotasyon, İPTAL OLMADAN (kesintisiz geçiş penceresi)",
+      "verdict": "PASS",
+      "detail": {
+       "baseline_eski_sertifika": "KABUL (katman=http, HTTP 200, 44ms) — \"HTTP 200\"",
+       "rotasyon_sonrasi_eski_sertifika_kopyasi": "KABUL (katman=http, HTTP 200, 11ms) — \"HTTP 200\"",
+       "rotasyon_sonrasi_yeni_sertifika": "KABUL (katman=http, HTTP 200, 20ms) — \"HTTP 200\"",
+       "yeni_sertifika_kabul_suresi_ms": 20
+      }
+     },
+     {
+      "id": "S2",
+      "title": "Planlı rotasyon, --revoke-old İLE (sızdırılmış anahtar senaryosu)",
+      "verdict": "PASS",
+      "detail": {
+       "baseline_eski_sertifika": "KABUL (katman=http, HTTP 200, 21ms) — \"HTTP 200\"",
+       "rotate_komutunun_calisma_suresi_ms": 2350,
+       "eski_sertifika_reddedilene_kadar_gecen_sure_ms": 11,
+       "eski_sertifika_reddinin_katmani": "TLS/CRL (bağlantı seviyesi — HTTP yanıtı hiç alınamadı)",
+       "eski_sertifika_son_hata_mesaji": "socket hang up",
+       "yeni_sertifikanin_kabul_edilene_kadar_gecen_sure_ms": 2214,
+       "yeni_sertifika_kabul_suresi_ms": 2214,
+       "yeni_sertifika_3sn_ust_sinirini_asti_mi": false
+      }
+     },
+     {
+      "id": "S3",
+      "title": "Acil iptal, ROTASYON OLMADAN (\"önce kilitle\" senaryosu)",
+      "verdict": "PASS",
+      "detail": {
+       "baseline": "KABUL (katman=http, HTTP 200, 21ms) — \"HTTP 200\"",
+       "revoke_komutunun_calisma_suresi_ms": 59,
+       "reddedilene_kadar_gecen_sure_ms": 945,
+       "reddin_katmani": "TLS/CRL (bağlantı seviyesi)",
+       "son_hata_mesaji": "socket hang up"
+      }
+     },
+     {
+      "id": "S4",
+      "title": "OCSP yanıtlayıcısı ÇÖKER (fail-closed doğrulaması + kurtarma davranışı)",
+      "verdict": "PASS",
+      "detail": {
+       "baseline_A_ocsp_ayaktayken": "KABUL (katman=http, HTTP 200, 22ms) — \"HTTP 200\"",
+       "kesinti_sirasinda_B_hic_sorgulanmamis_kimlik": "RED (katman=http, HTTP 401, 3334ms) — \"OCSP yanıtlayıcıya ulaşılamadı/anlaşılamadı (fail-CLOSED — İKAZ: yanıtlayıcı çökerse istekler REDDEDİLİR; 2000 ms sonra yeniden sorulur): Command failed: openssl ocsp -issuer /tmp/cert-scenarios-5bZH25/pki/ca-cert.pem -cert /tmp/ocsp-DnaKL4/peer.pem -url http://localhost:8988 -CAfile /tmp/cert-scenarios-5bZH25/pki/ca-cert.pem -timeout 3\nError querying OCSP responder\n40D7A8ECE67F0000:error:10000093:BIO routines:BIO_do_connect_retry:connect timeout:../crypto/bio/bio_lib.c:968:\n\"",
+       "ocsp_yanitlayici_toparlanma_suresi_ms": 113,
+       "toparlanma_sonrasi_TAZE_kimlik_C": "KABUL (katman=http, HTTP 200, 21ms) — \"HTTP 200\"",
+       "toparlanma_sonrasi_AYNI_kimlik_B": "RED (katman=http, HTTP 401, 10ms) — \"OCSP yanıtlayıcıya ulaşılamadı/anlaşılamadı (fail-CLOSED — İKAZ: yanıtlayıcı çökerse istekler REDDEDİLİR; 2000 ms sonra yeniden sorulur): Command failed: openssl ocsp -issuer /tmp/cert-scenarios-5bZH25/pki/ca-cert.pem -cert /tmp/ocsp-DnaKL4/peer.pem -url http://localhost:8988 -CAfile /tmp/cert-scenarios-5bZH25/pki/ca-cert.pem -timeout 3\nError querying OCSP responder\n40D7A8ECE67F0000:error:10000093:BIO routines:BIO_do_connect_retry:connect timeout:../crypto/bio/bio_lib.c:968:\n\"",
+       "B_reddinden_sonra_gecen_ms": 146,
+       "B_belirsiz_ttl_sonrasi": "KABUL (katman=http, HTTP 200, 22ms) — \"HTTP 200\"",
+       "B_belirsiz_ttl_sonrasi_gecen_ms": 2324
+      }
+     },
+     {
+      "id": "S5",
+      "title": "KALICI (keep-alive) mTLS bağlantısı AÇIKKEN sertifika iptal edilirse",
+      "verdict": "PASS",
+      "detail": {
+       "ilk_istek_ok_mu": true,
+       "ilk_istek_yerel_port": 34352,
+       "iptal_sonrasi_reddedilene_kadar_gecen_sure_ms": 30241,
+       "iptal_sonrasi_reddin_katmani": "HTTP 401 (soket hâlâ açık, uygulama katmanı reddetti)",
+       "iptal_sonrasi_son_hata_mesaji": "OCSP: sertifika İPTAL EDİLMİŞ",
+       "tek_onbellek_dongusunden_fazla_surdu_mu": false
+      }
+     },
+     {
+      "id": "S6",
+      "title": "HİÇ iptal edilmemiş ama SÜRESİ DOLMUŞ sertifika (kısa-ömür güvencesi)",
+      "verdict": "PASS",
+      "detail": {
+       "sonuc": "RED (katman=connection, ECONNRESET, 10ms) — \"socket hang up\"",
+       "not": "İKAZ: bu red genellikle 'ECONNRESET/socket hang up' gibi OPAK bir hata olarak görünür — spesifik 'sertifika süresi dolmuş' metni istemciye YANSIMAZ (bkz. rapordaki operasyonel öneri)."
+      }
+     }
+    ]
+   }
+  }
+ },
+ "generatedAt": "2026-12-28T23:08:55.707Z"
+}

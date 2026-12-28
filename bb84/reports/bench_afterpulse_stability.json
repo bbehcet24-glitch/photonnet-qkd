@@ -1,0 +1,358 @@
+{
+ "generatedAt": "2026-12-28T23:12:10.174Z",
+ "coreSha256": "02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "seconds": 61.422,
+ "checks": [
+  {
+   "name": "S1 Toplam olay sayısı darbe sayısını hiç aşmıyor; sayaçlar olay listesiyle aynı (P = 0,5, doygun kanal dahil)",
+   "ok": true,
+   "detail": "single-photon η 0.05: en çok 9.0 %; single-photon η 1: en çok 100.0 %; decoy η 0.05: en çok 2.7 %; decoy η 1: en çok 39.7 %"
+  },
+  {
+   "name": "S2 Aynı tohum 5 ayrı süreçte aynı SHA-256",
+   "ok": true,
+   "detail": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "name": "S3 Aynı SHA-256 öteki Node sürümlerinde",
+   "ok": true,
+   "detail": "v18.20.8: aynı, v20.20.2: aynı, v24.24.0: aynı"
+  },
+  {
+   "name": "S4 200 örneklemede kalıcı yığın büyümesi yok (< 2 MB)",
+   "ok": true,
+   "detail": "6.9 → 5.9 → 5.9 → 5.9 → 6.0 → 6.0 → 6.0 → 6.0 MB"
+  },
+  {
+   "name": "S5 Belleğe sığmayacak istek baştan, bir sınırla reddediliyor (çökme ya da bellek tükendikten sonra hata yok)",
+   "ok": false,
+   "detail": "single-photon/off 1e+8: ok; single-photon/off 1e+9: refused by a limit; single-photon/off 1e+10: failed after allocating; single-photon/off 1e+12: failed after allocating; single-photon/chain 1e+8: ok; single-photon/chain 1e+9: refused by a limit; single-photon/chain 1e+10: failed after allocating; single-photon/chain 1e+12: failed after allocating; decoy/off 1e+8: ok; decoy/off 1e+9: ok; decoy/off 1e+10: crash: out of memory; decoy/off 1e+12: failed after allocating; decoy/chain 1e+8: ok; decoy/chain 1e+9: ok; decoy/chain 1e+10: crash: out of memory; decoy/chain 1e+12: failed after allocating"
+  }
+ ],
+ "passed": 4,
+ "total": 5,
+ "cost": [
+  {
+   "path": "single-photon",
+   "model": "off",
+   "P": 0,
+   "events": 881057,
+   "usPerEvent": 0.27642025430817757,
+   "bytesPerEvent": 133.86684402938744,
+   "rssMb": 157.1640625
+  },
+  {
+   "path": "single-photon",
+   "model": "mean",
+   "P": 0.05,
+   "events": 922941,
+   "usPerEvent": 0.2732709891531528,
+   "bytesPerEvent": 128.20456345530212,
+   "rssMb": 157.52734375
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "P": 0.05,
+   "events": 927770,
+   "usPerEvent": 0.3473037498517952,
+   "bytesPerEvent": 154.4813218793451,
+   "rssMb": 181.3359375
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "P": 0.25,
+   "events": 1175151,
+   "usPerEvent": 0.30192034895941033,
+   "bytesPerEvent": 131.0063608846863,
+   "rssMb": 191.453125
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "P": 0.5,
+   "events": 1762676,
+   "usPerEvent": 0.313347433107389,
+   "bytesPerEvent": 108.96479670682531,
+   "rssMb": 227.859375
+  },
+  {
+   "path": "decoy",
+   "model": "off",
+   "P": 0,
+   "events": 888390,
+   "usPerEvent": 0.3585125901912448,
+   "bytesPerEvent": 184.6632582536949,
+   "rssMb": 201.09375
+  },
+  {
+   "path": "decoy",
+   "model": "mean",
+   "P": 0.05,
+   "events": 933236,
+   "usPerEvent": 0.337970245468456,
+   "bytesPerEvent": 176.5311411047152,
+   "rssMb": 201.859375
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "P": 0.05,
+   "events": 935656,
+   "usPerEvent": 0.4979383448617868,
+   "bytesPerEvent": 267.62492197987297,
+   "rssMb": 283.515625
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "P": 0.25,
+   "events": 1185045,
+   "usPerEvent": 0.4148019695454603,
+   "bytesPerEvent": 213.2984452067221,
+   "rssMb": 285.765625
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "P": 0.5,
+   "events": 1776355,
+   "usPerEvent": 0.3824573353862263,
+   "bytesPerEvent": 223.4248897320637,
+   "rssMb": 423.1875
+  }
+ ],
+ "bound": [
+  {
+   "path": "single-photon",
+   "eta": 0.05,
+   "P": 0.5,
+   "n": 20000,
+   "seeds": 100,
+   "worst": 0.09005,
+   "over": 0,
+   "clicks": 159364
+  },
+  {
+   "path": "single-photon",
+   "eta": 1,
+   "P": 0.5,
+   "n": 20000,
+   "seeds": 100,
+   "worst": 1,
+   "over": 0,
+   "clicks": 2000000
+  },
+  {
+   "path": "decoy",
+   "eta": 0.05,
+   "P": 0.5,
+   "n": 20000,
+   "seeds": 100,
+   "worst": 0.02685,
+   "over": 0,
+   "clicks": 43741
+  },
+  {
+   "path": "decoy",
+   "eta": 1,
+   "P": 0.5,
+   "n": 20000,
+   "seeds": 100,
+   "worst": 0.39665,
+   "over": 0,
+   "clicks": 754039
+  }
+ ],
+ "big": [
+  {
+   "path": "single-photon",
+   "model": "off",
+   "nPulses": 100000000,
+   "result": "ok",
+   "events": 4002060,
+   "ms": 922,
+   "rssMb": 396.7265625
+  },
+  {
+   "path": "single-photon",
+   "model": "off",
+   "nPulses": 1000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "bb84Reconcile: bitCount 40006926 > üst sınır 16777216",
+   "rssMb": 859.77734375
+  },
+  {
+   "path": "single-photon",
+   "model": "off",
+   "nPulses": 10000000000,
+   "result": "failed after allocating",
+   "error": "RangeError",
+   "message": "Invalid array length",
+   "rssMb": 1868.453125
+  },
+  {
+   "path": "single-photon",
+   "model": "off",
+   "nPulses": 1000000000000,
+   "result": "failed after allocating",
+   "error": "RangeError",
+   "message": "Invalid array length",
+   "rssMb": 1868.6328125
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "nPulses": 100000000,
+   "result": "ok",
+   "events": 5336054,
+   "ms": 1610,
+   "rssMb": 572.28125
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "nPulses": 1000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "bb84Reconcile: bitCount 53345963 > üst sınır 16777216",
+   "rssMb": 1598.5703125
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "nPulses": 10000000000,
+   "result": "failed after allocating",
+   "error": "RangeError",
+   "message": "Invalid array length",
+   "rssMb": 1868.6796875
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "nPulses": 1000000000000,
+   "result": "failed after allocating",
+   "error": "RangeError",
+   "message": "Invalid array length",
+   "rssMb": 1868.54296875
+  },
+  {
+   "path": "decoy",
+   "model": "off",
+   "nPulses": 100000000,
+   "result": "ok",
+   "events": 1111164,
+   "ms": 345,
+   "rssMb": 229.1875
+  },
+  {
+   "path": "decoy",
+   "model": "off",
+   "nPulses": 1000000000,
+   "result": "ok",
+   "events": 11102903,
+   "ms": 4183,
+   "rssMb": 1745.796875
+  },
+  {
+   "path": "decoy",
+   "model": "off",
+   "nPulses": 10000000000,
+   "result": "crash: out of memory",
+   "stderr": "pt/node22/bin/node]\n 8: 0x4ab9540  [/opt/node22/bin/node]\n 9: 0x5e02b53 v8::internal::Runtime_GrowArrayElements(int, unsigned long*, v8::internal::Isolate*) [/opt/node22/bin/node]\n10: 0x7f725bfd3676 \n"
+  },
+  {
+   "path": "decoy",
+   "model": "off",
+   "nPulses": 1000000000000,
+   "result": "failed after allocating",
+   "error": "RangeError",
+   "message": "Invalid array length",
+   "rssMb": 2347.2734375
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "nPulses": 100000000,
+   "result": "ok",
+   "events": 1481336,
+   "ms": 683,
+   "rssMb": 298.52734375
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "nPulses": 1000000000,
+   "result": "ok",
+   "events": 14804433,
+   "ms": 7544,
+   "rssMb": 1832.3515625
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "nPulses": 10000000000,
+   "result": "crash: out of memory",
+   "stderr": "pt/node22/bin/node]\n 8: 0x4ab9540  [/opt/node22/bin/node]\n 9: 0x5e02b53 v8::internal::Runtime_GrowArrayElements(int, unsigned long*, v8::internal::Isolate*) [/opt/node22/bin/node]\n10: 0x7fd11bfd3676 \n"
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "nPulses": 1000000000000,
+   "result": "failed after allocating",
+   "error": "RangeError",
+   "message": "Invalid array length",
+   "rssMb": 2347.77734375
+  }
+ ],
+ "digest": [
+  {
+   "node": "v22.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v22.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v22.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v22.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v22.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v18.20.8",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v20.20.2",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v24.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  }
+ ],
+ "soak": {
+  "heapMb": [
+   6.9207763671875,
+   5.936515808105469,
+   5.9389190673828125,
+   5.938819885253906,
+   5.961570739746094,
+   5.960182189941406,
+   5.9617767333984375,
+   5.961967468261719
+  ],
+  "rssMb": 189.87109375
+ }
+}
