@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T14:59:30.368Z",
+  "generatedAt": "2026-12-28T22:34:30.365Z",
   "checks": [
     {
       "name": "T1 (K1) Turlar bağımsız: 3 turun hata konumları en çok %25 örtüşüyor (v3 yolu aynı koşulda birebir tekrar ediyor)",
@@ -34,7 +34,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "b2b450d22505eac6…"
+      "detail": "02ca6caca4419fab…"
     }
   ],
   "demo": {

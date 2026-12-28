@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T15:03:53.201Z",
+  "generatedAt": "2026-12-28T22:37:52.568Z",
   "checks": [
     {
       "name": "(A) FİZİK ANAHTAR HIZLARI: link hızı mesafeyle düşüyor (fiber geçirgenliği, L1)",
@@ -29,7 +29,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 b2b450d22505eac6… — fizik L1 motorundan (fiberTransmittance), çekirdek sabit"
+      "detail": "SHA-256 02ca6caca4419fab… — fizik L1 motorundan (fiberTransmittance), çekirdek sabit"
     }
   ],
   "topology": {
@@ -372,7 +372,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "b2b450d22505eac6"
+    "sha256": "02ca6caca4419fab"
   },
   "allChecksPassed": true
 }

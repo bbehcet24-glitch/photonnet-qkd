@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T15:07:43.792Z",
+  "generatedAt": "2026-12-28T22:40:41.510Z",
   "checks": [
     {
       "name": "(A) LANDAUER TABANI BAĞLAYICI DEĞİL: gerçek dağılım ondan ~10 kat büyük",
@@ -34,7 +34,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 b2b450d22505eac6… öncesi = sonrası — tatbikat çekirdeği yalnızca çağırdı"
+      "detail": "SHA-256 02ca6caca4419fab… öncesi = sonrası — tatbikat çekirdeği yalnızca çağırdı"
     }
   ],
   "engine": {
@@ -168,7 +168,7 @@
   "baselinePurity": 0.9094,
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "b2b450d22505eac6"
+    "sha256": "02ca6caca4419fab"
   },
   "params": {
     "kB": 1.380649e-23,

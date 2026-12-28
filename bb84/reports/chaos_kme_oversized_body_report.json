@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-27T15:06:03.138Z",
+  "generatedAt": "2026-12-28T22:39:22.088Z",
   "targetFile": "bb84/etsi014_kme_server.js (çekirdek DEĞİL — bkz. not)",
   "findings": [],
   "memoryTrend": {
-    "rssBeforeKb": 46500,
-    "rssAfterKb": 95536,
+    "rssBeforeKb": 46440,
+    "rssAfterKb": 95684,
     "requests": 600,
-    "deltaKb": 49036,
-    "deltaPerRequestKb": 81.73
+    "deltaKb": 49244,
+    "deltaPerRequestKb": 82.07
   },
   "overallPass": true
 }

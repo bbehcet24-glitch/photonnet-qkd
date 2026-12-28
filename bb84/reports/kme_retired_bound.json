@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T15:07:35.450Z",
+  "generatedAt": "2026-12-28T22:40:34.679Z",
   "checks": [
     {
       "name": "R1 Ömür penceresi: 5000 teslimin izi ömür + 60 s dolunca siliniyor (59 s önce değil); aynı dosya yeniden gelince hiçbiri teslim edilmiyor (içe aktarmada ömrü dolmuş)",
@@ -32,15 +32,15 @@
       "retiredMax": null,
       "retired": 200000,
       "evicted": 0,
-      "heapMB": 22.730144
+      "heapMB": 22.730192
     },
     "capped": {
       "retiredMax": 10000,
       "retired": 10000,
       "evicted": 190000,
-      "heapMB": 2.308536
+      "heapMB": 2.308288
     },
-    "bytesPerId": 107.48214736842105
+    "bytesPerId": 107.48370526315787
   },
   "passed": 5,
   "total": 5
