@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T09:19:16.551Z",
+  "generatedAt": "2026-12-27T14:59:46.810Z",
   "checks": [
     {
       "name": "T1 Yeni seçenekler verilmezse v5.8 ile bit bit aynı (link() ızgarası, uydu + fiber hibrit oturum)",
@@ -29,7 +29,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "28e9fe0fcb038035…"
+      "detail": "b2b450d22505eac6…"
     }
   ],
   "passed": 6,

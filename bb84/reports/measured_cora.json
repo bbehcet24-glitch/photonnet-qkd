@@ -1,0 +1,360 @@
+{
+  "generatedAt": "2026-12-28T22:05:19.913Z",
+  "source": "doi:10.34810/data190",
+  "checks": [
+    {
+      "name": "C1 26 dosyanın hepsi okunuyor (> 100 satır)",
+      "ok": true,
+      "detail": "23 ışıklı + 3 karanlık koşu"
+    },
+    {
+      "name": "C2 Ham dosyaların özeti kayıtlı",
+      "ok": true,
+      "detail": "2c6221ea9fb043584f540c212a7aa398d7c532ba12dfba895420b7074276ec07"
+    },
+    {
+      "name": "C3 Kalibrasyon noktası modelden aynen geri geliyor (46 dB)",
+      "ok": true,
+      "detail": "e_d 3.16 %"
+    }
+  ],
+  "passed": 3,
+  "total": 3,
+  "verdicts": [
+    {
+      "id": "M1",
+      "claim": "QBER at 49 and 52 dB predicted from the 46 dB run and the dark counts (blind)",
+      "verdict": "HOLDS",
+      "ev": "49 dB: model 5.85 %, measured 5.76 % ± 0.06 %; 52 dB: model 8.31 %, measured 8.17 % ± 0.08 %"
+    },
+    {
+      "id": "M2",
+      "claim": "Count rate falls by the nominal attenuation, 10^(−dB/10)",
+      "verdict": "FAILS",
+      "ev": "measured − nominal: -0.08, -0.21, -0.07, -0.26, -0.09, -0.34 dB"
+    },
+    {
+      "id": "M3",
+      "claim": "Default fiber model gives the measured extra loss from 15 to 25 km",
+      "verdict": "HOLDS",
+      "ev": "measured 2.29 dB (0.229 dB/km), model 2.02 dB"
+    },
+    {
+      "id": "M4",
+      "claim": "States of the other bases measured in H/V split 50:50 (basis-mismatch rule), within 5 points",
+      "verdict": "HOLDS",
+      "ev": "A 52.8 %, D 51.2 %, L 49.4 %, R 47.6 %"
+    },
+    {
+      "id": "M5",
+      "claim": "Detections are Poisson, as the core samples them (Fano 0.9–1.1)",
+      "verdict": "FAILS",
+      "ev": "median Fano 1.40 over 23 runs, largest 1.67 (6-BS_v_pol_52db); median lag-1 correlation 0.03"
+    },
+    {
+      "id": "M6",
+      "claim": "Post-processing on real clicks: every accepted block ends in identical keys, the true key error lies below Q + μ, and the wrong-basis run is refused",
+      "verdict": "HOLDS",
+      "ev": "H, 46 dB: OK ℓ 44980; H, 49 dB: OK ℓ 25861; H, 52 dB: NO_KEY; H + V (MPC), 46 dB: NO_KEY; D (wrong basis): QBER_LIMIT"
+    },
+    {
+      "id": "M7",
+      "claim": "The leakage the core estimates before error correction matches Cascade on real errors within 5 %",
+      "verdict": "HOLDS",
+      "ev": "estimate vs measured leakage -1.9 %, 0.3 %; measured f_EC 1.30, 1.33. Core v6.1 assumed f_EC 1.16 and failed this (-12.2 %, -12.1 %); v6.2 was changed because of it, so this is a regression check, not a blind test"
+    },
+    {
+      "id": "M8",
+      "claim": "Q + μ covers the key error on real, drifting data at the stated confidence (ε = 5 %, random test subset)",
+      "verdict": "HOLDS",
+      "ev": "violations 0.00 % of 1960 draws; testing only the first 20 % of each block instead: 0.00 % of 98"
+    }
+  ],
+  "m1": [
+    {
+      "dB": 49,
+      "measured": 0.05760095335005687,
+      "se": 0.0005876485834641955,
+      "model": 0.058519194503362494,
+      "noDark": 0.03158502596472922,
+      "countsMeasured": 1170.528662420382,
+      "countsModel": 1148.6927291878194
+    },
+    {
+      "dB": 52,
+      "measured": 0.08166427088324549,
+      "se": 0.0007630514226634176,
+      "model": 0.08306789641112812,
+      "noDark": 0.03158502596472922,
+      "countsMeasured": 628.1939799331104,
+      "countsModel": 600.9418930112104
+    }
+  ],
+  "m2": [
+    {
+      "run": "3-PBS",
+      "dB": 49,
+      "measuredDb": 2.917115902419243,
+      "nominalDb": 3
+    },
+    {
+      "run": "3-PBS",
+      "dB": 52,
+      "measuredDb": 5.791632271544786,
+      "nominalDb": 6
+    },
+    {
+      "run": "6-BS_h_pol",
+      "dB": 49,
+      "measuredDb": 2.933372786826842,
+      "nominalDb": 3
+    },
+    {
+      "run": "6-BS_h_pol",
+      "dB": 52,
+      "measuredDb": 5.735351756877096,
+      "nominalDb": 6
+    },
+    {
+      "run": "6-BS_v_pol",
+      "dB": 49,
+      "measuredDb": 2.913369888276946,
+      "nominalDb": 3
+    },
+    {
+      "run": "6-BS_v_pol",
+      "dB": 52,
+      "measuredDb": 5.661061430951195,
+      "nominalDb": 6
+    }
+  ],
+  "m3": [
+    {
+      "a": 15,
+      "b": 20,
+      "measured": 1.2015492773179326,
+      "model": 1.0100330598038807,
+      "g652": 1
+    },
+    {
+      "a": 20,
+      "b": 25,
+      "measured": 1.088851456899921,
+      "model": 1.0100562918334242,
+      "g652": 1
+    },
+    {
+      "a": 15,
+      "b": 25,
+      "measured": 2.290400734217854,
+      "model": 2.0200893516373046,
+      "g652": 2
+    }
+  ],
+  "m4": [
+    {
+      "s": "A",
+      "share": 0.5278297109688748
+    },
+    {
+      "s": "D",
+      "share": 0.5119242423241891
+    },
+    {
+      "s": "L",
+      "share": 0.4938662322162801
+    },
+    {
+      "s": "R",
+      "share": 0.47625550290975166
+    }
+  ],
+  "m5": [
+    {
+      "f": "2-SPE_46db",
+      "fano": 0.9903646256363793,
+      "lag1": 0.01839966132577159
+    },
+    {
+      "f": "3-PBS_46db",
+      "fano": 0.967842391000682,
+      "lag1": 0.05078467341732335
+    },
+    {
+      "f": "3-PBS_49db",
+      "fano": 1.459421505719593,
+      "lag1": 0.024000746670966713
+    },
+    {
+      "f": "3-PBS_52db",
+      "fano": 1.2976303718877584,
+      "lag1": 0.0035263693626379315
+    },
+    {
+      "f": "4-MPC_a",
+      "fano": 1.4307832480754727,
+      "lag1": -0.01836394704666433
+    },
+    {
+      "f": "4-MPC_d",
+      "fano": 1.420232641896702,
+      "lag1": 0.02883109676675909
+    },
+    {
+      "f": "4-MPC_h",
+      "fano": 1.1358090077464071,
+      "lag1": 0.044452261571841525
+    },
+    {
+      "f": "4-MPC_l",
+      "fano": 1.5012023101377698,
+      "lag1": -0.04065490127312429
+    },
+    {
+      "f": "4-MPC_r",
+      "fano": 1.530986663558199,
+      "lag1": 0.06989089673925639
+    },
+    {
+      "f": "4-MPC_v",
+      "fano": 1.072497123114591,
+      "lag1": -0.00004645821167311395
+    },
+    {
+      "f": "5-SMF_1",
+      "fano": 1.2011787216159289,
+      "lag1": 0.0680416641953819
+    },
+    {
+      "f": "5-SMF_15km",
+      "fano": 1.2335333482940047,
+      "lag1": -0.03973746289830936
+    },
+    {
+      "f": "5-SMF_2",
+      "fano": 1.202340903083919,
+      "lag1": 0.006852071800978165
+    },
+    {
+      "f": "5-SMF_20km",
+      "fano": 1.340491398710194,
+      "lag1": 0.07691582316960453
+    },
+    {
+      "f": "5-SMF_25km",
+      "fano": 1.3035059904271782,
+      "lag1": 0.012133211461100196
+    },
+    {
+      "f": "5-SMF_3",
+      "fano": 1.4047378178810683,
+      "lag1": 0.0618375445637405
+    },
+    {
+      "f": "5-SMF_4",
+      "fano": 1.3951481444414102,
+      "lag1": -0.08421062337627974
+    },
+    {
+      "f": "6-BS_h_pol_46db",
+      "fano": 1.4199555516276088,
+      "lag1": 0.0008721109305987873
+    },
+    {
+      "f": "6-BS_h_pol_49db",
+      "fano": 1.4101172816530598,
+      "lag1": 0.027214951042952032
+    },
+    {
+      "f": "6-BS_h_pol_52db",
+      "fano": 1.5344017258722726,
+      "lag1": 0.08575930628461242
+    },
+    {
+      "f": "6-BS_v_pol_46db",
+      "fano": 1.2243922329003118,
+      "lag1": 0.09322689748426001
+    },
+    {
+      "f": "6-BS_v_pol_49db",
+      "fano": 1.6220974529751897,
+      "lag1": 0.040621327300534395
+    },
+    {
+      "f": "6-BS_v_pol_52db",
+      "fano": 1.6727218726082527,
+      "lag1": 0.10345433680610609
+    }
+  ],
+  "m6": [
+    {
+      "label": "H, 46 dB",
+      "N": 200000,
+      "trueKeyError": 0.04556303837118246,
+      "code": "OK",
+      "qTest": 0.04450773993808049,
+      "mu": 0.026731387257109676,
+      "n": 159625,
+      "leakEC": 55383,
+      "ell": 44980,
+      "fEC": 1.2982907001630275,
+      "keyOk": true,
+      "reason": ""
+    },
+    {
+      "label": "H, 49 dB",
+      "N": 200000,
+      "trueKeyError": 0.05732770464366897,
+      "code": "OK",
+      "qTest": 0.05766529547506773,
+      "mu": 0.026858205970752322,
+      "n": 160132,
+      "leakEC": 67233,
+      "ell": 25861,
+      "fEC": 1.3255484078917121,
+      "keyOk": true,
+      "reason": ""
+    },
+    {
+      "label": "H, 52 dB",
+      "N": 187830,
+      "trueKeyError": 0.0817720946323549,
+      "code": "NO_KEY",
+      "qTest": 0.08123234369170088,
+      "n": 150308,
+      "ell": 0,
+      "fEC": null,
+      "keyOk": null,
+      "reason": "ön kestirim ℓ=0 (n=150308, k=37522, QBER_test %8.12)"
+    },
+    {
+      "label": "H + V (MPC), 46 dB",
+      "N": 200000,
+      "trueKeyError": 0.07922091722245489,
+      "code": "NO_KEY",
+      "qTest": 0.08006597196191619,
+      "n": 159983,
+      "ell": 0,
+      "fEC": null,
+      "keyOk": null,
+      "reason": "ön kestirim ℓ=0 (n=159983, k=40017, QBER_test %8.01)"
+    },
+    {
+      "label": "D (wrong basis)",
+      "N": 200000,
+      "trueKeyError": 0.4933499765954127,
+      "code": "QBER_LIMIT",
+      "qTest": 0.4919421747328724,
+      "ell": 0,
+      "fEC": null,
+      "keyOk": null,
+      "reason": "QBER_test %49.19 ≥ %11 (k=39775) — dinleme ya da aşırı gürültü"
+    }
+  ],
+  "m8": {
+    "eps": 0.05,
+    "nBlocks": 98,
+    "random": 0,
+    "head": 0
+  }
+}

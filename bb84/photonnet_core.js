@@ -98,7 +98,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v6.1";
+const PHOTONNET_CORE_VERSION = "v6.3";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -1126,6 +1126,8 @@ class QuantumKeyDistribution {
     // — verilmezse (mevcut TÜM eski çağrı yerleri) karanlık sayım/arka plan
     // gürültüsü HİÇ devreye girmez, eski davranış BİREBİR korunur.
     deriveSiftedKey(bits, totalKm, evesdrop, historicalRng, detectorCtx) {
+        if (detectorCtx && detectorCtx.deadTimeGates != null)
+            throw new TypeError("deriveSiftedKey: ölü zaman (deadTimeGates) yalnız olay kipinde (deriveSiftedKeyEvents) desteklenir"); // v6.3
         if (detectorCtx && (detectorCtx.gateWindowS != null || detectorCtx.gateInFraction != null))
             throw new TypeError("deriveSiftedKey: algılama kapısı (gateWindowS/gateInFraction) yalnız olay kipinde (deriveSiftedKeyEvents) desteklenir"); // v6.0
         const recon = this.reconcileBases(bits.length, historicalRng);
@@ -1286,6 +1288,22 @@ class QuantumKeyDistribution {
             throw new RangeError("QuantumKeyDistribution.gateTerms: gateInFraction > 0 olmalı");
         return { windowS, inGate };
     }
+    /**
+     * ÇEKİRDEK v6.3 — dedektör ölü zamanı (isteğe bağlı; detectorCtx alanları, yalnız olay kipinde; verilmezse v6.2).
+     * deadTimeGates: her tıklamadan sonra AYNI dedektörün kör kaldığı kapı sayısı d (ölü zaman × darbe hızı); deadTimeDetectorsPerBasis:
+     * bir bazın tıklamalarını eşit paylaşan dedektör sayısı (varsayılan 2). Uzamayan (non-paralyzable) ölü zaman: canlıyken kapı başına
+     * tıklama olasılığı p olan dedektörün yenileme çevrimi d + 1/p kapıdır, canlı oranı 1/(1 + p·d). SNSPD'nin kademeli toparlanması
+     * etkin ölü zaman ∫(1 − η(t)/η₀)dt ile yaklaşıklanır. Ortalama-alan: kayıp bağımsız seyreltmedir; tıklamalar arası korelasyon ve
+     * iki dedektörden yalnız biri körken doğan bit yanlılığı (bir yan kanal) MODELLENMEZ.
+     */
+    static deadTimeTerms(ctx) {
+        const c = ctx || {};
+        const gates = c.deadTimeGates == null ? 0 : _requireFiniteNumber("QuantumKeyDistribution.deadTimeTerms", "deadTimeGates", c.deadTimeGates, 0, 1e12);
+        const perBasis = c.deadTimeDetectorsPerBasis == null ? 2 : _requireFiniteNumber("QuantumKeyDistribution.deadTimeTerms", "deadTimeDetectorsPerBasis", c.deadTimeDetectorsPerBasis, 1, 1024);
+        return { gates, perBasis };
+    }
+    /** v6.3: ölü zamanlı dedektörün canlı kapı oranı. @param {number} p canlıyken kapı başına tıklama olasılığı @param {number} gates ölü kapı sayısı */
+    static deadTimeLiveFraction(p, gates) { return 1 / (1 + Math.max(0, p) * gates); }
     static noiseTerms(ctx) {
         const c = ctx || {};
         const pick = (k, def, hi) => (c[k] == null ? def : _requireFiniteNumber("QuantumKeyDistribution.noiseTerms", k, c[k], 0, hi));
@@ -1380,6 +1398,17 @@ class QuantumKeyDistribution {
             types[i] = types[j];
             types[j] = t;
         }
+        // v6.3: kör dedektöre düşen tıklama oluşmaz (baz duyurusundan ÖNCE düşer); bazlar 1/2 olduğundan her baz yükün yarısını taşır
+        const dt = QuantumKeyDistribution.deadTimeTerms(detectorCtx);
+        let deadTimeLost = 0;
+        if (dt.gates > 0) {
+            const p = pArrive * (1 - missP) + gatedP, live = QuantumKeyDistribution.deadTimeLiveFraction(p * (1 + nz.afterpulseProb) / (2 * dt.perBasis), dt.gates);
+            const kept = types.filter(() => rng() < live);
+            deadTimeLost = types.length - kept.length;
+            types.length = 0;
+            for (const t of kept)
+                types.push(t);
+        }
         const recon = this.reconcileBases(types.length);
         const aBits = _requireBits("deriveSiftedKeyEvents.entropyBits", entropyBits(types.length));
         const aliceKeyBits = [], bobKeyBits = [];
@@ -1423,7 +1452,7 @@ class QuantumKeyDistribution {
         const qber = siftedKeyBits.length ? keyErrors / siftedKeyBits.length : 0;
         const lostCount = Math.max(0, Math.round(nPulses / 2) - siftedKeyBits.length); // tanı: elenmiş ama tıklamasız kapılar (yaklaşık)
         return { recon, siftedKeyBits, bobKeyBits, qber, eavesdropDetected: qber > 0.11, lostCount, detectedCount: siftedKeyBits.length,
-            eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, pArrive, nSig, nDark, nAp, nMissed } };
+            eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, pArrive, nSig, nDark, nAp, nMissed, ...(dt.gates > 0 ? { deadTimeLost } : {}) } };
     }
     /**
      * ÇEKİRDEK v5.6 — zayıf koherent kaynak + üç yoğunluklu decoy, olay düzeyinde. Darbe sınıfları çok terimli örneklenir;
@@ -1483,12 +1512,27 @@ class QuantumKeyDistribution {
             cls[j] = t;
         }
         const aliceBases = [], bobBases = [], matched = [];
-        for (let i = 0; i < types.length; i++) {
+        // v6.3: kör dedektöre düşen tıklama oluşmaz. Yük bazla orantılıdır (Z dedektörleri pZ payını alır); kayıp yoğunluk sınıfından
+        // bağımsızdır (dedektörün durumu önceki darbelere bağlıdır), bu yüzden decoy varsayımı korunur.
+        const dt = QuantumKeyDistribution.deadTimeTerms(detectorCtx);
+        const load = (pClickAvg + gatedP) * (1 + nz.afterpulseProb) / dt.perBasis;
+        const liveZ = QuantumKeyDistribution.deadTimeLiveFraction(load * source.pZ, dt.gates), liveX = QuantumKeyDistribution.deadTimeLiveFraction(load * (1 - source.pZ), dt.gates);
+        let deadTimeLost = 0, w = 0;
+        for (let i = 0, nEv = types.length; i < nEv; i++) {
             const ab = this.rng() < source.pZ ? "REC" : "DIAG", bb = this.rng() < source.pZ ? "REC" : "DIAG";
+            if (dt.gates > 0 && rng() >= (bb === "REC" ? liveZ : liveX)) {
+                deadTimeLost++;
+                continue;
+            }
+            types[w] = types[i];
+            cls[w] = cls[i];
+            w++;
             aliceBases.push(ab);
             bobBases.push(bb);
             matched.push(ab === bb);
         }
+        types.length = w;
+        cls.length = w;
         const recon = { aliceBases, bobBases, matched, matchRate: types.length ? matched.filter(Boolean).length / types.length : 0 };
         const aBits = _requireBits("deriveSiftedKeyEvents.entropyBits", entropyBits(types.length));
         const aliceKeyBits = [], bobKeyBits = [], siftedBasis = [], siftedClass = [];
@@ -1532,7 +1576,7 @@ class QuantumKeyDistribution {
         const qber = aliceKeyBits.length ? keyErrors / aliceKeyBits.length : 0;
         return { recon, siftedKeyBits: aliceKeyBits, bobKeyBits, siftedBasis, siftedClass, qber, eavesdropDetected: qber > 0.11,
             lostCount: Math.max(0, Math.round(nPulses * (source.pZ * source.pZ + (1 - source.pZ) * (1 - source.pZ))) - aliceKeyBits.length), // tanı (yaklaşık)
-            detectedCount: aliceKeyBits.length, eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, etaEff, perClass } };
+            detectedCount: aliceKeyBits.length, eveInducedErrors, darkClickCount, afterpulseClickCount, events: { nPulses, eta, etaEff, perClass, ...(dt.gates > 0 ? { deadTimeLost } : {}) } };
     }
     // ══════════════════════════════════════════════════════════
     // GÜVENİLİR-DÜĞÜM RÖLE ZİNCİRİ (Trusted-Node Relay Chain)
@@ -2110,6 +2154,7 @@ class SecureMessageSession {
      * @param p.opts.fiberDbPerKm tüm fiber atlamalarında zayıflama (dB/km); hopChannels[i] = {kind:"fiber", km, lossDb?, dbPerKm?}
      *   atlama bazında geçersiz kılar. Verilirse geçirgenlik tam 10^(−dB/10); varsayılan modelin saçılma/dekoherans ekleri uygulanmaz.
      * @param p.opts.misalignmentED · p.opts.timingErrorProb · p.opts.afterpulseProb gürültü terimleri (QuantumKeyDistribution.noiseTerms)
+     * @param p.opts.deadTimeS · p.opts.deadTimeDetectorsPerBasis v6.3: dedektör ölü zamanı (s) ve baz başına dedektör (QuantumKeyDistribution.deadTimeTerms); yalnız olay kipi
      * ÇEKİRDEK v5.6 (isteğe bağlı): p.opts.source = {kind:"decoy", mu:[μ1,μ2,μ3], p:[p1,p2,p3], pZ} — zayıf koherent kaynak, üç
      *   yoğunluk (μ1 > μ2 + μ3, μ2 > μ3 ≥ 0), eğik baz (Z anahtar, X test). Yalnız channelMode "event" ile. Anahtar uzunluğu
      *   Lim ve ark. 2014 sonlu-boyut sınırlarıyla (QKDSecurityProof.decoyBounds / decoyKeyLength); X bazının tamamı test.
@@ -2127,6 +2172,14 @@ class SecureMessageSession {
             this.noise.timingErrorProb = this.o.timingErrorProb;
         if (this.o.afterpulseProb)
             this.noise.afterpulseProb = this.o.afterpulseProb;
+        if (this.o.deadTimeS != null) { // v6.3
+            if (this.o.channelMode !== "event")
+                throw new TypeError('SecureMessageSession: opts.deadTimeS yalnız channelMode "event" ile kullanılabilir');
+            this.noise.deadTimeGates = _requireFiniteNumber("SecureMessageSession", "opts.deadTimeS", this.o.deadTimeS, 0, 1) * this.o.pulseRateHz;
+            if (this.o.deadTimeDetectorsPerBasis != null)
+                this.noise.deadTimeDetectorsPerBasis = this.o.deadTimeDetectorsPerBasis;
+            QuantumKeyDistribution.deadTimeTerms(this.noise);
+        }
         QuantumKeyDistribution.noiseTerms(this.noise); // aralık denetimi (fail-closed)
         this.source = SecureMessageSession._validateSource(this.o.source, this.o.channelMode);
         if (this.source)
@@ -2597,7 +2650,7 @@ class SecureMessageSession {
         // Eve'dedir. Toplamları ℓ'den düşülür; blok atılınca (yakınsamama) sıfırlanır. Uzlaşmış önek (h.corrB) yeniden uzlaştırılmaz:
         // Cascade yalnız yeni bitlerde koşar. QBER testi Bob'un HAM bitleriyle (h.B) yapılır, düzeltilmişlerle değil.
         const priorLeak = h.priorLeak;
-        const pre = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, realLeakEC: priorLeak + (n - h.corrB.length) * o.fEC * QKDSecurityProof.h2(Math.min(q, 0.5)) });
+        const pre = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, realLeakEC: priorLeak + QKDSecurityProof.expectedLeakEC(n - h.corrB.length, q, o.fEC) });
         // v5.2: değerlendirme sayısı (ε_PE birleşim sınırı) ve İLK değerlendirmenin QBER'i. Kabul edilen değerlendirmenin
         // QBER'i erken durdurma yüzünden aşağı yanlıdır (yüksek ölçülen atlama yeniden test edilir); ilk değerlendirme yansızdır.
         h.evals = (h.evals || 0) + 1;
@@ -2689,7 +2742,7 @@ class SecureMessageSession {
         const epsSec = (he.epsPE + he.epsPA) / o.maxPeEvaluations;
         const db = QKDSecurityProof.decoyBounds({ mu: src.mu, p: src.p, nZ, nX: h.xN.slice(), mX: h.xE.slice(), epsSec });
         const priorLeak = h.priorLeak; // v6.1: tutulan bitlerin önceki turlarda açıklanan pariteleri (bkz. _evaluateHop)
-        const pre = QKDSecurityProof.decoyKeyLength(db, priorLeak + o.fEC * (N - h.corrB.length) * QKDSecurityProof.h2(Math.min(q, 0.5)), epsSec, he.epsCor);
+        const pre = QKDSecurityProof.decoyKeyLength(db, priorLeak + QKDSecurityProof.expectedLeakEC(N - h.corrB.length, q, o.fEC), epsSec, he.epsCor);
         const decoy = { nZ, nX: h.xN.slice(), mX: h.xE.slice(), sZ0: db.sZ0, sZ1: db.sZ1, sX1: db.sX1, vX1: db.vX1, eX1: db.eX1, gamma: db.gamma, phiZ: db.phiZ, epsSec };
         h.lastCheck = { n: N, k, qTest: q, mu: db.gamma, qPhUpper: db.phiZ, ellEstimate: pre.ell, evals: h.evals, firstQ: h.first.qTest, firstK: h.first.k,
             decoy, ...this._warnBand(h, k, q) };
@@ -2816,11 +2869,13 @@ class SecureMessageSession {
 }
 SecureMessageSession.DEFAULTS = Object.freeze({
     roundPulses: 16384, maxPulses: 4194304, firstCheckSifted: 2048, testFraction: 0.2, minTestBits: 64,
-    theoreticalQberLimit: 0.11, epsPE: 1e-10, epsCor: 1e-15, epsPA: 1e-10, fEC: 1.16,
+    theoreticalQberLimit: 0.11, epsPE: 1e-10, epsCor: 1e-15, epsPA: 1e-10,
+    fEC: null, // v6.2: null = QKDSecurityProof.EC_LEAK_CURVE (ölçülmüş Cascade sızıntısı); sayı verilirse sabit f_EC · n · h₂(Q)
     pulseRateHz: SAT_PULSE_RATE_HZ, warnAlpha: 1e-3, epsSplitAcrossHops: true, maxPeEvaluations: 16,
     authPreSharedBits: 61 + 122 * 4, // v5.3: atlama başına önceden paylaşılmış kimlik doğrulama sırrı (r + 4 maske çifti)
     // v5.5 (isteğe bağlı; null/0 → v5.4 davranışı): kanal modu, fiber zayıflaması ve gürültü terimleri
     channelMode: "pulse", fiberDbPerKm: null, misalignmentED: null, timingErrorProb: 0, afterpulseProb: 0,
+    deadTimeS: null, deadTimeDetectorsPerBasis: null, // v6.3 (yalnız olay kipi): null = ölü zaman yok
     source: null, // v5.6: null = ideal tek-foton kaynağı; {kind:"decoy", mu:[μ1,μ2,μ3], p:[p1,p2,p3], pZ} (yalnız olay modunda)
 });
 /** v5.3: kimlik doğrulama transkriptine giren açık kanal mesaj türleri. */
@@ -3260,25 +3315,30 @@ class QKDSecurityProof {
             return 0.5;
         return Math.sqrt(((n + k) * (k + 1) * Math.log(1 / epsPE)) / (n * k * k));
     }
-    // Sonlu-anahtar güvenli anahtar UZUNLUĞU (ℓ, bit) — HAZIR bir μ
-    // (istatistiksel dalgalanma payı) alır. ℓ≤0 ise güvenli anahtar
-    // üretilemez (abort) — bu, QKD güvenlik literatüründe BEKLENEN ve
-    // NORMAL bir sonuçtur (özellikle küçük n veya yüksek QBER'de). Hem
-    // secureKeyLength (n=k, tek-parametreli μ) hem de KeyPoolBuffer'ın
-    // gerçek n/k ayrımlı (statisticalFluctuation2) çağrıları bu ORTAK
-    // çekirdeği kullanır — ℓ formülü TEK YERDE, tekrarsız.
+    static expectedLeakEC(n, qBit, fEC = null) {
+        const q = Math.min(Math.max(qBit, 0), 0.5);
+        if (fEC != null)
+            return n * fEC * this.h2(q);
+        const c = this.EC_LEAK_CURVE, last = c[c.length - 1];
+        if (q >= last[0])
+            return n * last[1] / this.h2(last[0]) * this.h2(q);
+        let i = 1;
+        while (c[i][0] <= q)
+            i++;
+        const [q0, l0] = c[i - 1], [q1, l1] = c[i];
+        return n * (l0 + (l1 - l0) * (q - q0) / (q1 - q0));
+    }
     static secureKeyLengthWithMu(n, qBit, mu, opts = {}) {
-        var _a, _b, _c;
+        var _a, _b;
         const epsCor = (_a = opts.epsCor) !== null && _a !== void 0 ? _a : 1e-15; // doğrulama (correctness) başarısızlık olasılığı
         const epsPA = (_b = opts.epsPA) !== null && _b !== void 0 ? _b : 1e-10; // gizlilik yükseltme başarısızlık olasılığı
-        const fEC = (_c = opts.fEC) !== null && _c !== void 0 ? _c : 1.16; // Cascade tipi hata düzeltme verimsizliği (gerçekçi literatür değeri)
         if (n <= 0 || qBit == null || Number.isNaN(qBit)) {
             return { n, qBit: qBit !== null && qBit !== void 0 ? qBit : null, mu, ell: 0, secure: false, reason: "anahtar örneklemi boş" };
         }
         const qPhUpper = Math.min(0.5, qBit + mu); // faz-hata oranı üst sınırı (Serfling)
         // DÜZELTME (Cascade/LDPC entegrasyonu): opts.realLeakEC verilmişse —
         // yani GERÇEKTEN çalıştırılmış bir uzlaşma protokolünün (Cascade/LDPC)
-        // ÖLÇÜLMÜŞ sızıntı bit sayısı — teorik n·f_EC·h₂(Q) tahmini yerine bu
+        // ÖLÇÜLMÜŞ sızıntı bit sayısı — expectedLeakEC tahmini yerine bu
         // GERÇEK değer kullanılır. Gerçek üretim sistemlerinde leak_EC bir
         // tahmin DEĞİL, klasik (kimlik-doğrulamalı) kanalda GERÇEKTEN değiş
         // tokuş edilen parite/syndrome bit sayısıdır (bkz. CascadeReconciliation/
@@ -3288,7 +3348,7 @@ class QKDSecurityProof {
         // davranışı DEĞİŞMEDEN korunur.
         const leakEC = (opts.realLeakEC != null && opts.realLeakEC >= 0)
             ? opts.realLeakEC
-            : n * fEC * this.h2(Math.min(qBit, 0.5));
+            : this.expectedLeakEC(n, qBit, opts.fEC);
         const paTerm = 2 * Math.log2(1 / (2 * epsPA));
         const corTerm = Math.log2(2 / epsCor);
         const ell = n * (1 - this.h2(qPhUpper)) - leakEC - corTerm - paTerm;
@@ -3441,6 +3501,24 @@ class QKDSecurityProof {
         return { proof, finalKeyBits };
     }
 }
+// Sonlu-anahtar güvenli anahtar UZUNLUĞU (ℓ, bit) — HAZIR bir μ
+// (istatistiksel dalgalanma payı) alır. ℓ≤0 ise güvenli anahtar
+// üretilemez (abort) — bu, QKD güvenlik literatüründe BEKLENEN ve
+// NORMAL bir sonuçtur (özellikle küçük n veya yüksek QBER'de). Hem
+// secureKeyLength (n=k, tek-parametreli μ) hem de KeyPoolBuffer'ın
+// gerçek n/k ayrımlı (statisticalFluctuation2) çağrıları bu ORTAK
+// çekirdeği kullanır — ℓ formülü TEK YERDE, tekrarsız.
+/**
+ * v6.2: hata düzeltme KOŞULMADAN önceki sızıntı tahmini (bit). v6.1'e kadar sabit f_EC = 1,16 kullanılıyordu; bu çekirdeğin
+ * Cascade'i o verime ulaşmıyor (gerçek dedektör sayımlarında 1,30–1,33; docs/MEASURED_DATA_CORA.md), tahmin iyimserdi.
+ * EC_LEAK_CURVE: CascadeReconciliation.reconcile'ın bit başına açıkladığı parite sayısı, [QBER, bit/bit]; n = 2·10⁵, 5 koşu
+ * ortalaması, blok boyu ayarı max(QBER, 0,005) (oturumdaki gibi). f_EC olarak: %1'de 1,22, %5'te 1,30, %11'de 1,40. Çarpan
+ * değil bit başına sızıntı tutulur, çünkü QBER → 0 iken h₂ → 0 ama geçişlerin blok pariteleri yine açıklanır.
+ * Yalnız TAHMİNDİR: teslim edilen anahtarın ℓ'si ölçülen sızıntıyla hesaplanır (realLeakEC).
+ */
+QKDSecurityProof.EC_LEAK_CURVE = Object.freeze([[0, 0.01285], [0.001, 0.02065], [0.0025, 0.03242], [0.005, 0.05463], [0.0075, 0.07754],
+    [0.01, 0.09834], [0.015, 0.14018], [0.02, 0.17633], [0.03, 0.24784], [0.04, 0.31344], [0.05, 0.37326], [0.065, 0.46670],
+    [0.08, 0.54616], [0.095, 0.61776], [0.11, 0.69790], [0.15, 0.88147]]);
 // ══════════════════════════════════════════════════════════
 // PARAMETRE KESTİRİMİ (PE) SÜZGECİ — GERÇEK n/k AYRIMI
 //
@@ -3810,7 +3888,7 @@ class LDPCReconciliation {
 //
 // BU SINIF İLE bb84/production_security_audit.js BİREBİR AYNI FORMÜLÜ
 // kullanır (aynı Serfling(n,k) + GLLP formülasyonu, aynı sabit
-// varsayılanlar: ε_PE=1e-10, ε_cor=1e-15, ε_PA=1e-10, f_EC=1.16) —
+// varsayılanlar: ε_PE=1e-10, ε_cor=1e-15, ε_PA=1e-10, EC sızıntısı EC_LEAK_CURVE) —
 // IBM (veya başka bir denetçi) `keyPoolBuffer.exportProductionBlocks()`
 // ile dışa aktarılan JSON'u, bu React uygulamasından TAMAMEN BAĞIMSIZ
 // olarak bb84/production_security_audit.js'e verip AYNI sayıları elde

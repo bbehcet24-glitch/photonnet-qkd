@@ -1,0 +1,179 @@
+{
+  "generatedAt": "2026-12-28T22:05:28.469Z",
+  "coreVersion": "v6.3",
+  "coreSha256": "b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022",
+  "checks": [
+    {
+      "name": "K1 Dört kaynak hatasız koştu ve bütünlük denetimleri geçti",
+      "ok": true,
+      "detail": "4/4"
+    },
+    {
+      "name": "K2 Her iddianın kanıt türü yazılı; hiçbiri atlanmadı",
+      "ok": true,
+      "detail": "19 iddia"
+    },
+    {
+      "name": "K3 5 GHz ölçümleri iki kaynakta aynı",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": 3,
+  "total": 3,
+  "held": 9,
+  "claims": [
+    {
+      "id": "M1",
+      "claim": "QBER at 49 and 52 dB predicted from the 46 dB run and the dark counts (blind)",
+      "verdict": "HOLDS",
+      "ev": "49 dB: model 5.85 %, measured 5.76 % ± 0.06 %; 52 dB: model 8.31 %, measured 8.17 % ± 0.08 %",
+      "kind": "calibrated",
+      "dataset": "CORA data190"
+    },
+    {
+      "id": "M2",
+      "claim": "Count rate falls by the nominal attenuation, 10^(−dB/10)",
+      "verdict": "FAILS",
+      "ev": "measured − nominal: -0.08, -0.21, -0.07, -0.26, -0.09, -0.34 dB",
+      "kind": "data",
+      "dataset": "CORA data190"
+    },
+    {
+      "id": "M3",
+      "claim": "Default fiber model gives the measured extra loss from 15 to 25 km",
+      "verdict": "HOLDS",
+      "ev": "measured 2.29 dB (0.229 dB/km), model 2.02 dB",
+      "kind": "blind",
+      "dataset": "CORA data190"
+    },
+    {
+      "id": "M4",
+      "claim": "States of the other bases measured in H/V split 50:50 (basis-mismatch rule), within 5 points",
+      "verdict": "HOLDS",
+      "ev": "A 52.8 %, D 51.2 %, L 49.4 %, R 47.6 %",
+      "kind": "data",
+      "dataset": "CORA data190"
+    },
+    {
+      "id": "M5",
+      "claim": "Detections are Poisson, as the core samples them (Fano 0.9–1.1)",
+      "verdict": "FAILS",
+      "ev": "median Fano 1.40 over 23 runs, largest 1.67 (6-BS_v_pol_52db); median lag-1 correlation 0.03",
+      "kind": "data",
+      "dataset": "CORA data190"
+    },
+    {
+      "id": "M6",
+      "claim": "Post-processing on real clicks: every accepted block ends in identical keys, the true key error lies below Q + μ, and the wrong-basis run is refused",
+      "verdict": "HOLDS",
+      "ev": "H, 46 dB: OK ℓ 44980; H, 49 dB: OK ℓ 25861; H, 52 dB: NO_KEY; H + V (MPC), 46 dB: NO_KEY; D (wrong basis): QBER_LIMIT",
+      "kind": "function",
+      "dataset": "CORA data190"
+    },
+    {
+      "id": "M7",
+      "claim": "The leakage the core estimates before error correction matches Cascade on real errors within 5 %",
+      "verdict": "HOLDS",
+      "ev": "estimate vs measured leakage -1.9 %, 0.3 %; measured f_EC 1.30, 1.33. Core v6.1 assumed f_EC 1.16 and failed this (-12.2 %, -12.1 %); v6.2 was changed because of it, so this is a regression check, not a blind test",
+      "kind": "regression",
+      "dataset": "CORA data190"
+    },
+    {
+      "id": "M8",
+      "claim": "Q + μ covers the key error on real, drifting data at the stated confidence (ε = 5 %, random test subset)",
+      "verdict": "HOLDS",
+      "ev": "violations 0.00 % of 1960 draws; testing only the first 20 % of each block instead: 0.00 % of 98",
+      "kind": "function",
+      "dataset": "CORA data190"
+    },
+    {
+      "id": "B1",
+      "claim": "Core key-length formula with the measured intermediate quantities gives the measured key rate within 5 %",
+      "verdict": "FAILS",
+      "ev": "1.33 dB +1.8 %, 4.76 dB +6.4 %, 10.21 dB +25.7 %, 16.68 dB +3.1 %, 24.82 dB +0.7 %",
+      "kind": "component",
+      "dataset": "Lisbon"
+    },
+    {
+      "id": "B2",
+      "claim": "Sifted rate predicted without calibration within 25 %",
+      "verdict": "FAILS",
+      "ev": "LIS 16.68 dB −5.4 %, GEN 101 km +77.6 %, GEN 151.5 km +22.2 %",
+      "kind": "blind",
+      "dataset": "Lisbon + Geneva 5 GHz"
+    },
+    {
+      "id": "B3",
+      "claim": "Secret key rate predicted without calibration (core default e_d = 1.5 %) within 50 %",
+      "verdict": "FAILS",
+      "ev": "LIS 16.68 dB −35.2 %, GEN 101 km +102.2 %, GEN 151.5 km +41.3 %",
+      "kind": "blind",
+      "dataset": "Lisbon + Geneva 5 GHz"
+    },
+    {
+      "id": "B4",
+      "claim": "Core Cascade leaks no more than the experiment's Cascade + 5 %",
+      "verdict": "FAILS",
+      "ev": "1.33 dB 1.22 vs 1.12, 4.76 dB 1.21 vs 1.11, 10.21 dB 1.21 vs 1.12, 16.68 dB 1.20 vs 1.12, 24.82 dB 1.21 vs 1.14",
+      "kind": "component",
+      "dataset": "Lisbon"
+    },
+    {
+      "id": "D1",
+      "claim": "InGaAs at 2.5 GHz: raw key rate from the published dead times, no calibration, within 25 %",
+      "verdict": "FAILS",
+      "ev": "101.6 km +34.7 % (without dead time +688.8 %), 151.6 km +44.6 % (without dead time +393.6 %), 202.1 km +42.5 % (without dead time +118.4 %)",
+      "kind": "blind",
+      "dataset": "Geneva 2.5 GHz InGaAs"
+    },
+    {
+      "id": "D2",
+      "claim": "InGaAs: with one common factor from 202 km, the two saturated distances within 15 %",
+      "verdict": "FAILS",
+      "ev": "101.6 km (live 17 %): factor after the detector −5.5 %, before it +21.2 %; 151.6 km (live 29 %): factor after the detector +1.5 %, before it +21.4 %; factor 0.70 / 0.61",
+      "kind": "calibrated",
+      "dataset": "Geneva 2.5 GHz InGaAs"
+    },
+    {
+      "id": "D3",
+      "claim": "14-pixel SNSPD: the 1/(1 + n·τ) form follows the measured efficiency curve within 5 % up to 610 Mcps",
+      "verdict": "HOLDS",
+      "ev": "τ = 0.69 ns from the 320 Mcps point; 99 Mcps +0.6 %, 150 Mcps +0.6 %, 225 Mcps +0.6 %, 327 Mcps +0.6 %, 458 Mcps +0.5 %, 610 Mcps +1.3 %, 766 Mcps +4.5 %, 896 Mcps +14.9 %",
+      "kind": "calibrated",
+      "dataset": "Geneva 14-pixel SNSPD"
+    },
+    {
+      "id": "D4",
+      "claim": "14-pixel SNSPD: sifted rate at 10 km from the detector's own curve and one loss factor from 102 km, within 15 %",
+      "verdict": "HOLDS",
+      "ev": "loss before the detector +12.9 %, after it −1.4 %; without dead time +39.4 %",
+      "kind": "calibrated",
+      "dataset": "Geneva 14-pixel SNSPD"
+    },
+    {
+      "id": "D5",
+      "claim": "5 GHz: the measured recovery time of this group's MoSi detectors (42–98 ns) brings the 101 km rate within 25 %",
+      "verdict": "FAILS",
+      "ev": "+77.6 % → +62.1 % (42 ns) … +45.0 % (98 ns); 151.5 km +22.2 % → +19.5 %",
+      "kind": "blind",
+      "dataset": "Geneva 5 GHz"
+    },
+    {
+      "id": "D6",
+      "claim": "Single-wire SNSPD: the core formula with one τ, taken where the efficiency has halved, predicts the measured efficiency at every lower count rate within 5 %",
+      "verdict": "HOLDS",
+      "ev": "arXiv:2003.06290 Fig. 8: τ = 41.7 ns, 11 points, worst −1.1 % at 0.68 Mcps; arXiv:2109.03126 Fig. 5: τ = 54.1 ns, 10 points, worst +1.5 % at 5.39 Mcps",
+      "kind": "calibrated",
+      "dataset": "Geneva SNSPD curve"
+    },
+    {
+      "id": "D7",
+      "claim": "5 GHz: the measured efficiency loss at the experiment's own count rate explains the missing rate at 101 km (within 15 %)",
+      "verdict": "FAILS",
+      "ev": "missing 31.2 %; the published detector loses 4.7 or 6.0 % between the same two count rates",
+      "kind": "data",
+      "dataset": "Geneva 5 GHz"
+    }
+  ]
+}

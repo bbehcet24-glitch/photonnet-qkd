@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T09:19:18.432Z",
+  "generatedAt": "2026-12-27T14:59:49.724Z",
   "checks": [
     {
       "name": "A1 tek-foton: tutulan bitlerin önceki parite sızıntısı ℓ'den düşülüyor",
@@ -14,12 +14,12 @@
     {
       "name": "A3 Atılan (yakınsamayan) bloğun sızıntısı yeni bloğa taşınmıyor",
       "ok": true,
-      "detail": "tek-foton: OK, atılan blok 357 bit, leakEC 453 = 453; decoy: OK, atılan blok 15199 bit, leakEC 14986 = 14986"
+      "detail": "tek-foton: OK, atılan blok 357 bit, leakEC 972 = 972; decoy: OK, atılan blok 15199 bit, leakEC 14986 = 14986"
     },
     {
       "name": "A4 Gürültülü kanalda (e_d %4) teslim edilen her oturumun ℓ'si açıklanan tüm pariteleri içeriyor",
       "ok": true,
-      "detail": "40 oturum, 40 teslim, 21 tanesi Cascade'i yineledi; eksik sayım 0; yeniden uzlaştırılan 0, anahtar/mesaj farkı 0"
+      "detail": "40 oturum, 40 teslim, 10 tanesi Cascade'i yineledi; eksik sayım 0; yeniden uzlaştırılan 0, anahtar/mesaj farkı 0"
     },
     {
       "name": "A5 Tek turda teslim edilen oturum v6.0 ile bit bit aynı",
@@ -29,7 +29,7 @@
     {
       "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "28e9fe0fcb038035…"
+      "detail": "b2b450d22505eac6…"
     }
   ],
   "passed": 6,

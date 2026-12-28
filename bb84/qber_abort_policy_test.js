@@ -4,7 +4,7 @@
  * qber_abort_policy_test.js — QBER iptal politikası (çekirdeğe dokunmayan katman)
  * ═══════════════════════════════════════════════════════════════════
  *   Q1 ℓ = 0 uçurumu çekirdeğin kendi formülünden: n = k = 10⁶'da detector_recalibration
- *      raporundaki %9,59 ile aynı; blok boyuyla tekdüze artıyor; her n'de %11'in ALTINDA
+ *      raporundaki sınırla aynı (ölçülmüş Cascade eğrisiyle %8,43; v6.1'e kadarki f_EC = 1,16 ile %9,59); blok boyuyla tekdüze artıyor; her n'de %11'in ALTINDA
  *   Q2 Politika kararları uçurumun iki yanında doğru; NaN / boş test örneklemi → ABORT
  *   Q3 Kâhinsiz kestirim: test bitleri anahtardan ÇIKARILIYOR (ayrık); büyük örnekte QBER_test,
  *      kâhin QBER'in 4σ içinde
@@ -22,7 +22,7 @@ const crypto = require("crypto");
 const core = require("./photonnet_core.js");
 const QA = require("./qber_abort_policy.js");
 
-const CORE_SHA = "28e9fe0fcb0380357acf3f79a5f855b01fc75485626e24190953f5e6262432f6";
+const CORE_SHA = "b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022";
 const coreSha = () => crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
 
 function session(seed, km, eve, nBits = 4096) {
@@ -39,10 +39,11 @@ function main() {
 
   // ══ Q1 ══
   const nk = [[1600, 400], [1e4, 2500], [1e5, 25000], [1e6, 250000], [1e8, 2.5e7]].map(([n, k]) => ({ n, k, c: QA.qberCliff(n, k) }));
-  let lo = 0, hi = 0.5; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (core.QKDSecurityProof.secureKeyLength(1e6, m).ellRaw > 0) lo = m; else hi = m; }
+  const shortcut = (opts) => { let lo = 0, hi = 0.5; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (core.QKDSecurityProof.secureKeyLength(1e6, m, opts).ellRaw > 0) lo = m; else hi = m; } return lo; };
+  const lo = shortcut(), lo116 = shortcut({ fEC: 1.16 });
   const nEqK = QA.qberCliff(1e6, 1e6);
-  chk("Q1 ℓ = 0 uçurumu çekirdeğin formülünden: çekirdeğin tek-parametreli n=k kısayolu (secureKeyLength) n = 10⁶'da %9,59 veriyor (detector_recalibration raporuyla aynı); politika iki-parametreli Serfling μ kullanıyor, aynı n = k'da %9,50 (daha muhafazakâr); blok boyuyla tekdüze artıyor; hepsi %11'in altında",
-    Math.abs(lo - 0.0959) < 0.0005 && nEqK < lo && lo - nEqK < 0.002 && nk.every((x, i) => i === 0 || x.c > nk[i - 1].c) && nk.every((x) => x.c < 0.11),
+  chk("Q1 ℓ = 0 uçurumu çekirdeğin formülünden: çekirdeğin tek-parametreli n=k kısayolu (secureKeyLength) n = 10⁶'da %8,43 veriyor (ölçülmüş Cascade eğrisi; f_EC = 1,16 ile eski %9,59); politika iki-parametreli Serfling μ kullanıyor, aynı n = k'da %8,35 (daha muhafazakâr); blok boyuyla tekdüze artıyor; hepsi %11'in altında",
+    Math.abs(lo - 0.0843) < 0.0005 && Math.abs(lo116 - 0.0959) < 0.0005 && nEqK < lo && lo - nEqK < 0.002 && nk.every((x, i) => i === 0 || x.c > nk[i - 1].c) && nk.every((x) => x.c < 0.11),
     `n=k=10⁶: çekirdek kısayolu %${(100 * lo).toFixed(3)}, politika (iki-parametreli μ) %${(100 * nEqK).toFixed(3)} · k = n/4: ` + nk.map((x) => `n=${x.n.toExponential(0)}: %${(100 * x.c).toFixed(2)}`).join(" · "));
 
   // ══ Q2 ══
@@ -82,8 +83,8 @@ function main() {
   const pool = (eve) => { const al = [], bo = []; for (let i = 0; i < 200; i++) { const s = session(1000 + i, 50, eve); al.push(...s.siftedKeyBits); bo.push(...s.bobKeyBits); } return { siftedKeyBits: al, bobKeyBits: bo, qber: al.reduce((x, v, j) => x + (v !== bo[j] ? 1 : 0), 0) / al.length, eavesdropDetected: false }; };
   const pClean = pool(false), gClean = pol.guardSession(pClean, { rng: core.mulberry32(9) });
   const pEve = pool(true), gEve = pol.guardSession(pEve, { rng: core.mulberry32(10) });
-  chk("Q6 Havuzlanmış blok (200 çekirdek oturumu, 50 km, ~3·10⁴ anahtar biti): uçurum %7'nin üstüne çıkıyor → PROCEED, ℓ > 0, anahtar test bitlerinden ayrık; aynı havuz casus altında ABORT",
-    gClean.decision === "PROCEED" && gClean.ell > 0 && gClean.cliff > 0.07 && gClean.aliceKey.length === gClean.n && gEve.decision === "ABORT",
+  chk("Q6 Havuzlanmış blok (200 çekirdek oturumu, 50 km, ~3·10⁴ anahtar biti): uçurum %6'nın üstüne çıkıyor → PROCEED, ℓ > 0, anahtar test bitlerinden ayrık; aynı havuz casus altında ABORT",
+    gClean.decision === "PROCEED" && gClean.ell > 0 && gClean.cliff > 0.06 && gClean.aliceKey.length === gClean.n && gEve.decision === "ABORT",
     `temiz: sifted ${gClean.siftedBits}, n=${gClean.n}, k=${gClean.k}, QBER_test %${(100 * gClean.qberTest).toFixed(2)}, uçurum %${(100 * gClean.cliff).toFixed(2)}, ℓ=${gClean.ell} (n'nin %${(100 * gClean.ell / gClean.n).toFixed(1)}'i) · casus: QBER_test %${(100 * gEve.qberTest).toFixed(2)} → ${gEve.decision}`);
 
   // ══ Q7 ══

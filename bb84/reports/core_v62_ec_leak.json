@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-12-28T22:05:12.697Z",
+  "checks": [
+    {
+      "name": "L1 Tahmin, koşulan Cascade'in sızıntısına ±%4 içinde (düğümler arası QBER'ler)",
+      "ok": true,
+      "detail": "%0.7: +0.2 %, %1.25: +0.4 %, %2.5: −0.5 %, %4.5: +0.0 %, %5.7: −0.1 %, %7.2: −0.0 %, %10: −1.0 %"
+    },
+    {
+      "name": "L2 Gerçek dedektör sayımlarında tahmin ölçülen sızıntıya ±%5 içinde, eski sabit 1,16 değil",
+      "ok": true,
+      "detail": "3-PBS_46db: +0.8 % (1,16 ile −9.9 %); 3-PBS_49db: −1.1 % (1,16 ile −13.2 %)"
+    },
+    {
+      "name": "L3 QBER 0'da sızıntı > 0, eğri artan ve sürekli; sayısal fEC eski formülü veriyor",
+      "ok": true,
+      "detail": "L(0) = 0.01285, en büyük adım 0.0092"
+    },
+    {
+      "name": "L4 Bağımsız denetim aracı aynı sızıntı tahminini ve ℓ'yi veriyor",
+      "ok": true,
+      "detail": "54 nokta, en büyük fark 0"
+    },
+    {
+      "name": "L5 ℓ ölçülen sızıntıyla; Cascade çağrısı f_EC 1,16'dakinden fazla değil, teslim az değil",
+      "ok": true,
+      "detail": "eğri: 20/20 teslim, 23 Cascade; 1,16: 20/20, 27 Cascade"
+    },
+    {
+      "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "b2b450d22505eac6…"
+    }
+  ],
+  "passed": 6,
+  "total": 6
+}
