@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T22:34:50.618Z",
+  "generatedAt": "2026-12-28T23:39:03.819Z",
   "checks": [
     {
       "name": "G1 Yeni seçenekler verilmezse v5.9 ile bit bit aynı (decoy hibrit oturum, deriveSiftedKeyEvents decoy + tek-foton)",
@@ -29,7 +29,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "02ca6caca4419fab…"
+      "detail": "35a867b4c159346c…"
     }
   ],
   "g3": {

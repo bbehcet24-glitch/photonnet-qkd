@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T22:34:51.913Z",
+  "generatedAt": "2026-12-28T23:39:04.007Z",
   "checks": [
     {
       "name": "L1 Tahmin, koşulan Cascade'in sızıntısına ±%4 içinde (düğümler arası QBER'ler)",
@@ -29,7 +29,7 @@
     {
       "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "02ca6caca4419fab…"
+      "detail": "35a867b4c159346c…"
     }
   ],
   "passed": 6,
