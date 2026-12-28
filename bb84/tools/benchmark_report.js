@@ -1,0 +1,121 @@
+#!/usr/bin/env node
+// SPDX-FileCopyrightText: 2026 Behçet Büyükacar (photonicquantumcore)
+// SPDX-License-Identifier: GPL-3.0-or-later OR LicenseRef-PhotonicQuantumCore-Commercial
+/**
+ * benchmark_report.js — ölçülmüş verilere karşı yapılan bütün karşılaştırmaların tek özeti.
+ * Dört kaynağı şimdiki çekirdekle yeniden koşar (~20 s) ve YALNIZ onların JSON raporlarını okur; yeni bir ölçüm ya da hesap eklemez:
+ *   test_measured_cora.js (CORA data190), repro_blind_rates.js (Lizbon, Cenevre 5 GHz), repro_dead_time.js (dedektörler), core_v62_ec_leak_test.js (f_EC)
+ * --no-run: kaynakları koşmadan var olan raporları okur. Çıktı: docs/BENCHMARK_REPORT.md, bb84/reports/benchmark_report.json.
+ * Çıkış kodu bütünlük denetimlerine bağlıdır; tutmayan iddialar (FAILS) hata sayılmaz, olduğu gibi yazılır.
+ */
+"use strict";
+const fs = require("fs"), path = require("path"), crypto = require("crypto"), { execFile } = require("child_process");
+const ROOT = path.resolve(__dirname, "..", ".."), B = path.join(ROOT, "bb84"), REP = path.join(B, "reports");
+const SRC = { cora: ["tools/test_measured_cora.js", "measured_cora"], blind: ["tools/repro_blind_rates.js", "repro_blind_rates"], dead: ["tools/repro_dead_time.js", "repro_dead_time"], ec: ["core_v62_ec_leak_test.js", "core_v62_ec_leak"] };
+const run = (f) => new Promise((ok) => execFile(process.execPath, [path.join(B, f)], { cwd: ROOT, maxBuffer: 1 << 26 }, (e) => ok(e ? e.code || 1 : 0)));
+const pc = (x, d = 1) => `${x >= 0 ? "+" : "−"}${Math.abs(100 * x).toFixed(d)} %`, rel = (a, b) => a / b - 1, p2 = (x) => `${(100 * x).toFixed(2)} %`;
+const kb = (x) => { const k = x / 1e3; return k >= 100 ? k.toFixed(0) : k >= 10 ? k.toFixed(1) : k.toFixed(2); };
+const T = (h, rows) => `| ${h.join(" | ")} |\n|${h.map(() => "---").join("|")}|\n${rows.map((r) => `| ${r.join(" | ")} |`).join("\n")}\n`;
+
+// Her iddianın kanıt türü. blind: ölçülen sonuca bakılmadan, yayımlanmış girdilerle; component: ölçülen ara değerlerle tek bir çekirdek parçası; calibrated: bir ölçüm noktası girdi, ötekiler öngörü;
+// data: çekirdek varsayımının ölçüme karşı denetimi; function: gerçek girdiyle işleyiş; regression: çekirdek bu veriye bakılarak düzeltildi
+const KIND = { M1: "calibrated", M2: "data", M3: "blind", M4: "data", M5: "data", M6: "function", M7: "regression", M8: "function", B1: "component", B2: "blind", B3: "blind", B4: "component", D1: "blind", D2: "calibrated", D3: "calibrated", D4: "calibrated", D5: "blind", D6: "calibrated", D7: "data" };
+const DATASET = (id) => (id[0] === "M" ? "CORA data190" : id === "B1" || id === "B4" ? "Lisbon" : id[0] === "B" ? "Lisbon + Geneva 5 GHz" : ["D1", "D2"].includes(id) ? "Geneva 2.5 GHz InGaAs" : ["D3", "D4"].includes(id) ? "Geneva 14-pixel SNSPD" : id === "D6" ? "Geneva SNSPD curve" : "Geneva 5 GHz");
+
+(async () => {
+  const noRun = process.argv.includes("--no-run"), t0 = Date.now();
+  const rc = noRun ? [] : await Promise.all(Object.values(SRC).map(([f]) => run(f)));
+  const J = Object.fromEntries(Object.entries(SRC).map(([k, [, r]]) => [k, JSON.parse(fs.readFileSync(path.join(REP, r + ".json"), "utf8"))]));
+  const { cora, blind, dead, ec } = J, sha = crypto.createHash("sha256").update(fs.readFileSync(path.join(B, "photonnet_core.js"))).digest("hex");
+  const ver = (fs.readFileSync(path.join(ROOT, "PhotonNet2.jsx"), "utf8").match(/PHOTONNET_CORE_VERSION\s*=\s*"([^"]+)"/) || [])[1];
+  const V = [...cora.verdicts, ...blind.verdicts, ...dead.verdicts].map((v) => ({ ...v, kind: KIND[v.id], dataset: DATASET(v.id) }));
+  const by = (k) => V.filter((v) => v.kind === k), held = (a) => a.filter((v) => v.verdict === "HOLDS").length;
+  const [LIS, G101, G151] = blind.b2, [g101, g151] = dead.GEN, h = cora.m6.filter((x) => x.fEC);
+  const m3 = cora.m3.find((x) => x.a === 15 && x.b === 25);
+
+  const checks = [
+    { name: "K1 Dört kaynak hatasız koştu ve bütünlük denetimleri geçti", ok: rc.every((c) => c === 0) && [cora, blind, dead, ec].every((j) => j.passed === j.total), detail: noRun ? "--no-run: koşulmadı" : "4/4" },
+    { name: "K2 Her iddianın kanıt türü yazılı; hiçbiri atlanmadı", ok: V.every((v) => v.kind) && V.length === Object.keys(KIND).length, detail: `${V.length} iddia` },
+    { name: "K3 5 GHz ölçümleri iki kaynakta aynı", ok: g101.meas === G101.meas.sift && g151.meas === G151.meas.sift && Math.abs(rel(g101.none, G101.core.sift)) < 1e-3, detail: "" },
+  ];
+  const passed = checks.filter((c) => c.ok).length;
+  const KN = { blind: "Blind prediction: published hardware values in, measured result not used", component: "One part of the core, given the experiment's measured inputs", calibrated: "One measured point used, the others predicted", data: "A core assumption checked directly against data", function: "Core code run on real detector clicks", regression: "The core was changed because of this data; not independent evidence" };
+
+  const md = `# Benchmark report: PhotonNet against measured data
+
+Generated by \`node bb84/tools/benchmark_report.js\` on ${new Date().toISOString().slice(0, 10)}, core ${ver}, SHA-256 \`${sha.slice(0, 8)}…${sha.slice(-6)}\`. ${noRun ? "The source reports were read, not rerun." : "All four source checks were rerun on this core first."} Every number below comes from their output. A claim that misses its tolerance is listed as FAILS.
+
+## Summary
+
+**${held(V)} of ${V.length} claims hold, and ${held(by("blind"))} of the ${by("blind").length} blind predictions.** On measured data PhotonNet follows the error rate against loss, the detector efficiency against count rate, and accepts or refuses key blocks as intended. It does **not** predict absolute key rates from published hardware values within the tolerances set for it.
+
+${T(["Kind of evidence", "Holds"], Object.keys(KN).map((k) => [KN[k], `${held(by(k))} / ${by(k).length}`]))}
+The claims differ in weight and tolerance, so the counts are an index, not a score.
+
+## Model against measurement
+
+${T(["Quantity", "Data", "Model", "Measured", "Deviation", "Kind"], [
+    ...cora.m1.map((r) => [`QBER, ${r.dB} dB`, "CORA", p2(r.model), `${p2(r.measured)} ± ${p2(r.se)}`, pc(rel(r.model, r.measured)), "calibrated at 46 dB"]),
+    ["Extra fiber loss, 15 → 25 km", "CORA", `${m3.model.toFixed(2)} dB`, `${m3.measured.toFixed(2)} dB`, `${(m3.model - m3.measured).toFixed(2).replace("-", "−")} dB`, "blind"],
+    ...[LIS, G101, G151].map((r) => ["Sifted rate, " + r.id.replace("LIS", "Lisbon").replace("GEN", "Geneva 5 GHz"), "published", `${kb(r.core.sift)} kbps`, `${kb(r.meas.sift)} kbps`, `**${pc(rel(r.core.sift, r.meas.sift))}**`, "blind"]),
+    ...[LIS, G101, G151].map((r) => ["Secret key rate, " + r.id.replace("LIS", "Lisbon").replace("GEN", "Geneva 5 GHz"), "published", `${kb(r.core.skr)} kbps`, `${kb(r.meas.skr)} kbps`, `**${pc(rel(r.core.skr, r.meas.skr))}**`, "blind"]),
+    ["Leakage estimate, 46 / 49 dB", "CORA", "core estimate", "core Cascade on real errors", cora.verdicts.find((v) => v.id === "M7").ev.match(/leakage ([^;]+);/)[1].replace(/-/g, "−"), "regression"],
+  ])}
+The blind rates in bold are the hardest test. ${blind.b2.filter((r) => Math.abs(rel(r.core.sift, r.meas.sift)) <= blind.tolerances.rate).length} of the 3 sifted rates come within the ${100 * blind.tolerances.rate} % tolerance and ${blind.b2.filter((r) => Math.abs(rel(r.core.skr, r.meas.skr)) <= blind.tolerances.skr).length} of the 3 key rates within ${100 * blind.tolerances.skr} %; the 101 km point misses both.
+
+## 1. CORA data190: real detector counts
+
+[doi:10.34810/data190](https://doi.org/10.34810/data190), 26 runs. The only raw data in this report; the other sets are published averages.
+
+- QBER at 49 and 52 dB follows from the 46 dB run and the dark counts within ${Math.max(...cora.m1.map((r) => 100 * Math.abs(rel(r.model, r.measured)))).toFixed(1)} % of the measured value.
+- The core's Poisson sampling is **not** confirmed: the median Fano factor is ${cora.verdicts.find((v) => v.id === "M5").ev.match(/Fano ([\d.]+)/)[1]}, so real counts fluctuate more than simulated ones.
+- Accepted blocks ended in identical keys, and the wrong-basis run was refused. The source sent one fixed state per run, so these are not secret keys.
+
+## 2. Lisbon, deployed fiber (15 MHz)
+
+[arXiv:2611.41427](https://arxiv.org/abs/2611.41427).
+
+- Sifted rate ${pc(rel(LIS.core.sift, LIS.meas.sift))} at 16.68 dB with nothing fitted: the best blind rate result here, but one point.
+- Key rate ${pc(rel(LIS.core.skr, LIS.meas.skr))} with the core's default misalignment (1.5 %) and ${pc(rel(LIS.edMeas.skr, LIS.meas.skr))} with the measured error rate. The default is pessimistic for this link.
+- Key-length formula with measured inputs: ${blind.b1.map((r) => `${pc(rel(r.skr, r.meas))} (${r.dB} dB)`).join(", ")}. The 10.21 dB row also disagrees with the paper's own Eq. (5).
+
+## 3. Geneva, 5 GHz
+
+[arXiv:2007.15447](https://arxiv.org/abs/2007.15447).
+
+${T(["Distance", "Measured sifted rate", "No dead time", ...dead.DET.map((d) => `τ = ${(d.tau * 1e9).toFixed(0)} ns`)], dead.GEN.map((r, i) => [`${r.km} km`, `${kb(r.meas)} kbps`, pc(rel(r.none, r.meas)), ...dead.DET.map((d) => pc(rel(d.dev[i], r.meas)))]))}
+- ${(100 * dead.deficit).toFixed(1)} % of the 101 km rate is missing relative to 151.5 km and the published attenuation. A published detector curve of the same group explains ${dead.DET.map((d) => (100 * d.deficit).toFixed(1)).join("–")} % at that count rate; about ${dead.DET[0].leftDb.toFixed(1)} dB has **no confirmed cause**.
+- The two τ values are two published efficiency axes of one measurement, not two detectors, and that detector is not known to be the one used in the experiment.
+- The dead-time formula itself holds: ${dead.verdicts.find((v) => v.id === "D6").ev}.
+- The related 2.5 GHz experiments: with InGaAs detectors the raw rate misses by ${dead.ING.map((r) => pc(rel(r.model, r.meas))).join(", ")}; with the 14-pixel detector it is within 15 % after one calibration point.
+
+## 4. Error-correction efficiency (f_EC), core v6.2
+
+- Up to v6.1 the core assumed f_EC = 1.16 before error correction, while its own Cascade needed ${h.map((x) => x.fEC.toFixed(2)).join(" and ")} on the CORA clicks: the estimate was 12 % too low. Since v6.2 it uses a measured curve.
+- ${ec.checks[1].detail.replace(/1,16 ile/g, "with 1.16")}: deviation of the estimate from the leakage on real counts.
+- This removed an inconsistency inside the core. It did **not** bring the key rate closer to experiment: Lisbon went from −33.9 % (v6.1) to ${pc(rel(LIS.core.skr, LIS.meas.skr))}. The 5 GHz comparison uses the paper's fixed code rate and does not depend on it.
+- The core's Cascade is still less efficient than the one in Lisbon: ${Math.min(...blind.b4.map((r) => r.core)).toFixed(2)}–${Math.max(...blind.b4.map((r) => r.core)).toFixed(2)} against ${Math.min(...blind.b4.map((r) => r.meas)).toFixed(2)}–${Math.max(...blind.b4.map((r) => r.meas)).toFixed(2)}.
+
+## All claims
+
+${T(["ID", "Data", "Claim", "Kind", "Verdict", "Evidence"], V.map((v) => [v.id, v.dataset, v.claim, v.kind, `**${v.verdict}**`, v.ev]))}
+## What these results support
+
+- Supported, each on one setup: QBER against loss once one point is measured, detector efficiency against count rate, and which blocks are accepted or refused.
+- Not supported: quoting an absolute key rate for a real link without calibrating on that link, or scaling a rate between distances when the detectors may saturate (5 GHz). The blind key rates here are off by ${Math.min(...blind.b2.map((r) => Math.abs(100 * rel(r.core.skr, r.meas.skr)))).toFixed(0)}–${Math.max(...blind.b2.map((r) => Math.abs(100 * rel(r.core.skr, r.meas.skr)))).toFixed(0)} %, in both directions.
+- Not tested by any of this data: afterpulsing, side channels, detector blinding, and security claims in general.
+- Limits: the tolerances of B1–B4 were fixed before the run (D1 and D5 reuse the 25 %); those of M and the other D claims were set after a first look at the data. D5–D7 were tested because the 5 GHz deviation was already known. Receiver loss is unpublished for Lisbon and Geneva 5 GHz and taken as 0. The CORA files came from a mirror and were not compared with the original archive.
+
+## Sources
+
+[MEASURED_DATA_CORA.md](MEASURED_DATA_CORA.md) · [REPRODUCTION_BLIND_RATES.md](REPRODUCTION_BLIND_RATES.md) · [REPRODUCTION_DEAD_TIME.md](REPRODUCTION_DEAD_TIME.md) · \`bb84/core_v62_ec_leak_test.js\`. Not included here: the earlier reproductions of [Lim 2014](REPRODUCTION_LIM2014.md), [Boaron 2018](REPRODUCTION_BOARON2018.md) and [Micius 2017](REPRODUCTION_MICIUS2017.md).
+
+## Integrity checks
+
+${checks.map((c) => `- ${c.ok ? "✓" : "✗"} ${c.name}${c.detail ? ` — ${c.detail}` : ""}`).join("\n")}
+`;
+  fs.writeFileSync(path.join(ROOT, "docs", "BENCHMARK_REPORT.md"), md);
+  fs.writeFileSync(path.join(REP, "benchmark_report.json"), JSON.stringify({ generatedAt: new Date().toISOString(), coreVersion: ver, coreSha256: sha, checks, passed, total: checks.length, held: held(V), claims: V }, null, 2));
+  console.log(`${held(V)}/${V.length} iddia tuttu (kör: ${held(by("blind"))}/${by("blind").length}); bütünlük ${passed}/${checks.length}; ${((Date.now() - t0) / 1e3).toFixed(0)} s → docs/BENCHMARK_REPORT.md`);
+  process.exit(passed === checks.length ? 0 : 1);
+})();
