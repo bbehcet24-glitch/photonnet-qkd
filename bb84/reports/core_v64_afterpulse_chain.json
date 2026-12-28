@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T22:35:08.486Z",
+  "generatedAt": "2026-12-28T23:22:34.972Z",
   "checks": [
     {
       "name": "A1 Seçenek verilmezse ya da \"mean\" iken v6.3 ile bit bit aynı",
@@ -43,10 +43,10 @@
     },
     {
       "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
-      "ok": true,
-      "detail": "02ca6caca4419fab…"
+      "ok": false,
+      "detail": "35a867b4c159346c…"
     }
   ],
-  "passed": 9,
+  "passed": 8,
   "total": 9
 }

@@ -38,18 +38,30 @@ done
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OLD_CERT="$PKI_DIR/${CN}-cert.pem"
 
-if [ "$REVOKE_OLD" = "1" ] && [ -f "$OLD_CERT" ]; then
-  echo "[ROTATE] --revoke-old: eski sertifika iptal ediliyor..."
-  "$SCRIPT_DIR/revoke_cert.sh" "$PKI_DIR" "$OLD_CERT"
-fi
-
+# SIRA (docs/PERFORMANCE_RELIABILITY.md): önce yeni çift üretilir, sonra dosyalar yer değiştirir, en son eskisi iptal edilir.
+# Eskiden eski sertifika BAŞTA taşınıyor/iptal ediliyordu; RSA-4096 anahtarı üretilirken (ölçülen 1,4–3,4 s) ortada geçerli
+# sertifika yoktu. Üretim ya da imza BAŞARISIZ olursa eski dosyalar yerinde kalır; --revoke-old verildiyse (sızma şüphesi)
+# eski sertifika yine de iptal edilir ve betik hata koduyla çıkar. Bedeli: eski sertifika, yenisi üretilene kadar (birkaç
+# saniye) geçerli kalır. Bu süre bile kabul edilemezse ÖNCE revoke_cert.sh çalıştırın, sonra bu betiği --revoke-old olmadan.
+revoke_old() {
+  if [ "$REVOKE_OLD" = "1" ] && [ -n "$OLD_COPY" ]; then
+    echo "[ROTATE] --revoke-old: eski sertifika iptal ediliyor..."
+    "$SCRIPT_DIR/revoke_cert.sh" "$PKI_DIR" "$OLD_COPY"
+  fi
+}
+OLD_COPY=""
 if [ -f "$OLD_CERT" ]; then
-  mv "$OLD_CERT" "${OLD_CERT}.previous.$(date -u +%Y%m%dT%H%M%SZ 2>/dev/null || echo old)" 2>/dev/null || true
+  OLD_COPY="${OLD_CERT}.previous.$(date -u +%Y%m%dT%H%M%SZ)"
+  cp -p "$OLD_CERT" "$OLD_COPY"
 fi
 
 TMP_DIR=$(mktemp -d)
-"$SCRIPT_DIR/issue_cert.sh" "$TMP_DIR" "$ROLE" "$CN" >/dev/null
-"$SCRIPT_DIR/sign_csr.sh" "$PKI_DIR" "$TMP_DIR/${CN}.csr" "$ROLE" "$DAYS" >/dev/null
+trap 'rm -rf "$TMP_DIR"' EXIT
+if ! "$SCRIPT_DIR/issue_cert.sh" "$TMP_DIR" "$ROLE" "$CN" >/dev/null || ! "$SCRIPT_DIR/sign_csr.sh" "$PKI_DIR" "$TMP_DIR/${CN}.csr" "$ROLE" "$DAYS" >/dev/null; then
+  echo "HATA: yeni sertifika üretilemedi — ${CN} için eski anahtar ve sertifika dosyası yerinde bırakıldı." >&2
+  revoke_old
+  exit 1
+fi
 
 # ATOMİK YAZMA (Kaos Müh. #7'deki CRL düzeltmesiyle AYNI mantık —
 # revoke_cert.sh'nin CRL'i doğrudan üzerine yazması yerine .tmp+mv
@@ -60,10 +72,12 @@ TMP_DIR=$(mktemp -d)
 # dizinde bir .tmp'ye yazılıp `mv -f` ile atomik olarak taşınıyor.
 cp "$TMP_DIR/${CN}-key.pem" "$PKI_DIR/${CN}-key.pem.tmp"
 chmod 600 "$PKI_DIR/${CN}-key.pem.tmp"
-mv -f "$PKI_DIR/${CN}-key.pem.tmp" "$PKI_DIR/${CN}-key.pem"
 cp "$TMP_DIR/${CN}-cert.pem" "$PKI_DIR/${CN}-cert.pem.tmp"
+# İki yeniden adlandırma ard arda. Aralarındaki kısa anda anahtar yeni, sertifika eskidir: okuyan süreç çiftin eşleştiğini
+# denetlemelidir (KME denetler ve eşleşmiyorsa eskisiyle sürer).
+mv -f "$PKI_DIR/${CN}-key.pem.tmp" "$PKI_DIR/${CN}-key.pem"
 mv -f "$PKI_DIR/${CN}-cert.pem.tmp" "$PKI_DIR/${CN}-cert.pem"
-rm -rf "$TMP_DIR"
+revoke_old
 
 EXPIRY=$(openssl x509 -in "$PKI_DIR/${CN}-cert.pem" -noout -enddate | cut -d= -f2)
 echo "[ROTATE] YENİLENDİ: ${CN} (rol=${ROLE}) — yeni sertifika ${DAYS} gün geçerli, bitiş: ${EXPIRY}"

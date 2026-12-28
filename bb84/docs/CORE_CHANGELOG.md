@@ -34,6 +34,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v6.2 | `b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4` | `b2f7f71a…b93ee4` |
 | v6.3 | `b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022` | `b2b450d2…c0f022` |
 | v6.4 | `02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd` | `02ca6cac…4db1fd` |
+| v6.5 | `35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c` | `35a867b4…417c0c` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -70,12 +71,23 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v6.1 | 2cc6ba2 | 2026-12-27 | `28e9fe0f…2432f6` | `fa69e515…3dce56` | algoritma (yinelenen değerlendirmede Cascade sızıntısı birikiyor; tek turda biten oturum v6.0 ile aynı) |
 | v6.2 | 34ba598 | 2026-12-27 | `b2f7f71a…b93ee4` | `445bc69b…f79842` | algoritma (hata düzeltme öncesi sızıntı tahmini: sabit f_EC 1,16 yerine ölçülmüş Cascade eğrisi) |
 | v6.3 | f4e10da | 2026-12-27 | `b2b450d2…c0f022` | `2b5a72c5…72fc78` | algoritma (olay kipinde isteğe bağlı dedektör ölü zamanı; varsayılan v6.2 ile aynı) |
-| v6.4 | (bu commit) | 2026-12-28 | `02ca6cac…4db1fd` | `19e5d746…310824` | algoritma (olay kipinde isteğe bağlı zincirleme ard-darbe; varsayılan v6.3 ile aynı) |
+| v6.4 | 84c4c04 | 2026-12-28 | `02ca6cac…4db1fd` | `19e5d746…310824` | algoritma (olay kipinde isteğe bağlı zincirleme ard-darbe; varsayılan v6.3 ile aynı) |
+| v6.5 | (bu commit) | 2026-12-28 | `35a867b4…417c0c` | `3835e516…8c5d24` | algoritma (olay kipinde tıklama üst sınırı; sınırın altında v6.4 ile aynı) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v6.5 (2026-12-28) — olay kipinde tıklama üst sınırı
+
+**Yalnız aşırı büyük isteklerde davranış değişti; öteki bütün çıktılar v6.4 ile bit bit aynı.** Ölçüm (`docs/PERFORMANCE_RELIABILITY.md`) decoy
+yolunda 10¹⁰ darbenin süreci bellek yetersizliğinden çökerttiğini, tek-foton yolunda sınırın diziler kurulduktan sonra uygulandığını buldu.
+
+- `QuantumKeyDistribution.requireClickBudget(tıklama)`: beklenen tıklama (zincirleme ard-darbede 1/(1 − P) ile) `MAX_RECONCILE_BITS` (2²⁴) değerini
+  aşarsa diziler kurulmadan `RangeError`. `deriveSiftedKeyEvents`'in iki yolunda; RNG tüketmez.
+- Test: `bb84/core_v65_click_limit_test.js` (C1–C4). `PHOTONNET_CORE_VERSION` "v6.5".
+- Dosya SHA-256 `35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c`, protokol parmak izi `3835e5163ef146f86070b422df0cc9c0c14debb5c27452ba111952e8438c5d24`.
 
 ## v6.4 (2026-12-28) — zincirleme ard-darbe (isteğe bağlı)
 

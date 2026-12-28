@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2026-12-28T23:29:40.122Z",
+  "checks": [
+    {
+      "name": "C1 Sınırın altında v6.4 ile bit bit aynı (tek-foton ve decoy; ard-darbe, ölü zaman)",
+      "ok": true,
+      "detail": "8/8 eşleşti"
+    },
+    {
+      "name": "C2 Sınırı aşan istek diziler kurulmadan reddediliyor (RangeError, < 100 ms, < 20 MB)",
+      "ok": true,
+      "detail": "tek-foton 1e+9: RangeError 0.6 ms, 0.1 MB; tek-foton 1e+10 zincir: RangeError 0.5 ms, 0.0 MB; tek-foton 1e+12: RangeError 0.6 ms, 0.2 MB; decoy 1e+10: RangeError 0.9 ms, 0.2 MB; decoy 1e+10 zincir: RangeError 0.7 ms, 0.2 MB; decoy 1e+12: RangeError 0.8 ms, 0.2 MB"
+    },
+    {
+      "name": "C3 Sınır MAX_RECONCILE_BITS; zincirleme büyüme hesaba katılıyor",
+      "ok": true,
+      "detail": "16777216: kabul, 16777217: RangeError; birincil %60, P 0,5: RangeError"
+    },
+    {
+      "name": "C4 Çok büyük turlu oturum süreci çökertmiyor",
+      "ok": true,
+      "detail": "RangeError: deriveSiftedKeyEvents: beklenen tıklama 180749050523 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün"
+    },
+    {
+      "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "35a867b4c159346c…"
+    }
+  ],
+  "passed": 5,
+  "total": 5
+}

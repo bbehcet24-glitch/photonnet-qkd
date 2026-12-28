@@ -149,9 +149,17 @@
  *                                    düşer ve su seviyesi yükselir: producedAtMs'i ondan yeni
  *                                    olmayan ya da producedAtMs'siz kayıt alınmaz. Ömür
  *                                    (--key-max-age-s) verilmişse izler ömür + 60 s sonra silinir.
- *   --retired-state=<dosya>       → yeniden başlatmaya karşı: içe aktarılan en yeni üretim anı
+ *   --cert/--key değişince (rotate_cert.sh) → KME yeni sertifikayı 2 s içinde, yeniden başlatmadan yükler; anahtar ile
+ *                                    sertifika eşleşmiyorsa eskisiyle sürer. Açık bağlantılar etkilenmez.
+ *   --retired-state=<dosya>       → yeniden başlatmaya karşı (gelen kutusu için): içe aktarılan en yeni üretim anı
  *                                    anahtarlar havuza girmeden önce yazılır, başlangıçta su
  *                                    seviyesi olur (öncekiler ve producedAtMs'siz kayıt alınmaz).
+ *   --issued-journal=<dosya>      → verildi günlüğü; --keystore ile HER ZAMAN tutulur (vars. <keystore>.issued). Dosyadan yüklenen
+ *                                    bir anahtar SAE'ye verilmeden önce key_ID'si diske işlenir (fdatasync, toplu). Yeniden
+ *                                    başlatmada aynı keystore yüklenince: iki tarafa da verilmiş anahtar alınmaz, master'a
+ *                                    verilip slave'in çekmediği anahtar yarı-açık olarak geri gelir, kalanlar kullanılabilir.
+ *                                    Günlük yazılamıyorsa anahtar verilmez (503), okunamıyorsa sunucu başlamaz. Anahtar
+ *                                    materyali içermez. Aynı günlüğü iki KME aynı anda kullanamaz (kilit).
  *   --key-max-age-s=<s>           → kullanılmamış anahtar ömrü (0,1–604800 s). Kayıttaki
  *                                    producedAtMs'ten (yoksa geliş anından) bu süre
  *                                    geçen anahtar sıfırlanıp silinir, teslim edilmez;
@@ -304,27 +312,52 @@ class KMEKeyStore {
     this.halfOpenHead = 0;
     this.keyMaxAgeMs = opts.keyMaxAgeMs == null ? null : opts.keyMaxAgeMs;
     this.expiredAgedCount = 0; // ömrü dolup hiç teslim edilmeden sıfırlanan anahtar sayısı
+    this.halfOpenCount = 0;    // şu an yarı-açık (master'da olan, slave'in çekmediği) anahtar sayısı
+    this.live = {};            // routeKey -> kullanılmamış anahtar sayısı (O(1))
+    this.dead = {};            // routeKey -> kuyrukta duran ama ömrü dolup silinmiş key_ID sayısı (tembel temizlik)
+    this.sourceCounts = {};    // routeKey -> Map<kaynak etiketi, kullanılmamış anahtar sayısı>
+    this.ageHeap = {};         // routeKey -> bornAt'e göre ikili yığın (yalnız keyMaxAgeMs verilmişse)
+    this.journal = opts.journal || null; // verildi günlüğü (IssuedJournal); yalnız --keystore'dan yüklenen anahtarlar için
   }
   /**
-   * Ömrü dolan KULLANILMAMIŞ anahtarları sıfırlar ve siler (yalnız keyMaxAgeMs verilmişse). Rotanın kuyruğu baştan sona
-   * taranır ve sıkıştırılır: O(rotadaki kullanılmamış anahtar). Anahtarlar üretim sırasıyla gelmeyebilir (farklı geçişler),
-   * bu yüzden yalnız baştan değil tümü taranır. Döner: bu çağrıda silinen sayı.
+   * Ömrü dolan KULLANILMAMIŞ anahtarları sıfırlar ve siler (yalnız keyMaxAgeMs verilmişse). Anahtarlar üretim sırasıyla
+   * gelmeyebilir (farklı geçişler), bu yüzden rota başına bornAt'e göre bir yığın tutulur: ömrü dolan yoksa O(1), her silinen
+   * anahtar O(log n). (Eskiden her çağrı bütün kuyruğu tarıyordu: 100 000 anahtarda enc_keys p50 15,6 ms —
+   * docs/PERFORMANCE_RELIABILITY.md.) Kuyruktaki key_ID yerinde kalır, sırası gelince atlanır. Döner: bu çağrıda silinen sayı.
    */
   expireAged(routeKey = null, now = Date.now()) {
     if (this.keyMaxAgeMs == null) return 0;
     let n = 0;
     for (const rk of routeKey == null ? Object.keys(this.unissued) : [routeKey]) {
-      const q = this.unissued[rk], map = this.routes[rk];
-      if (!q || !map) continue;
-      const keep = [];
-      for (let i = this.head[rk] || 0; i < q.length; i++) {
-        const e = map.get(q[i]);
-        if (!e) continue;
-        if (now - e.bornAt >= this.keyMaxAgeMs) { this._countSize(rk, e.sizeBits, -1); this._zeroizeAndDelete(map, e); this.expiredAgedCount++; n++; } else keep.push(q[i]);
+      const h = this.ageHeap[rk], map = this.routes[rk];
+      if (!h || !map) continue;
+      while (h.length && now - h[0].bornAt >= this.keyMaxAgeMs) {
+        const e = this._heapPop(h);
+        if (!e.keyBuf || e.issuedToMaster) continue; // bu arada verilmiş ya da silinmiş
+        this._count(rk, e, -1); this._zeroizeAndDelete(map, e); this.expiredAgedCount++; this.dead[rk]++; n++;
       }
-      this.unissued[rk] = keep; this.head[rk] = 0;
+      if (this.dead[rk] > this.live[rk] + 1024) { // ölü key_ID'ler çoğunluktaysa kuyruk bir kez sıkıştırılır (amortize O(1))
+        this.unissued[rk] = this.unissued[rk].slice(this.head[rk]).filter((id) => map.has(id)); this.head[rk] = 0; this.dead[rk] = 0;
+      }
+      if (h.length > 2 * this.live[rk] + 1024) { // verilmiş anahtarların yığındaki izleri
+        const keep = h.filter((e) => e.keyBuf && !e.issuedToMaster).sort((a, b) => a.bornAt - b.bornAt); this.ageHeap[rk] = keep; // sıralı dizi geçerli yığındır
+      }
     }
     return n;
+  }
+  _heapPush(h, e) {
+    let i = h.length; h.push(e);
+    while (i > 0) { const p = (i - 1) >> 1; if (h[p].bornAt <= e.bornAt) break; h[i] = h[p]; i = p; }
+    h[i] = e;
+  }
+  _heapPop(h) {
+    const top = h[0], x = h.pop();
+    if (h.length) {
+      let i = 0;
+      for (;;) { let c = 2 * i + 1; if (c >= h.length) break; if (c + 1 < h.length && h[c + 1].bornAt < h[c].bornAt) c++; if (h[c].bornAt >= x.bornAt) break; h[i] = h[c]; i = c; }
+      h[i] = x;
+    }
+    return top;
   }
   // Anahtar baytları bir Buffer'da tutulur ve silinirken sıfırlanır (fill(0)). Sınır: yanıt için üretilen base64
   // dizgisi ve içe aktarılan JSON'un dizgileri JavaScript'te yerinde silinemez; çöp toplanana kadar bellekte kalır.
@@ -363,23 +396,29 @@ class KMEKeyStore {
       this.halfOpenHead++;
       const map = this.routes[h.routeKey];
       const e = map && map.get(h.key_ID);
-      if (e && e.issuedToMaster && !e.issuedToSlave) { this._zeroizeAndDelete(map, e); this.expiredCount++; n++; }
+      if (e && e.issuedToMaster && !e.issuedToSlave) { this._zeroizeAndDelete(map, e); this.expiredCount++; this.halfOpenCount--; n++; }
     }
     if (this.halfOpenHead > 4096 && this.halfOpenHead * 2 >= this.halfOpen.length) { this.halfOpen = this.halfOpen.slice(this.halfOpenHead); this.halfOpenHead = 0; }
     return n;
   }
 
-  _resetRoute(routeKey) { this.routes[routeKey] = new Map(); this.unissued[routeKey] = []; this.head[routeKey] = 0; this.sizeCounts[routeKey] = new Map(); }
-  _countSize(routeKey, sizeBits, d) {
-    const m = this.sizeCounts[routeKey], c = (m.get(sizeBits) || 0) + d;
-    if (c > 0) m.set(sizeBits, c); else m.delete(sizeBits);
+  _resetRoute(routeKey) {
+    this.routes[routeKey] = new Map(); this.unissued[routeKey] = []; this.head[routeKey] = 0; this.sizeCounts[routeKey] = new Map();
+    this.sourceCounts[routeKey] = new Map(); this.live[routeKey] = 0; this.dead[routeKey] = 0; this.ageHeap[routeKey] = [];
+  }
+  /** Kullanılmamış anahtar sayaçları (toplam, boyut, kaynak): bir anahtar havuza girince +1, verilince ya da silinince −1. */
+  _count(routeKey, e, d) {
+    this.live[routeKey] += d;
+    for (const [m, k] of [[this.sizeCounts[routeKey], e.sizeBits], [this.sourceCounts[routeKey], e.source || "unlabelled"]]) { const c = (m.get(k) || 0) + d; if (c > 0) m.set(k, c); else m.delete(k); }
   }
   /** Rotada verilen boyutta kullanılmamış anahtar sayısı. O(1). */
   countOfSize(routeKey, sizeBits) { return (this.sizeCounts[routeKey] && this.sizeCounts[routeKey].get(sizeBits)) || 0; }
   /** Boyut belirtilmeyen isteğin ve /status key_size'ın boyutu: `preferred` depoda varsa (ya da depo boşsa) o, yoksa en eski anahtarınki. */
   defaultSize(routeKey, preferred) {
     if (!this._available(routeKey) || this.countOfSize(routeKey, preferred) > 0) return preferred;
-    return this.routes[routeKey].get(this.unissued[routeKey][this.head[routeKey] || 0]).sizeBits;
+    const q = this.unissued[routeKey], map = this.routes[routeKey];
+    while (!map.has(q[this.head[routeKey]])) { this.head[routeKey]++; this.dead[routeKey]--; } // baştaki ömrü dolmuş izler
+    return map.get(q[this.head[routeKey]]).sizeBits;
   }
   _ensure(routeKey) {
     if (!this.routes[routeKey]) { this._resetRoute(routeKey); }
@@ -398,21 +437,22 @@ class KMEKeyStore {
     // her okuma Buffer'dan yeni bir dizgi üretir, sıfırlandıktan sonra null döner.
     Object.defineProperty(entry, "key", { enumerable: false, configurable: true, get() { return this.keyBuf ? this.keyBuf.toString("base64") : null; } });
     this._ensure(routeKey).set(entry.key_ID, entry);
+    if (entry.issuedToMaster) return; // günlükten geri gelen yarı-açık anahtar: havuza girmez
     this.unissued[routeKey].push(entry.key_ID);
-    this._countSize(routeKey, entry.sizeBits, 1);
+    this._count(routeKey, entry, 1);
+    if (this.keyMaxAgeMs != null) this._heapPush(this.ageHeap[routeKey], entry);
   }
   // Baş-işaretçili O(1) dequeue: `n` un-issued key_ID döndürür. Baş,
   // dizinin yarısını geçince bir kez sıkıştırılır (amortize O(1)).
   _dequeue(routeKey, n) {
-    const q = this.unissued[routeKey] || [];
+    const q = this.unissued[routeKey] || [], map = this.routes[routeKey], out = [];
     let h = this.head[routeKey] || 0;
-    const out = q.slice(h, h + n);
-    h += out.length;
+    for (; h < q.length && out.length < n; h++) { if (map.has(q[h])) out.push(q[h]); else this.dead[routeKey]--; } // ömrü dolmuş izler atlanır
     if (h > 4096 && h * 2 >= q.length) {           // yarıdan çoğu tüketildi → sıkıştır
       this.unissued[routeKey] = q.slice(h); h = 0;
     }
     this.head[routeKey] = h;
-    for (const id of out) this._countSize(routeKey, this.routes[routeKey].get(id).sizeBits, -1);
+    for (const id of out) this._count(routeKey, map.get(id), -1);
     return out;
   }
   /** Yalnız `sizeBits` boyutlu ilk n key_ID (FIFO). Depo tek boyutluysa O(n) baş-işaretçili yol; karışıksa kuyruk taranır. */
@@ -420,13 +460,13 @@ class KMEKeyStore {
     if (this.sizeCounts[routeKey].size === 1) return this._dequeue(routeKey, n);
     const q = this.unissued[routeKey], map = this.routes[routeKey], out = [], skipped = [];
     let i = this.head[routeKey] || 0;
-    for (; i < q.length && out.length < n; i++) (map.get(q[i]).sizeBits === sizeBits ? out : skipped).push(q[i]);
+    for (; i < q.length && out.length < n; i++) { const e = map.get(q[i]); if (e) (e.sizeBits === sizeBits ? out : skipped).push(q[i]); else this.dead[routeKey]--; }
     this.unissued[routeKey] = skipped.concat(q.slice(i)); this.head[routeKey] = 0;
-    this._countSize(routeKey, sizeBits, -out.length);
+    for (const id of out) this._count(routeKey, map.get(id), -1);
     return out;
   }
   _available(routeKey) {
-    return (this.unissued[routeKey]?.length || 0) - (this.head[routeKey] || 0);
+    return this.live[routeKey] || 0;
   }
 
   static normSae(s) { return String(s).replace(/^SAE-/i, ""); }
@@ -462,7 +502,8 @@ class KMEKeyStore {
     // değildir; DOĞRU üreten taraf (PhotonNet, tüketilen kaydı budar) bu
     // anahtarları export'a KOYMAZ — dolayısıyla merge onları diriltmez.
     // merge:false yalnız eski davranışı yeniden üretmek (kıyas) içindir.
-    const { merge = true } = opts;
+    const { merge = true, keystore = false } = opts; // keystore: başlangıçta --keystore dosyası; anahtarları verildi günlüğüne bağlanır
+    const J = keystore ? this.journal : null, restored = [];
     // ATOMİK İÇE AKTARIM (canlı besleme): önce TÜM kayıtlar doğrulanır, sonra eklenir. Tek bir bozuk kayıt (yanlış base64
     // uzunluğu — yarım ya da dolgulu anahtar —, geçersiz key_ID, gelecekteki producedAtMs) içe aktarımın TAMAMINI reddeder;
     // depo yarım kalmaz. Node tek iş parçacıklıdır ve bu fonksiyon eşzamanlıdır: enc_keys/dec_keys işleyicileri içe aktarımın
@@ -499,16 +540,26 @@ class KMEKeyStore {
       for (const e of entries || []) {
         if (map.has(e.key_ID)) continue;          // var olan durumu KORU (merge)
         if (this.retired.has(e.key_ID)) { this.rejectedReplayCount++; continue; } // teslim edilmiş/silinmiş anahtar diriltilmez
-        if ((this.requireProducedAt && e.producedAtMs == null) || (this.watermarkMs != null && e.producedAtMs != null && e.producedAtMs <= this.watermarkMs)) {
+        const was = J ? J.state.get(e.key_ID) : undefined;
+        if (was && was.done) { // önceki süreçte iki tarafa da verildi: alınmaz, gelen kutusundan da dirilemez
+          this._retire({ key_ID: e.key_ID, producedAtMs: e.producedAtMs, bornAt: e.producedAtMs != null ? e.producedAtMs : now }); this.rejectedReplayCount++; continue;
+        }
+        // Su seviyesi, günlüğü önceden var olan keystore'a uygulanmaz: hangi anahtarın verildiği tek tek biliniyor
+        if (!(J && J.existed) && ((this.requireProducedAt && e.producedAtMs == null) || (this.watermarkMs != null && e.producedAtMs != null && e.producedAtMs <= this.watermarkMs))) {
           this.rejectedWatermarkCount++; continue; // izi düşürülmüş olabilecek eski kayıt: alınmaz (fail-closed)
         }
         this._add(routeKey, {
           key_ID: e.key_ID, key: e.key, sizeBits: e.sizeBits, blockIndex: e.blockIndex,
           issuedToMaster: false, issuedToSlave: false, ...(e.producedAtMs != null ? { producedAtMs: e.producedAtMs } : {}),
-          ...(e.source != null ? { source: e.source } : {}),
+          ...(e.source != null ? { source: e.source } : {}), ...(J ? { journaled: true } : {}),
+          ...(was ? { issuedToMaster: true, issuedAt: was.t, masterSae: was.master, slaveSae: was.slave } : {}),
         });
+        if (was) restored.push({ routeKey, key_ID: e.key_ID, t: was.t });
       }
       this._enforceCapacity(routeKey);
+    }
+    if (restored.length) { // yarı-açık listesi veriliş sırasındadır (TTL süpürmesi baştan ilerler)
+      this.halfOpen = this.halfOpen.slice(this.halfOpenHead).concat(restored).sort((a, b) => a.t - b.t); this.halfOpenHead = 0; this.halfOpenCount += restored.length; this.expireHalfOpen();
     }
     this.expireAged();   // ömrü zaten dolmuş olarak gelenler hemen silinir
   }
@@ -524,13 +575,8 @@ class KMEKeyStore {
     }
     return n;
   }
-  /** Rotadaki kullanılmamış anahtarların kaynak etiketine göre sayısı (durum uzantısı; O(rota)). */
-  storedBySource(routeKey) {
-    const q = this.unissued[routeKey] || [], map = this.routes[routeKey], out = {};
-    if (!map) return out;
-    for (let i = this.head[routeKey] || 0; i < q.length; i++) { const e = map.get(q[i]); if (e) { const k = e.source || "unlabelled"; out[k] = (out[k] || 0) + 1; } }
-    return out;
-  }
+  /** Rotadaki kullanılmamış anahtarların kaynak etiketine göre sayısı (durum uzantısı). O(etiket sayısı). */
+  storedBySource(routeKey) { return Object.fromEntries(this.sourceCounts[routeKey] || []); }
 
   seedDemo(routeKey = "ANK-IST", count = 5, sizeBits = DEFAULT_KEY_SIZE_BITS) {
     // Sentetik ama GERÇEK rastgele (crypto.randomBytes) anahtarlarla — yalnızca
@@ -547,7 +593,7 @@ class KMEKeyStore {
   }
 
   availableCount(routeKey) {
-    // Baş-işaretçili bakımlı sayaç — O(1). Ömür politikası verilmişse önce rota süpürülür (O(rota)).
+    // Bakımlı sayaç — O(1). Ömür politikası verilmişse önce ömrü dolanlar silinir (dolan yoksa O(1)).
     this.expireAged(routeKey);
     return this._available(routeKey);
   }
@@ -577,7 +623,9 @@ class KMEKeyStore {
     for (const e of chosen) {
       e.issuedToMaster = true; e.issuedAt = t; this.halfOpen.push({ routeKey, key_ID: e.key_ID, t });
       if (parties) { e.masterSae = KMEKeyStore.normSae(parties.master); e.slaveSae = KMEKeyStore.normSae(parties.slave); }
+      if (e.journaled) this.journal.issued(e);
     }
+    this.halfOpenCount += chosen.length;
     this.deliveredCount += chosen.length;
     return chosen.map((e) => ({ key_ID: e.key_ID, key: e.keyBuf.toString("base64") }));
   }
@@ -613,8 +661,9 @@ class KMEKeyStore {
     for (const id of keyIds) {
       const entry = map.get(id);
       if (entry && entry.issuedToSlave) {
+        if (entry.journaled) this.journal.completed(entry);
         this._zeroizeAndDelete(map, entry);    // O(1)
-        this.destroyedCount++;
+        this.destroyedCount++; this.halfOpenCount--;
       }
     }
     return results;
@@ -624,6 +673,71 @@ class KMEKeyStore {
 class KMEError extends Error {
   constructor(statusCode, message) { super(message); this.statusCode = statusCode; }
 }
+
+// ── VERİLDİ GÜNLÜĞÜ (--keystore ile her zaman) ─────────────────────
+// Sorun (docs/PERFORMANCE_RELIABILITY.md): havuz bellektedir, --keystore dosyası ise diskte değişmeden durur. Aynı dosyayla yeniden
+// başlayan KME, iki tarafa da verilmiş anahtarları YENİDEN veriyordu. Günlük, key_ID'yi anahtar yanıtla çıkmadan ÖNCE diske işler.
+// Satırlar: ["M",key_ID,t,master,slave] master'a verildi · ["S",key_ID] slave de aldı. Anahtar materyali yazılmaz. Boyutu keystore
+// ile sınırlıdır (anahtar başına en çok iki satır); gelen kutusundan gelen anahtarlar yazılmaz (onlar için --retired-state).
+// Çökme anında yarım kalan SON satırın yanıtı gönderilmemiştir: atılır. Ortadaki bozuk satırda sunucu başlamaz (fail-closed).
+class IssuedJournal {
+  constructor(file) {
+    this.file = file; this.state = new Map(); this.buf = []; this.waiters = []; this.flushing = false; this.failed = null;
+    this._lock();
+    let raw = null; try { raw = fs.readFileSync(file, "utf8"); } catch (e) { if (e.code !== "ENOENT") throw new Error(`verildi günlüğü okunamadı (${file}): ${e.message}`); }
+    this.existed = raw != null;
+    if (raw) {
+      const end = raw.lastIndexOf("\n") + 1; if (end < raw.length) fs.truncateSync(file, Buffer.byteLength(raw.slice(0, end)));
+      raw.slice(0, end).split("\n").forEach((l, i) => {
+        if (!l) return; let x = null; try { x = JSON.parse(l); } catch (_) { /* aşağıda */ }
+        if (Array.isArray(x) && x[0] === "M" && typeof x[1] === "string" && Number.isFinite(x[2])) this.state.set(x[1], { t: x[2], master: x[3] ?? undefined, slave: x[4] ?? undefined, done: false });
+        else if (Array.isArray(x) && x[0] === "S" && this.state.has(x[1])) this.state.get(x[1]).done = true;
+        else throw new Error(`verildi günlüğü bozuk (${file}, satır ${i + 1}) — hangi anahtarların kullanıldığı bilinmeden başlatılmaz`);
+      });
+    }
+    this.fd = fs.openSync(file, "a", 0o600);
+    try { const d = fs.openSync(require("path").dirname(file), "r"); fs.fsyncSync(d); fs.closeSync(d); } catch (_) { /* dizin fsync'i her dosya sisteminde yok */ }
+  }
+  /** Aynı günlüğü kullanan ikinci bir KME aynı anahtarları verirdi. Kilit sahibi ölmüşse (çökme) devralınır. */
+  _lock() {
+    const f = this.file + ".lock"; let pid = null;
+    try { pid = Number(fs.readFileSync(f, "utf8")); } catch (_) { /* kilit yok */ }
+    if (pid && pid !== process.pid) {
+      let alive = true; try { process.kill(pid, 0); } catch (e) { alive = e.code === "EPERM"; }
+      if (alive) { try { alive = /etsi014_kme_server/.test(fs.readFileSync(`/proc/${pid}/cmdline`, "utf8")); } catch (_) { /* /proc yoksa: yaşıyor say */ } }
+      if (alive) throw new Error(`verildi günlüğü başka bir KME sürecinde açık (pid ${pid}, ${this.file}) — aynı keystore iki KME'ye verilemez`);
+    }
+    fs.writeFileSync(f, String(process.pid), { mode: 0o600 });
+    process.on("exit", () => { try { if (Number(fs.readFileSync(f, "utf8")) === process.pid) fs.unlinkSync(f); } catch (_) { /* yok */ } });
+  }
+  issued(e) { this.buf.push(JSON.stringify(["M", e.key_ID, e.issuedAt, e.masterSae ?? null, e.slaveSae ?? null])); }
+  completed(e) { this.buf.push(JSON.stringify(["S", e.key_ID])); }
+  /** O ana kadar eklenen satırlar diske inince çözülür. Bekleyen istekler tek fdatasync paylaşır. Hata kalıcıdır: KME artık anahtar vermez. */
+  commit() {
+    if (this.failed) return Promise.reject(this.failed);
+    if (!this.buf.length && !this.flushing) return Promise.resolve();
+    return new Promise((ok, no) => { this.waiters.push({ ok, no }); this._flush(); });
+  }
+  _flush() {
+    if (this.flushing) return;
+    this.flushing = true;
+    setImmediate(() => { // aynı turda gelen istekler toplansın
+      const w = this.waiters, text = this.buf.length ? this.buf.join("\n") + "\n" : ""; this.waiters = []; this.buf = [];
+      const end = (err) => {
+        this.flushing = false;
+        if (err) { this.failed = new KMEError(503, `Verildi günlüğü yazılamadı — anahtar verilmiyor (fail-closed): ${err.code || err.message}`); console.error(`[KME] ${this.failed.message}`); for (const x of w.concat(this.waiters)) x.no(this.failed); this.waiters = []; return; }
+        for (const x of w) x.ok();
+        if (this.waiters.length) this._flush();
+      };
+      const data = Buffer.from(text); let off = 0;
+      const step = () => fs.write(this.fd, data, off, data.length - off, null, (e, n) => { if (e) return end(e); off += n; if (off < data.length) return step(); fs.fdatasync(this.fd, end); });
+      if (data.length) step(); else end(null);
+    });
+  }
+}
+/** Anahtar içeren yanıttan önce: verildiği diske işlenmiş olmalı. Günlük zaten bozuksa hiçbir anahtar ayrılmaz. */
+const journalReady = () => { if (store.journal && store.journal.failed) throw store.journal.failed; };
+const journalCommit = () => (store.journal ? store.journal.commit() : null);
 
 let retiredStateMs = null;
 if (RETIRED_STATE) {
@@ -638,7 +752,8 @@ function persistImportedUpTo(ms) { // eşzamanlı, atomik (tmp + rename): anahta
   retiredStateMs = ms;
 }
 const store = new KMEKeyStore({ keyMaxAgeMs: KEY_MAX_AGE_MS, maxKeyCount: MAX_KEY_COUNT, retiredMax: RETIRED_MAX,
-  watermarkMs: retiredStateMs, onBeforeImport: RETIRED_STATE ? persistImportedUpTo : null });
+  watermarkMs: retiredStateMs, onBeforeImport: RETIRED_STATE ? persistImportedUpTo : null,
+  journal: args.keystore && !args["seed-demo"] ? new IssuedJournal(args["issued-journal"] || `${args.keystore}.issued`) : null });
 // Yarı-açık TTL süpürmesi: isteklerden bağımsız da çalışır (unref: süreci açık tutmaz).
 setInterval(() => store.expireHalfOpen(), Math.max(250, Math.min(5000, HALF_OPEN_TTL_MS / 4))).unref();
 if (KEY_MAX_AGE_MS != null) setInterval(() => { store.expireAged(); store.pruneRetired(); }, Math.max(100, Math.min(5000, KEY_MAX_AGE_MS / 10))).unref();
@@ -648,8 +763,9 @@ if (args["seed-demo"]) {
   console.log("[KME] Sentetik demo anahtarları yüklendi: rota=ANK-IST, 5 anahtar × 256bit (SAE-ANK <-> SAE-IST)");
 } else if (args.keystore) {
   const raw = JSON.parse(fs.readFileSync(args.keystore, "utf8"));
-  store.loadFromExport(raw);
+  store.loadFromExport(raw, { keystore: true });
   const routeCounts = Object.entries(store.routes).map(([k, v]) => `${k}:${v.size}`).join(", ");
+  if (store.journal.existed) console.log(`[KME] Verildi günlüğü '${store.journal.file}': ${store.rejectedReplayCount} kullanılmış anahtar atlandı, ${store.halfOpenCount} yarı-açık anahtar geri yüklendi`);
   console.log(`[KME] '${args.keystore}' içe aktarıldı — rotalar: ${routeCounts || "(boş)"}`);
 } else {
   console.log("[KME] UYARI: --keystore veya --seed-demo verilmedi, depo BOŞ başlıyor. Anahtar eklemek için PhotonNet'in '🔐 KME Anahtar Deposu' JSON'unu --keystore ile verin.");
@@ -945,6 +1061,7 @@ async function handleStatus(req, res, counterpartSaeId) {
     status_extension: {
       photonnet_note: "Bu KME yalnızca CascadeReconciliation.reconcile() ile residualErrors=0 doğrulanmış VE QKDSecurityProof.secureKeyLengthWithMu() ile ℓ>0 finite-key-kanıtlı bloklardan üretilmiş anahtarları servis eder.",
       half_open_ttl_s: HALF_OPEN_TTL_MS / 1000,
+      half_open_count: store.halfOpenCount,
       destroyed_count: store.destroyedCount,
       expired_half_open_count: store.expiredCount,
       key_max_age_s: KEY_MAX_AGE_MS == null ? null : KEY_MAX_AGE_MS / 1000,
@@ -983,7 +1100,9 @@ async function handleEncKeys(req, res, slaveSaeId) {
   const number = params.number ?? 1;
   if (!Number.isInteger(number) || number < 1 || number > 128) throw new KMEError(400, "'number' 1-128 aralığında bir tam sayı olmalı (max_key_per_request)");
 
+  journalReady();
   const chosen = store.takeForMaster(routeKey, number, params.size ?? null, { master: masterSaeId, slave: slaveSaeId });
+  await journalCommit();
   sendJson(res, 200, { keys: chosen.map(e => ({ key_ID: e.key_ID, key: e.key })) });
 }
 
@@ -1005,7 +1124,9 @@ async function handleDecKeys(req, res, masterSaeId) {
     keyIds = [single];
   }
 
+  journalReady();
   const chosen = store.takeForSlave(routeKey, keyIds, { caller: slaveSaeId, master: masterSaeId });
+  await journalCommit();
   sendJson(res, 200, { keys: chosen.map(e => ({ key_ID: e.key_ID, key: e.key })) });
 }
 
@@ -1075,7 +1196,7 @@ if (args.cert && args.key && args.ca) {
   // crl:[...] (opsiyonel) → CA'ya karşı GEÇERLİ olsa bile, BU listede
   //   (pki_tools/revoke_cert.sh'in ürettiği) seri numarası bulunan
   //   sertifikalar YİNE DE reddedilir — bkz. pki_tools/revoke_cert.sh.
-  const secureOpts = {
+  let secureOpts = {
     cert: fs.readFileSync(args.cert), key: fs.readFileSync(args.key),
     ca: [fs.readFileSync(args.ca)], requestCert: true, rejectUnauthorized: true,
   };
@@ -1130,13 +1251,32 @@ if (args.cert && args.key && args.ca) {
   if (args.crl) {
     fs.watchFile(args.crl, { interval: 2000 }, () => {
       try {
-        server.setSecureContext({ ...secureOpts, crl: [fs.readFileSync(args.crl)] });
+        const next = { ...secureOpts, crl: [fs.readFileSync(args.crl)] };
+        server.setSecureContext(next); secureOpts = next; // sonraki sertifika yenilemesi bu CRL'yi korur
         console.log(`[KME] CRL yeniden yüklendi (${args.crl}) — yeni bağlantılar güncel iptal listesine göre değerlendirilecek.`);
       } catch (e) {
         console.error(`[KME] CRL yeniden yükleme HATASI (eski CRL kullanılmaya devam ediliyor): ${e.message}`);
       }
     });
   }
+  // ── SUNUCU SERTİFİKASI HOT-RELOAD ── rotate_cert.sh anahtar ve sertifikayı iki ayrı dosya olarak değiştirir. Yalnız ikisi
+  // eşleşiyorsa ve sertifika şu an geçerliyse yüklenir; aksi hâlde eskisiyle sürülür ve sonraki değişiklikte yeniden denenir.
+  // Yeniden başlatma gerekmez: havuz ve yarı-açık anahtarlar yerinde kalır. Açık bağlantılar kapanana dek eski oturumla sürer.
+  const reloadServerCert = () => {
+    try {
+      const cert = fs.readFileSync(args.cert), key = fs.readFileSync(args.key);
+      if (cert.equals(secureOpts.cert) && key.equals(secureOpts.key)) return;
+      const x = new crypto.X509Certificate(cert), now = Date.now();
+      if (!x.checkPrivateKey(crypto.createPrivateKey(key))) throw new Error("anahtar ile sertifika eşleşmiyor (yenileme sürüyor olabilir)");
+      if (!(Date.parse(x.validFrom) <= now + 60000 && now < Date.parse(x.validTo))) throw new Error(`sertifika şu an geçerli değil (${x.validFrom} – ${x.validTo})`);
+      const next = { ...secureOpts, cert, key };
+      server.setSecureContext(next); secureOpts = next;
+      console.log(`[KME] Sunucu sertifikası yeniden yüklendi (bitiş ${x.validTo}) — yeni bağlantılar yeni sertifikayı görür.`);
+    } catch (e) {
+      console.error(`[KME] Sunucu sertifikası yeniden yüklenemedi (eskisi kullanılmaya devam ediyor): ${e.message}`);
+    }
+  };
+  for (const f of new Set([args.cert, args.key])) fs.watchFile(f, { interval: 2000 }, reloadServerCert);
 }
 // PROD-STRIP-BEGIN: demo-server-modes
 else if (args.cert && args.key) {
@@ -1166,4 +1306,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { KMEKeyStore, KMEError, store, server, readShieldGate, assertShieldGate, drainKeystoreInbox };
+module.exports = { KMEKeyStore, KMEError, IssuedJournal, store, server, readShieldGate, assertShieldGate, drainKeystoreInbox };

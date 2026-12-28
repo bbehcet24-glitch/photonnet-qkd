@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-28T23:12:10.174Z",
- "coreSha256": "02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd",
+ "generatedAt": "2026-12-28T23:37:54.850Z",
+ "coreSha256": "35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c",
  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
- "seconds": 61.422,
+ "seconds": 44.712,
  "checks": [
   {
    "name": "S1 Toplam olay sayısı darbe sayısını hiç aşmıyor; sayaçlar olay listesiyle aynı (P = 0,5, doygun kanal dahil)",
@@ -26,11 +26,11 @@
   },
   {
    "name": "S5 Belleğe sığmayacak istek baştan, bir sınırla reddediliyor (çökme ya da bellek tükendikten sonra hata yok)",
-   "ok": false,
-   "detail": "single-photon/off 1e+8: ok; single-photon/off 1e+9: refused by a limit; single-photon/off 1e+10: failed after allocating; single-photon/off 1e+12: failed after allocating; single-photon/chain 1e+8: ok; single-photon/chain 1e+9: refused by a limit; single-photon/chain 1e+10: failed after allocating; single-photon/chain 1e+12: failed after allocating; decoy/off 1e+8: ok; decoy/off 1e+9: ok; decoy/off 1e+10: crash: out of memory; decoy/off 1e+12: failed after allocating; decoy/chain 1e+8: ok; decoy/chain 1e+9: ok; decoy/chain 1e+10: crash: out of memory; decoy/chain 1e+12: failed after allocating"
+   "ok": true,
+   "detail": "single-photon/off 1e+8: ok; single-photon/off 1e+9: refused by a limit; single-photon/off 1e+10: refused by a limit; single-photon/off 1e+12: refused by a limit; single-photon/chain 1e+8: ok; single-photon/chain 1e+9: refused by a limit; single-photon/chain 1e+10: refused by a limit; single-photon/chain 1e+12: refused by a limit; decoy/off 1e+8: ok; decoy/off 1e+9: ok; decoy/off 1e+10: refused by a limit; decoy/off 1e+12: refused by a limit; decoy/chain 1e+8: ok; decoy/chain 1e+9: ok; decoy/chain 1e+10: refused by a limit; decoy/chain 1e+12: refused by a limit"
   }
  ],
- "passed": 4,
+ "passed": 5,
  "total": 5,
  "cost": [
   {
@@ -38,90 +38,90 @@
    "model": "off",
    "P": 0,
    "events": 881057,
-   "usPerEvent": 0.27642025430817757,
-   "bytesPerEvent": 133.86684402938744,
-   "rssMb": 157.1640625
+   "usPerEvent": 0.24641198015565394,
+   "bytesPerEvent": 133.57395946005764,
+   "rssMb": 156.17578125
   },
   {
    "path": "single-photon",
    "model": "mean",
    "P": 0.05,
    "events": 922941,
-   "usPerEvent": 0.2732709891531528,
-   "bytesPerEvent": 128.20456345530212,
-   "rssMb": 157.52734375
+   "usPerEvent": 0.27122643809300917,
+   "bytesPerEvent": 127.60987322049839,
+   "rssMb": 156.30078125
   },
   {
    "path": "single-photon",
    "model": "chain",
    "P": 0.05,
    "events": 927770,
-   "usPerEvent": 0.3473037498517952,
-   "bytesPerEvent": 154.4813218793451,
-   "rssMb": 181.3359375
+   "usPerEvent": 0.35002532955366095,
+   "bytesPerEvent": 154.79036399107537,
+   "rssMb": 180.95703125
   },
   {
    "path": "single-photon",
    "model": "chain",
    "P": 0.25,
    "events": 1175151,
-   "usPerEvent": 0.30192034895941033,
-   "bytesPerEvent": 131.0063608846863,
-   "rssMb": 191.453125
+   "usPerEvent": 0.3109642930993549,
+   "bytesPerEvent": 130.77631725625048,
+   "rssMb": 190.54296875
   },
   {
    "path": "single-photon",
    "model": "chain",
    "P": 0.5,
    "events": 1762676,
-   "usPerEvent": 0.313347433107389,
-   "bytesPerEvent": 108.96479670682531,
-   "rssMb": 227.859375
+   "usPerEvent": 0.3197825351908122,
+   "bytesPerEvent": 108.9601492276516,
+   "rssMb": 227.1875
   },
   {
    "path": "decoy",
    "model": "off",
    "P": 0,
    "events": 888390,
-   "usPerEvent": 0.3585125901912448,
-   "bytesPerEvent": 184.6632582536949,
-   "rssMb": 201.09375
+   "usPerEvent": 0.3639426378054683,
+   "bytesPerEvent": 185.21191818908363,
+   "rssMb": 200.90234375
   },
   {
    "path": "decoy",
    "model": "mean",
    "P": 0.05,
    "events": 933236,
-   "usPerEvent": 0.337970245468456,
-   "bytesPerEvent": 176.5311411047152,
-   "rssMb": 201.859375
+   "usPerEvent": 0.3859966825111762,
+   "bytesPerEvent": 214.0529512363432,
+   "rssMb": 234.5390625
   },
   {
    "path": "decoy",
    "model": "chain",
    "P": 0.05,
    "events": 935656,
-   "usPerEvent": 0.4979383448617868,
-   "bytesPerEvent": 267.62492197987297,
-   "rssMb": 283.515625
+   "usPerEvent": 0.5148601622818643,
+   "bytesPerEvent": 268.21590841078347,
+   "rssMb": 283.33984375
   },
   {
    "path": "decoy",
    "model": "chain",
    "P": 0.25,
    "events": 1185045,
-   "usPerEvent": 0.4148019695454603,
-   "bytesPerEvent": 213.2984452067221,
-   "rssMb": 285.765625
+   "usPerEvent": 0.4457045934964495,
+   "bytesPerEvent": 212.99773763865508,
+   "rssMb": 284.70703125
   },
   {
    "path": "decoy",
    "model": "chain",
    "P": 0.5,
    "events": 1776355,
-   "usPerEvent": 0.3824573353862263,
-   "bytesPerEvent": 223.4248897320637,
-   "rssMb": 423.1875
+   "usPerEvent": 0.40110676075446633,
+   "bytesPerEvent": 223.38338451491958,
+   "rssMb": 422.453125
   }
  ],
  "bound": [
@@ -173,8 +173,8 @@
    "nPulses": 100000000,
    "result": "ok",
    "events": 4002060,
-   "ms": 922,
-   "rssMb": 396.7265625
+   "ms": 958,
+   "rssMb": 440.859375
   },
   {
    "path": "single-photon",
@@ -182,26 +182,26 @@
    "nPulses": 1000000000,
    "result": "refused by a limit",
    "error": "RangeError",
-   "message": "bb84Reconcile: bitCount 40006926 > üst sınır 16777216",
-   "rssMb": 859.77734375
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 40006926 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.16015625
   },
   {
    "path": "single-photon",
    "model": "off",
    "nPulses": 10000000000,
-   "result": "failed after allocating",
+   "result": "refused by a limit",
    "error": "RangeError",
-   "message": "Invalid array length",
-   "rssMb": 1868.453125
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 400026004 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.06640625
   },
   {
    "path": "single-photon",
    "model": "off",
    "nPulses": 1000000000000,
-   "result": "failed after allocating",
+   "result": "refused by a limit",
    "error": "RangeError",
-   "message": "Invalid array length",
-   "rssMb": 1868.6328125
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 40000800043 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.078125
   },
   {
    "path": "single-photon",
@@ -209,8 +209,8 @@
    "nPulses": 100000000,
    "result": "ok",
    "events": 5336054,
-   "ms": 1610,
-   "rssMb": 572.28125
+   "ms": 1611,
+   "rssMb": 571.328125
   },
   {
    "path": "single-photon",
@@ -218,26 +218,26 @@
    "nPulses": 1000000000,
    "result": "refused by a limit",
    "error": "RangeError",
-   "message": "bb84Reconcile: bitCount 53345963 > üst sınır 16777216",
-   "rssMb": 1598.5703125
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 53342568 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.203125
   },
   {
    "path": "single-photon",
    "model": "chain",
    "nPulses": 10000000000,
-   "result": "failed after allocating",
+   "result": "refused by a limit",
    "error": "RangeError",
-   "message": "Invalid array length",
-   "rssMb": 1868.6796875
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 533368005 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.1640625
   },
   {
    "path": "single-photon",
    "model": "chain",
    "nPulses": 1000000000000,
-   "result": "failed after allocating",
+   "result": "refused by a limit",
    "error": "RangeError",
-   "message": "Invalid array length",
-   "rssMb": 1868.54296875
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 53334400057 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.11328125
   },
   {
    "path": "decoy",
@@ -245,8 +245,8 @@
    "nPulses": 100000000,
    "result": "ok",
    "events": 1111164,
-   "ms": 345,
-   "rssMb": 229.1875
+   "ms": 327,
+   "rssMb": 201.35546875
   },
   {
    "path": "decoy",
@@ -254,24 +254,26 @@
    "nPulses": 1000000000,
    "result": "ok",
    "events": 11102903,
-   "ms": 4183,
-   "rssMb": 1745.796875
+   "ms": 3995,
+   "rssMb": 1670.46875
   },
   {
    "path": "decoy",
    "model": "off",
    "nPulses": 10000000000,
-   "result": "crash: out of memory",
-   "stderr": "pt/node22/bin/node]\n 8: 0x4ab9540  [/opt/node22/bin/node]\n 9: 0x5e02b53 v8::internal::Runtime_GrowArrayElements(int, unsigned long*, v8::internal::Isolate*) [/opt/node22/bin/node]\n10: 0x7f725bfd3676 \n"
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 111001553 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.29296875
   },
   {
    "path": "decoy",
    "model": "off",
    "nPulses": 1000000000000,
-   "result": "failed after allocating",
+   "result": "refused by a limit",
    "error": "RangeError",
-   "message": "Invalid array length",
-   "rssMb": 2347.2734375
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 11099011681 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.16796875
   },
   {
    "path": "decoy",
@@ -279,8 +281,8 @@
    "nPulses": 100000000,
    "result": "ok",
    "events": 1481336,
-   "ms": 683,
-   "rssMb": 298.52734375
+   "ms": 640,
+   "rssMb": 374.10546875
   },
   {
    "path": "decoy",
@@ -288,24 +290,26 @@
    "nPulses": 1000000000,
    "result": "ok",
    "events": 14804433,
-   "ms": 7544,
-   "rssMb": 1832.3515625
+   "ms": 7284,
+   "rssMb": 1830.6953125
   },
   {
    "path": "decoy",
    "model": "chain",
    "nPulses": 10000000000,
-   "result": "crash: out of memory",
-   "stderr": "pt/node22/bin/node]\n 8: 0x4ab9540  [/opt/node22/bin/node]\n 9: 0x5e02b53 v8::internal::Runtime_GrowArrayElements(int, unsigned long*, v8::internal::Isolate*) [/opt/node22/bin/node]\n10: 0x7fd11bfd3676 \n"
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 148002071 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.2421875
   },
   {
    "path": "decoy",
    "model": "chain",
    "nPulses": 1000000000000,
-   "result": "failed after allocating",
+   "result": "refused by a limit",
    "error": "RangeError",
-   "message": "Invalid array length",
-   "rssMb": 2347.77734375
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 14798682241 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.12109375
   }
  ],
  "digest": [
@@ -344,15 +348,15 @@
  ],
  "soak": {
   "heapMb": [
-   6.9207763671875,
-   5.936515808105469,
-   5.9389190673828125,
-   5.938819885253906,
-   5.961570739746094,
-   5.960182189941406,
-   5.9617767333984375,
-   5.961967468261719
+   6.9281158447265625,
+   5.942146301269531,
+   5.9420928955078125,
+   5.94293212890625,
+   5.9656829833984375,
+   5.9656829833984375,
+   5.9658050537109375,
+   5.965995788574219
   ],
-  "rssMb": 189.87109375
+  "rssMb": 189.40234375
  }
 }

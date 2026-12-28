@@ -296,7 +296,7 @@ async function testStopPreventsFurtherWork() {
 function testFilesUntouched() {
   console.log("── Test 10: çekirdek, quantum_phase_buffer.js, correction_log_recorder.js VE kalman_sigma_estimator.js DEĞİŞMEDİ ──");
   const coreHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
-  check("bb84/photonnet_core.js SHA-256 beklenen değerle eşleşiyor", coreHash === "02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd", `hash=${coreHash}`);
+  check("bb84/photonnet_core.js SHA-256 beklenen değerle eşleşiyor", coreHash === "35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c", `hash=${coreHash}`);
   const bufferHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "quantum_phase_buffer.js"))).digest("hex");
   check("bb84/quantum_phase_buffer.js SHA-256, modül-yükleme ANINDAKİYLE AYNI", bufferHash === HASH_BEFORE.bufferJs);
   const recorderHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "correction_log_recorder.js"))).digest("hex");

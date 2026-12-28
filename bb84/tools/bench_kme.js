@@ -159,7 +159,7 @@ const PARTS = {
       const jobs = [loop("rereads", naive), loop("keepsValid", careful)], win = [], cmd = [], f = path.join(D, "SAE-MASTER-cert.pem"); await sleep(1000);
       for (let i = 0; i < 8; i++) { const t0 = now(), p = spawn(path.join(TOOLS, "rotate_cert.sh"), [D, "client", "SAE-MASTER", "7"], { stdio: "ignore" }); let ex = false, a = null, b = null; p.on("exit", () => (ex = true)); while (!ex) { const y = fs.existsSync(f); if (!y && a == null) a = now(); if (y && a != null && b == null) b = now(); await sleep(1); } if (a != null) win.push((b || now()) - a); cmd.push(now() - t0); await sleep(300); }
       stop = true; await Promise.all(jobs); await sleep(3000); const x = await k.status(), e = x.status_extension;
-      out.client = { rotations: 8, fileMissingMs: dist(win), rotateCommandMs: dist(cmd), clients: res, accounting: { imported: 20000, stored: e.stored_total, destroyed: e.destroyed_count, expiredHalfOpen: e.expired_half_open_count } }; await k.stop();
+      out.client = { rotations: 8, fileMissingMs: win.length ? dist(win) : null, rotateCommandMs: dist(cmd), clients: res, accounting: { imported: 20000, stored: e.stored_total, destroyed: e.destroyed_count, expiredHalfOpen: e.expired_half_open_count } }; await k.stop();
     }
     { // B: yarı-açık anahtarlar varken slave'in sertifikası yenilenip eskisi iptal ediliyor (CRL); yeni sertifika aynı anahtarları alabiliyor mu
       const D = path.join(TMP, "rot2"); fs.cpSync(PKI, D, { recursive: true }); const crl = path.join(D, "crl", "ca-crl.pem"); fs.copyFileSync(path.join(RSA, "SAE-ANK-cert.pem"), path.join(D, "SAE-ANK-cert.pem")); fs.copyFileSync(path.join(RSA, "SAE-ANK-key.pem"), path.join(D, "SAE-ANK-key.pem"));

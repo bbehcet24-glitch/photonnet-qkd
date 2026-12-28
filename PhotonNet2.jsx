@@ -92,7 +92,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v6.4";
+const PHOTONNET_CORE_VERSION = "v6.5";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -1283,6 +1283,14 @@ class QuantumKeyDistribution {
     const perBasis = c.deadTimeDetectorsPerBasis == null ? 2 : _requireFiniteNumber("QuantumKeyDistribution.deadTimeTerms", "deadTimeDetectorsPerBasis", c.deadTimeDetectorsPerBasis, 1, 1024);
     return { gates, perBasis };
   }
+  /**
+   * ÇEKİRDEK v6.5 — olay kipinde bir çağrının üretebileceği tıklama sayısı MAX_RECONCILE_BITS ile sınırlıdır ve diziler
+   * kurulmadan ÖNCE denetlenir. Eskiden decoy yolunda sınır yoktu: 10¹⁰ darbe süreci bellek yetersizliğinden çökertiyordu;
+   * tek-foton yolunda sınır diziler kurulduktan sonra uygulanıyordu (docs/PERFORMANCE_RELIABILITY.md). RNG tüketmez.
+   */
+  static requireClickBudget(clicks) {
+    if (clicks > MAX_RECONCILE_BITS) throw new RangeError(`deriveSiftedKeyEvents: beklenen tıklama ${Math.round(clicks)} > üst sınır ${MAX_RECONCILE_BITS} — tur başına darbeyi (roundPulses) küçültün`);
+  }
   /** v6.3: ölü zamanlı dedektörün canlı kapı oranı. @param {number} p canlıyken kapı başına tıklama olasılığı @param {number} gates ölü kapı sayısı */
   static deadTimeLiveFraction(p, gates) { return 1 / (1 + Math.max(0, p) * gates); }
   /**
@@ -1363,6 +1371,7 @@ class QuantumKeyDistribution {
     const nDark = B(nIdle, gatedP, rng);
     const chainP = QuantumKeyDistribution.afterpulseChain(detectorCtx) ? nz.afterpulseProb : 0; // v6.4
     let nAp = !chainP && nz.afterpulseProb > 0 ? B(nIdle - nDark, nz.afterpulseProb * Math.min(1, pArrive + gatedP), rng) : 0;
+    QuantumKeyDistribution.requireClickBudget((nSig + nDark + nAp) / (1 - chainP)); // v6.5
     ng.stats.missedRealClicks += nMissed;
     ng.stats.acceptedDarkClicks += nDark;
     ng.stats.filteredDarkClicks += B(nIdle - nDark, Math.max(0, rawP - gatedP), rng);
@@ -1456,12 +1465,15 @@ class QuantumKeyDistribution {
       const pClick = 1 - Math.exp(-source.mu[k] * etaEff);
       const nSig = B(Nk, pClick, rng), nDark = B(Nk - nSig, gatedP, rng);
       const nAp = !chainP && nz.afterpulseProb > 0 ? B(Nk - nSig - nDark, nz.afterpulseProb * Math.min(1, pClickAvg + gatedP), rng) : 0;
+      perClass.push({ pulses: Nk, nSig, nDark, nAp });
+    }
+    QuantumKeyDistribution.requireClickBudget(perClass.reduce((s, c) => s + c.nSig + c.nDark + c.nAp, 0) / (1 - chainP)); // v6.5: diziler kurulmadan önce
+    perClass.forEach(({ nSig, nDark, nAp }, k) => {
       ng.stats.acceptedDarkClicks += nDark;
       for (let i = 0; i < nSig; i++) { types.push(0); cls.push(k); }
       for (let i = 0; i < nDark; i++) { types.push(1); cls.push(k); }
       for (let i = 0; i < nAp; i++) { types.push(2); cls.push(k); }
-      perClass.push({ pulses: Nk, nSig, nDark, nAp });
-    }
+    });
     for (let i = types.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
       let t = types[i]; types[i] = types[j]; types[j] = t; t = cls[i]; cls[i] = cls[j]; cls[j] = t;
