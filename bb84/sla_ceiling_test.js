@@ -27,7 +27,7 @@
  */
 const fs = require("fs");
 const path = require("path");
-const { QKDSecurityProof } = require("./photonnet_core.js");
+const { QKDSecurityProof, CascadeReconciliation, mulberry32 } = require("./photonnet_core.js");
 const R = require("./parallel_routing_qkd_rate_test.js");
 const C = require("./qkd_session_controller.js");
 const CS = require("./continuous_stream_test.js");
@@ -59,11 +59,28 @@ function main() {
   // ══ 2) ANALİTİK MODEL ══
   const perSec = st.meanRate;
   const COR = Math.log2(2 / C.EPS.epsCor), PA = 2 * Math.log2(1 / (2 * C.EPS.epsPA));
+  // Sızıntı blok boyuna bağlı: çekirdek v6.6'nın Cascade'i küçük blokta bit başına daha çok açıklar (n = 1000'de büyük bloğa göre
+  // %6–11 fazla). Model, her blok boyundaki sızıntıyı akıştan değil, akışın bit hata oranıyla üretilen SENTETİK bağımsız hatalarla
+  // çekirdeğin Cascade'ini koşturarak alır (3 tohum); ölçülen bloklara dokunmaz. Büyük blokta akıştan ölçülen leakPerBit'e iner.
+  const leakCache = new Map();
+  const leakAt = (nZ) => {
+    const n = Math.round(nZ);
+    if (n >= 50000) return leakPerBit;
+    if (!leakCache.has(n)) {
+      let L = 0;
+      for (let s = 0; s < 3; s++) {
+        const r = mulberry32(0x1EA4 + s), A = Array.from({ length: n }, () => (r() < 0.5 ? 1 : 0)), B = A.map((b) => (r() < calib.eBit ? b ^ 1 : b));
+        L += CascadeReconciliation.reconcile(A, B, Math.max(calib.eBit, 1e-4), mulberry32(0x5EED + s)).leakedBits;
+      }
+      leakCache.set(n, L / (3 * n));
+    }
+    return leakCache.get(n);
+  };
   const modelEll = (Tms) => {
     const nZ = (perSec / 4) * (Tms / 1000);
     if (nZ < 8) return 0;
     const mu = QKDSecurityProof.statisticalFluctuation2(nZ, nZ, C.EPS.epsPE);
-    return Math.max(0, nZ * (1 - C.h2(ePh + mu)) - leakPerBit * nZ - COR - PA);
+    return Math.max(0, nZ * (1 - C.h2(ePh + mu)) - leakAt(nZ) * nZ - COR - PA);
   };
   const modelRate = (Tms) => modelEll(Tms) / (Tms / 1000);
   const ceiling = (perSec / 4) * (1 - C.h2(ePh) - leakPerBit);

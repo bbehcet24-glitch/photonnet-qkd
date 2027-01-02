@@ -38,12 +38,6 @@
  * ═══════════════════════════════════════════════════════════════════
  */
 const core = require("./photonnet_core.js");
-/**
- * Bu katman v6.5'e kadarki Cascade'e SABİTLENMİŞTİR: histerezis bandı, φ_high ve SLA tavanı (docs/PHI_HIGH.md, qkd_backpressure.js) onun
- * ölçülen sızıntısıyla ayarlandı. Çekirdek v6.6'nın daha az sızdıran Cascade'ine geçmek bu tabloların yeniden ölçülmesini gerektirir;
- * o zamana kadar buradaki ℓ muhafazakârdır (gerçekte ulaşılabilenden kısa).
- */
-const EC_PROTOCOL = Object.freeze({ protocol: "cascade-1993" });
 const {
   mulberry32, CascadeReconciliation, QKDSecurityProof,
   toeplitzPackBits, toeplitzRowsFromPackedWords,
@@ -155,7 +149,7 @@ function runQkdFlow(pairs, opts = {}) {
   // ── 4) GERÇEK hata düzeltme (Cascade) — ölçülen sızıntı ──
   const aliceKey = keyIdx.map(i => m.aliceBits[i]);
   const bobKey = keyIdx.map(i => m.bobBits[i]);
-  const rec = CascadeReconciliation.reconcile(aliceKey, bobKey, Math.max(qberEst ?? 0, 1e-4), rng, EC_PROTOCOL);
+  const rec = CascadeReconciliation.reconcile(aliceKey, bobKey, Math.max(qberEst ?? 0, 1e-4), rng);
 
   // ── 5) Sonlu-anahtar güvenlik kanıtı (gerçek leak_EC ile) ──
   const mu = QKDSecurityProof.statisticalFluctuation2(n, k, epsPE);
@@ -394,7 +388,7 @@ function runE91Flow(pairs, opts = {}) {
   const qberEst = k ? testErrors / k : null;
 
   const aKey = keyIdx.map(i => keyA[i]), bKey = keyIdx.map(i => keyB[i]);
-  const rec = CascadeReconciliation.reconcile(aKey, bKey, Math.max(qberEst ?? 0, 1e-4), rng, EC_PROTOCOL);
+  const rec = CascadeReconciliation.reconcile(aKey, bKey, Math.max(qberEst ?? 0, 1e-4), rng);
   const mu = QKDSecurityProof.statisticalFluctuation2(n, k, epsPE);
   const proof = QKDSecurityProof.secureKeyLengthWithMu(n, qberEst, mu, { epsCor, epsPA, realLeakEC: rec.leakedBits });
 

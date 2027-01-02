@@ -1,14 +1,57 @@
 # φ_high — üretim geri-basıncı üst su seviyesi
 
-**Önerilen üretim ayarı: `φ_high = 0,80`**
+**Önerilen üretim ayarı: `φ_high = 0,90`, histerezis `h = 0,02`** (çekirdek v6.6 Cascade'iyle yeniden ölçüldü, 2027-01-02; önceki öneri
+0,80 / 0,08 v6.5'in Cascade'iyle ölçülmüştü).
 
-Kodda: `bb84/qkd_backpressure.js` → `RECOMMENDED_PHI_HIGH`
-Doğrulama: `bb84/phi_high_tuning_test.js` (7/7 öz-test)
-Ham veri: `bb84/reports/phi_high_tuning.json`
+Kodda: `bb84/qkd_backpressure.js` → `RECOMMENDED_PHI_HIGH`, `HYSTERESIS_BANDS`
+Doğrulama: `bb84/phi_high_tuning_test.js`, `bb84/hysteresis_band_test.js`, `bb84/sla_ceiling_test.js`
+Ham veri: `bb84/reports/phi_high_tuning.json`, `hysteresis_band.json`, `sla_ceiling.json`
+
+## 0. Yeniden ölçüm (v6.6 Cascade'i)
+
+Cascade daha az sızdırdığı için aynı akıştan blok başına daha çok anahtar çıkıyor, depo dinamiği değişti. Yöntem ve ölçütler aynı kaldı;
+aşağıdaki §1–§9 v6.5 ölçümünün kaydıdır.
+
+**φ_high.** Kabul edilen ölçüt (1 puan tasarruf başına en az `EXCHANGE_COLLAPSE_RATIO = 0,1` puan ret azalması) artık 0,90 veriyor:
+
+| geçiş | kaybedilen tasarruf | kazanılan ret azalması | oran |
+|---|---|---|---|
+| 0,50 → 0,60 | 4,2 puan | 7,2 puan | **1,701** |
+| 0,60 → 0,70 | 4,9 puan | 2,6 puan | **0,529** |
+| 0,70 → 0,80 | 7,2 puan | 1,9 puan | **0,258** |
+| 0,80 → 0,85 | 8,7 puan | 1,0 puan | **0,119** |
+| 0,85 → 0,90 | 9,3 puan | 1,1 puan | **0,113** |
+| 0,90 → 0,95 | 5,5 puan | 0,3 puan | **0,051** ← çöküş |
+
+v6.5'te 0,80 → 0,85 adımı 0,011'di: keskin bir dizdi ve 0,02–0,3 arasındaki her eşik 0,80'i seçerdi. Şimdi diz yumuşak: 0,85 ve 0,90
+adımları eşiğe çok yakın (0,119 ve 0,113). Eşik 0,12 olsaydı 0,80 seçilirdi. 0,80'den 0,90'a geçmek 17,9 puan kaynak tasarrufunu
+2,1 puan daha az sıçrama reddiyle takas eder; 0,80 (`PHI_PROFILES.dengeli`) açıkça verilebilir.
+
+| profil | φ_high | kaynak tasarrufu | sıçramada ret | en kötü ret |
+|---|---|---|---|---|
+| verimlilik-önce | 0,50 | %43,0 | %31,3 | %43,6 |
+| dengeli | 0,80 | %26,7 | %19,7 | %37,0 |
+| dayanıklılık-önce (yeni varsayılan) | 0,90 | %8,8 | %17,6 | %37,2 |
+
+**Histerezis bandı** (hysteresis_band_test.js, ölçüt aynı: tasarrufu düşürmeden alınabilen en geniş bant):
+
+| φ_high | 0,50 | 0,60 | 0,70 | 0,80 | 0,85 | 0,90 |
+|---|---|---|---|---|---|---|
+| h, v6.6 Cascade'i | **0** | **0,20** | 0,16 | 0,08 | **0,03** | 0,02 |
+| h, v6.5 Cascade'i | 0,08 | 0,16 | 0,16 | 0,08 | 0,06 | 0,02 |
+| bağlayıcı | tasarruf | ret | tasarruf | tasarruf | tasarruf | tasarruf |
+
+φ = 0,50'de bant ödenemiyor: ilk adım (h = 0,04) tasarrufu 0,75 ± 0,35 puan düşürüyor. Tepe hâlâ içeride (φ = 0,60), ama ret artık yalnız
+orada bağlayıcı. Test artık kodun tablosunun ölçümle aynı olduğunu da denetliyor (önce denetlemiyordu).
+
+**SLA tavanı.** Model, sızıntıyı tek bir bit başına sabitle alıyordu. v6.6'nın Cascade'i küçük blokta bit başına daha çok açıklar
+(n = 1000'de büyük bloğa göre %6–11 fazla), model 500 ms'de %7,1 iyimser kaldı. Model artık sızıntıyı her blok boyunda, akışın bit hata
+oranıyla üretilen sentetik hatalarla ölçüyor: bütün SLA'larda ölçüme %2,3 içinde. Tavanın kendisi değişmedi (1883 bit/s).
 
 ---
 
-## 1. φ_high ne yapar?
+
+## 1. φ_high ne yapar? (v6.5 ölçümü)
 
 `ProductionThrottle`, depo doluluğu `φ = seviye / kapasite` değerini izler:
 

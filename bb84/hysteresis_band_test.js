@@ -58,7 +58,7 @@ const PROFILES = [
   { name: "dayanıklılık-önce", phi: 0.90, bands: [0, 0.01, 0.02, 0.04, 0.06, 0.08, 0.10] },
 ];
 // İndeksle değil ADLA seçilir: araya profil eklendiğinde indeks kayar.
-const BANDS = PROFILES.find(P => P.name === "dengeli").bands;
+const BANDS = PROFILES.find(P => Math.abs(P.phi - BP.RECOMMENDED_PHI_HIGH) < 1e-9).bands; // önerilen profilin ızgarası
 
 function main() {
   const out = { generatedAt: new Date().toISOString(), checks: [] };
@@ -184,8 +184,9 @@ function main() {
     };
   });
   out.profiles = profiles;
-  const dengeli = profiles.find(p => p.name === "dengeli");
-  const sweep = dengeli.rows;
+  // Ana tarama ÖNERİLEN φ_high'in profilinde (v6.6 Cascade'iyle yeniden ölçüldü: 0,90; önce 0,80 "dengeli")
+  const recProfile = profiles.find(p => Math.abs(p.phi - BP.RECOMMENDED_PHI_HIGH) < 1e-9);
+  const sweep = recProfile.rows;
   out.sweep = sweep;
 
   const noBand = sweep[0], rec = sweep.find(s => s.band === BP.HYSTERESIS_BAND);
@@ -211,15 +212,15 @@ function main() {
   // varsaymıştım, veri tersini söyledi), KAYNAK TASARRUFUDUR:
   // φ_up = φ_high + h olduğu için geniş bant kısmayı geç tetikler,
   // h → 1 − φ_high olduğunda φ_up → 1 ve kısma HİÇ tetiklenmez.
-  const affordable = dengeli.affordableBands;
-  const widestFree = dengeli.atDerived;
+  const affordable = recProfile.affordableBands;
+  const widestFree = recProfile.atDerived;
   const hardCap = +(1 - BP.RECOMMENDED_PHI_HIGH).toFixed(3);
   out.derived = {
     criterion: "h=0'dan yürünür; tasarrufta veya ret oranında İLK anlamlı " +
       "bozulmadan (|Δ| > 2·SE, eşleştirilmiş) önceki en geniş bant",
     noBandSavingsPct: noBand.savingsPct, affordableBands: affordable,
     widestFreeBand: widestFree.band, recommendedBand: BP.HYSTERESIS_BAND,
-    bindingConstraint: dengeli.bindingConstraint,
+    bindingConstraint: recProfile.bindingConstraint,
     hardCapBand: hardCap,
     hardCapNote: "h ≥ 1 − φ_high olursa φ_up ≥ 1 ve kısma hiç tetiklenmez",
   };
@@ -239,8 +240,8 @@ function main() {
   chk(`Önerilen bant (${BP.HYSTERESIS_BAND}), ilk anlamlı bozulmadan önceki EN GENİŞ bant`,
     widestFree.band === BP.HYSTERESIS_BAND,
     `bantsız tasarruf %${noBand.savingsPct} · bozulmadan geçilenler {${affordable.join(", ")}} · ` +
-    `en geniş = ${widestFree.band} · ilk duraklama h=${dengeli.firstStop?.band} ` +
-    `(${dengeli.bindingConstraint}: Δtasarruf ${dengeli.firstStop?.sav.delta} ± ${dengeli.firstStop?.sav.se})`);
+    `en geniş = ${widestFree.band} · ilk duraklama h=${recProfile.firstStop?.band} ` +
+    `(${recProfile.bindingConstraint}: Δtasarruf ${recProfile.firstStop?.sav.delta} ± ${recProfile.firstStop?.sav.se})`);
   chk("Bandın gerçek maliyeti TASARRUFTA — geniş bant kısmayı geç tetikliyor",
     sweep[sweep.length - 1].savingsPct < rec.savingsPct * 0.6,
     `h=${BP.HYSTERESIS_BAND} → tasarruf %${rec.savingsPct} · h=${sweep[sweep.length - 1].band} → %${sweep[sweep.length - 1].savingsPct} ` +
@@ -262,8 +263,9 @@ function main() {
       over != null && over.savingsPct < P.noBandSavingsPct * 0.6,
       `1 − φ_high = ${cap} · h = ${over?.band} → φ_up = ${over?.phiUp} ≥ 1 · ` +
       `tasarruf %${P.noBandSavingsPct} → %${over?.savingsPct} (kısma hiç tetiklenmiyor)`);
-    chk(`Türetilen bant — ${P.name} (φ=${P.phi}) → h = ${P.derivedBand} · bağlayıcı: ${P.bindingConstraint}`,
-      P.derivedBand > 0 && P.derivedBand < cap,
+    // v6.6 Cascade'iyle φ=0,50'de bant 0 çıktı (ilk adım tasarrufu düşürüyor); tablo ölçümle aynı olmalı
+    chk(`Türetilen bant — ${P.name} (φ=${P.phi}) → h = ${P.derivedBand} · bağlayıcı: ${P.bindingConstraint} · qkd_backpressure.js tablosuyla aynı`,
+      P.derivedBand >= 0 && P.derivedBand < cap && Math.abs(P.derivedBand - BP.HYSTERESIS_BANDS[P.phi]) < 1e-9,
       `bantsız tasarruf %${P.noBandSavingsPct}, ret %${P.noBandDenialPct} · bozulmadan geçilenler ` +
       `{${P.affordableBands.join(", ")}} · ilk duraklama h=${P.firstStop?.band} ` +
       `(Δtasarruf ${P.firstStop?.sav.delta}±${P.firstStop?.sav.se} · Δret ${P.firstStop?.den.delta}±${P.firstStop?.den.se}) · ` +
@@ -292,9 +294,9 @@ function main() {
   };
   chk("Bant φ_high'te MONOTON DEĞİL — iç tepe var, iki taraftan farklı kısıt sıkıyor",
     peak.phi > byPhi[0].phi && peak.phi < byPhi[byPhi.length - 1].phi &&
-    byPhi[0].bindingConstraint === "ret" && byPhi[byPhi.length - 1].bindingConstraint === "tasarruf",
+    byPhi.some(p => p.phi <= peak.phi && p.bindingConstraint === "ret") && byPhi[byPhi.length - 1].bindingConstraint === "tasarruf",
     byPhi.map(p => `φ=${p.phi}→h=${p.derivedBand} (${p.bindingConstraint})`).join(" · ") +
-    ` — tepe φ=${peak.phi}'te h=${peak.derivedBand}. Düşük φ'de RET, yüksek φ'de TASARRUF bağlıyor; ` +
+    ` — tepe φ=${peak.phi}'te h=${peak.derivedBand}. Tepede ve altında RET, yüksek φ'de TASARRUF bağlıyor (v6.6 Cascade'iyle φ=0,50'de de tasarruf); ` +
     `eski "monoton daralır" ifadesi 0,50/0,80/0,85/0,90 dört noktasının yanıltmasıymış`);
   // ── ESKİ SEZGİSEL ÇÜRÜTÜLDÜ ──
   // ĥ = min(c/2, 2c²) monoton bir fonksiyondu; ölçülen seri monoton

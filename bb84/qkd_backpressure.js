@@ -336,9 +336,13 @@ const PHI_PROFILES = {
   "dengeli": 0.80,
   "dayanıklılık-önce": 0.90,
 };
-const RECOMMENDED_PHI_HIGH = 0.80;
+// YENİDEN ÖLÇÜLDÜ (çekirdek v6.6 Cascade'i): kabul edilen ölçüt (EXCHANGE_COLLAPSE_RATIO = 0,1) artık 0,90 veriyor. Değişim oranı
+// 0,7→0,8: 0,258 · 0,8→0,85: 0,119 · 0,85→0,9: 0,113 · 0,9→0,95: 0,051 puan ret / puan tasarruf; v6.5'te 0,8→0,85 adımı 0,011'di.
+// Diz artık keskin değil: eşik 0,12 olsaydı 0,80 seçilirdi. 0,80 ("dengeli") yine PHI_PROFILES'ta ve açıkça verilebilir.
+const RECOMMENDED_PHI_HIGH = 0.90;
 /**
- * HİSTEREZİS BANDI: h = 0,08  (φ_low = 0,72 · φ_up = 0,88)
+ * HİSTEREZİS BANDI: önerilen φ_high'in ölçülen bandı = HYSTERESIS_BANDS[0,90] = 0,02 (φ_low = 0,88 · φ_up = 0,92).
+ * (v6.5 Cascade'iyle φ_high 0,80 ve h 0,08'di; aşağıdaki açıklama o ölçümden, yöntem aynı.)
  *
  * Tek eşikli bir denetleyici eşiğin etrafında GİDİP GELİR: her mevduat
  * doluluğu eşiğin üstüne, her talep altına iter. Bant, mod değişimini
@@ -352,7 +356,7 @@ const RECOMMENDED_PHI_HIGH = 0.80;
  *                 beklediği için depo gereğinden çok boşalır.
  * Seçim ölçütü: anahtarlamayı taban seviyesine indiren EN DAR bant.
  */
-const HYSTERESIS_BAND = 0.08;
+const HYSTERESIS_BAND = 0.02;
 
 /**
  * BANT PROFİLE BAĞLIDIR — ölçüldü, türetilmedi.
@@ -382,12 +386,18 @@ const HYSTERESIS_BAND = 0.08;
  * Eski 0,50 → 0,28 değeri de bu yüzden hatalıydı: ret kısıtı yalnızca
  * "dengeli" profiline uygulanıyordu, 0,50'de hiç denetlenmemişti.
  */
+//
+// YENİDEN ÖLÇÜLDÜ (çekirdek v6.6 Cascade'i, 2027-01-02). Cascade daha az sızdırdığı için aynı akıştan daha çok anahtar çıkıyor;
+// depo dinamiği değişti. Yukarıdaki tablo v6.5'in Cascade'iyle ölçülmüştü. Yeni ölçüm (hysteresis_band_test.js):
+//   φ=0,50: h 0,08 → 0 (ilk adım h=0,04 tasarrufu 0,75 ± 0,35 puan düşürüyor: bant ödenemiyor, bağlayıcı tasarruf)
+//   φ=0,60: 0,16 → 0,20 (ret) · 0,70: 0,16 · 0,80: 0,08 · 0,85: 0,06 → 0,03 · 0,90: 0,02 (hepsi tasarruf)
+// Tepe hâlâ içeride (φ=0,60) ama ret artık yalnız tepede bağlıyor: φ=0,50'de de tasarruf bağlayıcı.
 const HYSTERESIS_BANDS = {
-  0.50: 0.08,
-  0.60: 0.16,
+  0.50: 0,
+  0.60: 0.20,
   0.70: 0.16,
   0.80: 0.08,
-  0.85: 0.06,
+  0.85: 0.03,
   0.90: 0.02,
 };
 
