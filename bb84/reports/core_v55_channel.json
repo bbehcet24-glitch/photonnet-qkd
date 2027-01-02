@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-13T11:15:59.995Z",
+  "generatedAt": "2026-12-28T23:38:55.153Z",
   "checks": [
     {
-      "name": "V1 v5.5 seçenekleri verilmezse oturum v5.4 ile bit bit aynı (8 tohumlanmış senaryonun özeti v5.4 çekirdeğindekiyle eşleşiyor)",
+      "name": "V1 v5.5 seçenekleri verilmezse oturum v5.4 ile bit bit aynı (8 tohumlanmış senaryonun özeti v5.4 çekirdeğindekiyle eşleşiyor; s1842 ve sHybrid v5.4'ün f_EC = 1,16 tahminiyle)",
       "ok": true,
       "detail": "8/8 eşleşti: s120x2, s60eve, s1842, s100ingaas, s147budget, sIdeal, sHybrid, sDerive"
     },
@@ -29,7 +29,7 @@
     {
       "name": "V6 Olay düzeyi mod uzun mesafede anahtar teslim ediyor: 251,7 km (42,7 dB) ve 421,1 km (71,9 dB), Boaron 2018 dedektör değerleriyle",
       "ok": true,
-      "detail": "251.7 km (42.7 dB): DELIVERED; 3639 elenmiş, QBER_test %0.82, ℓ 402; 2.68e+8 darbe = 0.1 s @ 2,5 GHz; 8 ms · 421.1 km (71.9 dB): DELIVERED; 4581 elenmiş, QBER_test %0.36, ℓ 565; 2.75e+11 darbe = 110.0 s @ 2,5 GHz; 7 ms"
+      "detail": "251.7 km (42.7 dB): DELIVERED; 3639 elenmiş, QBER_test %0.82, ℓ 402; 2.68e+8 darbe = 0.1 s @ 2,5 GHz; 17 ms · 421.1 km (71.9 dB): DELIVERED; 4581 elenmiş, QBER_test %0.36, ℓ 565; 2.75e+11 darbe = 110.0 s @ 2,5 GHz; 8 ms"
     },
     {
       "name": "V7 Geçersiz v5.5 seçenekleri oturumu başlatmıyor (fail-closed)",
@@ -39,7 +39,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "99fdfbb16725e8cb…"
+      "detail": "35a867b4c159346c…"
     }
   ],
   "passed": 8,

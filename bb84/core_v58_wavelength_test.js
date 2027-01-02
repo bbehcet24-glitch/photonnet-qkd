@@ -38,7 +38,9 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
 
 // ══ W1 ══
 {
-  const want = { 85: "b1ad8c92bbb289489a7552728bcc1fdac3cf1d706980a94b1edb1182b3f8348e", 452: "7ce59717f2b6e4c28fabab6a0d7ccc4c354c2de565ce49fe8cbfef30a1b94f1d",
+  // 452 km özeti v6.1'de yenilendi: bu oturumda bir atlama yeniden değerlendiriliyor ve v6.0'a kadar önceki turun Cascade
+  // sızıntısı ℓ'den düşülmüyordu (CORE_CHANGELOG v6.1). 85 ve 180 km özetleri v5.7'de kaydedilenlerdir.
+  const want = { 85: "b1ad8c92bbb289489a7552728bcc1fdac3cf1d706980a94b1edb1182b3f8348e", 452: "4e1ab8696176830d52b6da78d371625c8beddc078ca97ba210f7ff3f1f10cefd",
     180: "db0171997931975067ba39b449bd9d328bed87800e165e1b3dea2fcb675373b7" };
   const rows = []; let ok = true;
   for (const [km, n, seed] of [[85, 1, 3], [452, 8, 5], [180, 3, 7]]) {
@@ -49,7 +51,7 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
     const same = hc.every((x) => x === null) && d0 === want[km] && d1 === want[km];
     ok = ok && same; rows.push(`${km} km/${n}: ${same ? "aynı" : "FARKLI"} (${d0.slice(0, 10)}…)`);
   }
-  chk("W1 Tamamı 1550 nm rotada her atlama null ve oturum v5.7 ile bit bit aynı (85 km/1, 452 km/8 null dizisiyle, 180 km/3)", ok, rows.join(" · "));
+  chk("W1 Tamamı 1550 nm rotada her atlama null ve oturum kayıtlı özetle bit bit aynı (85 km/1 ve 180 km/3: v5.7; 452 km/8 null dizisiyle: v6.1)", ok, rows.join(" · "));
 }
 
 // ══ W2 ══

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:17:54.214Z",
+  "generatedAt": "2026-12-28T23:39:38.677Z",
   "checks": [
     {
       "name": "(A) ANAHTAR KAPALI: enabled=false (veya cycles=0) → nominal değerlendirme AYNEN döner (sıfır fark)",
@@ -19,7 +19,7 @@
     {
       "name": "(D) ADAPTİF GÜVENLİ-ANAHTAR VERİMİ: kafes yaşlandıkça QBER MONOTON yükselir, ℓ (güvenli anahtar) MONOTON azalır — ama bu senaryoda tam çöküşte bile %11 sert-iptal eşiğinin ALTINDA kalır (ölçülen bulgu)",
       "ok": true,
-      "detail": "döngü 0: SE 104.4 dB → marj -92 dB → QBER %1.2124 → ℓ=766.400 bit (güvenli=true) | döngü 650: SE 18.74 dB → marj -6.3 dB → QBER %1.3811 → ℓ=744.394 bit (güvenli=true) | döngü 699: SE 12.31 dB → marj 0.1 dB → QBER %1.4492 → ℓ=735.677 bit (güvenli=true) | döngü 750: SE 6.12 dB → marj 6.3 dB → QBER %2.2517 → ℓ=638.935 bit (güvenli=true) | döngü 800: SE 0 dB → marj 12.4 dB → QBER %4.9875 → ℓ=362.356 bit (güvenli=true) | döngü 1500: SE 0 dB → marj 12.4 dB → QBER %4.9875 → ℓ=362.356 bit (güvenli=true) — SONUÇ: QBER tabandan (%1.2124) tam çöküşe (%4.9875) kadar MONOTON yükseldi (×4.1) ama %11 eşiğinin altında kaldı → SE/marj-tabanlı kriter (8/9) bu QBER-tabanlı mekanizmadan ÇOK DAHA ERKEN devreye girdi (bkz. (E): döngü 335)"
+      "detail": "döngü 0: SE 104.4 dB → marj -92 dB → QBER %1.2124 → ℓ=759.983 bit (güvenli=true) | döngü 650: SE 18.74 dB → marj -6.3 dB → QBER %1.3811 → ℓ=736.093 bit (güvenli=true) | döngü 699: SE 12.31 dB → marj 0.1 dB → QBER %1.4492 → ℓ=726.513 bit (güvenli=true) | döngü 750: SE 6.12 dB → marj 6.3 dB → QBER %2.2517 → ℓ=624.811 bit (güvenli=true) | döngü 800: SE 0 dB → marj 12.4 dB → QBER %4.9875 → ℓ=321.448 bit (güvenli=true) | döngü 1500: SE 0 dB → marj 12.4 dB → QBER %4.9875 → ℓ=321.448 bit (güvenli=true) — SONUÇ: QBER tabandan (%1.2124) tam çöküşe (%4.9875) kadar MONOTON yükseldi (×4.1) ama %11 eşiğinin altında kaldı → SE/marj-tabanlı kriter (8/9) bu QBER-tabanlı mekanizmadan ÇOK DAHA ERKEN devreye girdi (bkz. (E): döngü 335)"
     },
     {
       "name": "(E) YAŞAM-SONU FAIL-CLOSED: firstFailCycle'dan ÖNCE hâlâ İZİN VERİLİR/pass, SONRA KESİN REDDEDİLİR/fail — sonsuz 'optimizasyon' YOK",
@@ -39,7 +39,7 @@
     {
       "name": "ÇEKİRDEĞE DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 99fdfbb16725e8cb… öncesi = sonrası"
+      "detail": "SHA-256 35a867b4c159346c… öncesi = sonrası"
     }
   ],
   "nominal": {
@@ -81,8 +81,8 @@
       "marginDb": -92,
       "rfDarkProb": 3.154786722400971e-13,
       "qberPct": 1.2124,
-      "ell": 766400,
-      "skrBps": 43618889.6,
+      "ell": 759983,
+      "skrBps": 43253672.462,
       "secure": true
     },
     {
@@ -91,8 +91,8 @@
       "marginDb": -6.3,
       "rfDarkProb": 0.00011609184345090776,
       "qberPct": 1.3811,
-      "ell": 744394,
-      "skrBps": 42472144.063999996,
+      "ell": 736093,
+      "skrBps": 41998522.208,
       "secure": true
     },
     {
@@ -101,8 +101,8 @@
       "marginDb": 0.1,
       "rfDarkProb": 0.0005102719640956695,
       "qberPct": 1.4492,
-      "ell": 735677,
-      "skrBps": 42133693.143999994,
+      "ell": 726513,
+      "skrBps": 41608852.536,
       "secure": true
     },
     {
@@ -111,8 +111,8 @@
       "marginDb": 6.3,
       "rfDarkProb": 0.002122275241050135,
       "qberPct": 2.2517,
-      "ell": 638935,
-      "skrBps": 37002003.72,
+      "ell": 624811,
+      "skrBps": 36184054.632,
       "secure": true
     },
     {
@@ -121,8 +121,8 @@
       "marginDb": 12.4,
       "rfDarkProb": 0.008685637652808467,
       "qberPct": 4.9875,
-      "ell": 362356,
-      "skrBps": 21970368.992000002,
+      "ell": 321448,
+      "skrBps": 19490035.136,
       "secure": true
     },
     {
@@ -131,8 +131,8 @@
       "marginDb": 12.4,
       "rfDarkProb": 0.008685637652808467,
       "qberPct": 4.9875,
-      "ell": 362356,
-      "skrBps": 21970368.992000002,
+      "ell": 321448,
+      "skrBps": 19490035.136,
       "secure": true
     }
   ],
@@ -2552,7 +2552,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "99fdfbb16725e8cb"
+    "sha256": "35a867b4c159346c"
   },
   "allChecksPassed": true
 }

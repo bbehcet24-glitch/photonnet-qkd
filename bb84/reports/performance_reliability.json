@@ -1,0 +1,43 @@
+{
+ "generatedAt": "2026-12-28T23:37:54.909Z",
+ "coreSha256": "35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c",
+ "checks": [
+  {
+   "name": "P1 Bütün gecikme koşularında hata 0, master ve slave anahtarı aynı",
+   "ok": true,
+   "detail": "292896 anahtar çifti"
+  },
+  {
+   "name": "P2 Stok bitimi: kısmi yanıt yok, mükerrer yok, toplam korunuyor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "P3 Aynı key_ID'ye 32 eşzamanlı istekten tam biri kazanıyor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "P4 Kapasite düşürmesi ve yarıda kesilen isteklerle muhasebe açığı 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "P5 Emekli küme sınırında eski dosyalar yeniden gelirken mükerrer teslim yok",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "P6 İstemci sertifikası rotasyonunda anahtar kaybı yok, S1–S6 geçti",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "P7 Ölçülen çekirdek şimdiki çekirdek",
+   "ok": true,
+   "detail": "35a867b4c159346c…"
+  }
+ ],
+ "passed": 7,
+ "total": 7
+}

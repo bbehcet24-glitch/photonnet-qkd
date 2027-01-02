@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:24:04.734Z",
+  "generatedAt": "2026-12-28T23:45:23.741Z",
   "checks": [
     {
       "name": "L1 fiber: mesafe arttıkça verim ZARİFÇE sıfıra iniyor (çökme yok)",
@@ -19,7 +19,7 @@
     {
       "name": "L4 güvenlik: e_ph ve n zorlanınca ℓ SIFIRA kenetleniyor (asla negatif)",
       "ok": true,
-      "detail": "faz duvarı: e=0.02→ℓ 9436 · e=0.05→ℓ 3988 · e=0.08→ℓ 0 · e=0.11→ℓ 0 · e=0.13→ℓ 0 · e=0.16→ℓ 0 (ℓ=0 duvarı e_ph≈0.08) · sonlu-anahtar: n=200→ℓ 0 · n=1000→ℓ 0 · n=3000→ℓ 349 · n=5000→ℓ 1025 · n=10000→ℓ 3007 · n=40000→ℓ 17150 (en küçük uygulanabilir n=3000). ℓ hiçbir yerde negatif değil — güvenlik kanıtı temiz abort ediyor"
+      "detail": "faz duvarı: e=0.02→ℓ 9190 · e=0.05→ℓ 3167 · e=0.08→ℓ 0 · e=0.11→ℓ 0 · e=0.13→ℓ 0 · e=0.16→ℓ 0 (ℓ=0 duvarı e_ph≈0.08) · sonlu-anahtar: n=200→ℓ 0 · n=1000→ℓ 0 · n=3000→ℓ 282 · n=5000→ℓ 913 · n=10000→ℓ 2784 · n=40000→ℓ 16256 (en küçük uygulanabilir n=3000). ℓ hiçbir yerde negatif değil — güvenlik kanıtı temiz abort ediyor"
     },
     {
       "name": "L5 kontrolcü: kabul eşiği monoton+kenetli, bozulmuş akışta ilerliyor (negatif ℓ yok)",
@@ -34,12 +34,12 @@
     {
       "name": "L7 KME: ölçekte churn O(1) (depo boyutundan bağımsız), bellek sınırlı, replay reddi tam",
       "ok": true,
-      "detail": "n=5000: 10.22μs/op, kalan 1000, replay 4000/4000 · n=20000: 10.06μs/op, kalan 16000, replay 4000/4000 · n=80000: 8.14μs/op, kalan 76000, replay 4000/4000 — churn süresi depo boyutundan bağımsız (en büyük/küçük ×1.26), her replay reddedildi, tüketilen anahtar bellekten silindi (depo sınırlı)"
+      "detail": "n=5000: 9.29μs/op, kalan 1000, replay 4000/4000 · n=20000: 7.33μs/op, kalan 16000, replay 4000/4000 · n=80000: 6.45μs/op, kalan 76000, replay 4000/4000 — churn süresi depo boyutundan bağımsız (en büyük/küçük ×1.44), her replay reddedildi, tüketilen anahtar bellekten silindi (depo sınırlı)"
     },
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 kampanya boyunca değişmedi",
       "ok": true,
-      "detail": "SHA-256 99fdfbb16725e8cb… kampanya öncesi = sonrası. Yedi katman da çekirdeği yalnızca ÇAĞIRDI, hiçbiri değiştirmedi — stres uçtan uca koştu, çekirdek bit düzeyinde aynı"
+      "detail": "SHA-256 35a867b4c159346c… kampanya öncesi = sonrası. Yedi katman da çekirdeği yalnızca ÇAĞIRDI, hiçbiri değiştirmedi — stres uçtan uca koştu, çekirdek bit düzeyinde aynı"
     }
   ],
   "L1": {
@@ -160,12 +160,12 @@
       "rows": [
         {
           "ePh": 0.02,
-          "ell": 9436,
+          "ell": 9190,
           "secure": true
         },
         {
           "ePh": 0.05,
-          "ell": 3988,
+          "ell": 3167,
           "secure": true
         },
         {
@@ -206,22 +206,22 @@
         {
           "n": 3000,
           "mu": 0.1239,
-          "ell": 349
+          "ell": 282
         },
         {
           "n": 5000,
           "mu": 0.096,
-          "ell": 1025
+          "ell": 913
         },
         {
           "n": 10000,
           "mu": 0.0679,
-          "ell": 3007
+          "ell": 2784
         },
         {
           "n": 40000,
           "mu": 0.0339,
-          "ell": 17150
+          "ell": 16256
         }
       ],
       "minViableN": 3000
@@ -308,7 +308,7 @@
       {
         "seeded": 5000,
         "churnOps": 4000,
-        "usPerChurn": 10.22,
+        "usPerChurn": 9.29,
         "finalStoreSize": 1000,
         "destroyed": 4000,
         "replayRejected": 4000
@@ -316,7 +316,7 @@
       {
         "seeded": 20000,
         "churnOps": 4000,
-        "usPerChurn": 10.06,
+        "usPerChurn": 7.33,
         "finalStoreSize": 16000,
         "destroyed": 4000,
         "replayRejected": 4000
@@ -324,17 +324,17 @@
       {
         "seeded": 80000,
         "churnOps": 4000,
-        "usPerChurn": 8.14,
+        "usPerChurn": 6.45,
         "finalStoreSize": 76000,
         "destroyed": 4000,
         "replayRejected": 4000
       }
     ],
-    "usSpread": 1.26
+    "usSpread": 1.44
   },
   "coreIntegrity": {
-    "sha256Before": "99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef",
-    "sha256After": "99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef",
+    "sha256Before": "35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c",
+    "sha256After": "35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c",
     "unchanged": true
   },
   "allChecksPassed": true

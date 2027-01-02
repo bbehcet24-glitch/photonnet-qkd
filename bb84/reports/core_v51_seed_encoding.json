@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:15:49.529Z",
+  "generatedAt": "2026-12-28T23:38:47.365Z",
   "checks": [
     {
       "name": "E1 Metin ↔ bit UTF-8: Türkçe ve emoji kayıpsız gidiş-dönüş, \"Merhaba Dünya\" = 112 bit",
@@ -9,17 +9,17 @@
     {
       "name": "E2 Toeplitz tohumu: her atlamada n + ℓ − 1 bit (tam 2-evrensel aile), entropiden; anahtarlar eşleşti, mesaj çözüldü",
       "ok": true,
-      "detail": "#0: n 3534 + ℓ 242 − 1 = 3775 bit · #1: n 6604 + ℓ 1370 − 1 = 7973 bit · #2: n 6715 + ℓ 1540 − 1 = 8254 bit · çözülen \"Teşekkürler, İğdır\""
+      "detail": "#0: n 3294 + ℓ 390 − 1 = 3683 bit · #1: n 3279 + ℓ 241 − 1 = 3519 bit · #2: n 3570 + ℓ 338 − 1 = 3907 bit · çözülen \"Teşekkürler, İğdır\""
     },
     {
       "name": "E3 PE alt kümesi: tam k, tekrarsız, düzgün (her indis ≈ k/N); aynı akış aynı, farklı akış farklı alt küme",
       "ok": true,
-      "detail": "N=50, k=10, 20000 çekiliş: sıklık 0.194–0.204 (beklenen 0.200, en büyük sapma 0.0065)"
+      "detail": "N=50, k=10, 20000 çekiliş: sıklık 0.193–0.209 (beklenen 0.200, en büyük sapma 0.0088)"
     },
     {
       "name": "E4 QKDSecurityProof.run: aynı entanglementSeed ile iki çağrı farklı anahtar (tohum oturum tohumundan değil); PE süzgeci rng fonksiyonu kabul ediyor",
       "ok": true,
-      "detail": "ℓ 1405 bit, iki çağrı farklı; split(rng) test payı 0.2011"
+      "detail": "ℓ 1356 bit, iki çağrı farklı; split(rng) test payı 0.2011"
     },
     {
       "name": "E5 KEY_BUDGET türü ayrılıyor: uydu atlamasında simülasyon darbe bütçesi (gerekçe bunu söylüyor), 147 km fiberde hat kaybı",
@@ -29,12 +29,12 @@
     {
       "name": "E6 Aynı entropi akışıyla iki oturum birebir aynı (QRNG kaydıyla yeniden oynatılabilir)",
       "ok": true,
-      "detail": "DELIVERED/DELIVERED, QBER 1.93%/1.93%, OTP anahtarı aynı"
+      "detail": "DELIVERED/DELIVERED, QBER 1.48%/1.48%, OTP anahtarı aynı"
     },
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "99fdfbb16725e8cb…"
+      "detail": "35a867b4c159346c…"
     }
   ],
   "passed": 7,

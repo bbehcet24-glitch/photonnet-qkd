@@ -121,6 +121,23 @@ function computeGain(n, k, sentPulses) {
 }
 
 /**
+ * v6.2: hata düzeltme öncesi sızıntı tahmini — PhotonNet2.jsx QKDSecurityProof.EC_LEAK_CURVE / expectedLeakEC'in birebir eşleniği
+ * (bu dosya çekirdeği bilerek yüklemez; eşitliği core_v62_ec_leak_test.js denetler). [QBER, bit başına açıklanan parite].
+ */
+const EC_LEAK_CURVE = Object.freeze([[0, 0.01285], [0.001, 0.02065], [0.0025, 0.03242], [0.005, 0.05463], [0.0075, 0.07754],
+    [0.01, 0.09834], [0.015, 0.14018], [0.02, 0.17633], [0.03, 0.24784], [0.04, 0.31344], [0.05, 0.37326], [0.065, 0.46670],
+    [0.08, 0.54616], [0.095, 0.61776], [0.11, 0.69790], [0.15, 0.88147]]);
+function expectedLeakEC(n, qBit, fEC = null) {
+  const q = Math.min(Math.max(qBit, 0), 0.5);
+  if (fEC != null) return n * fEC * h2(q);
+  const c = EC_LEAK_CURVE, last = c[c.length - 1];
+  if (q >= last[0]) return n * last[1] / h2(last[0]) * h2(q);
+  let i = 1; while (c[i][0] <= q) i++;
+  const [q0, l0] = c[i - 1], [q1, l1] = c[i];
+  return n * (l0 + (l1 - l0) * (q - q0) / (q1 - q0));
+}
+
+/**
  * SONLU-ANAHTAR (ε-security) SINIRI — GLLP/Serfling.
  * ℓ = n[1−h₂(Q_ph)] − leak_EC − log₂(2/ε_cor) − 2log₂(1/(2ε_PA))
  *
@@ -132,7 +149,6 @@ function computeGain(n, k, sentPulses) {
 function finiteKeyBound(n, qBit, mu, opts = {}) {
   const epsCor = opts.epsCor ?? 1e-15;
   const epsPA = opts.epsPA ?? 1e-10;
-  const fEC = opts.fEC ?? 1.16; // Cascade tipi hata düzeltme verimsizliği — gerçekçi literatür değeri (ör. Martinez-Mateo et al.)
 
   if (n <= 0 || qBit == null || Number.isNaN(qBit)) {
     return { n, qBit: qBit ?? null, mu, ell: 0, secure: false, reason: "anahtar örneklemi boş veya QBER tanımsız" };
@@ -145,7 +161,7 @@ function finiteKeyBound(n, qBit, mu, opts = {}) {
   // PhotonNet2.jsx QKDSecurityProof.secureKeyLengthWithMu (birebir eşleniği).
   const leakEC = (opts.realLeakEC != null && opts.realLeakEC >= 0)
     ? opts.realLeakEC
-    : n * fEC * h2(Math.min(qBit, 0.5));
+    : expectedLeakEC(n, qBit, opts.fEC);
   const paTerm = 2 * Math.log2(1 / (2 * epsPA));
   const corTerm = Math.log2(2 / epsCor);
 

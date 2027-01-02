@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:15:52.805Z",
+  "generatedAt": "2026-12-28T23:38:51.358Z",
   "checks": [
     {
       "name": "G1 ε birleştirme: 31 atlamada atlama başına ε = hedef/31, uçtan uca ε tek atlamayla aynı; bölmeden 31 katı",
@@ -9,7 +9,7 @@
     {
       "name": "G2 Her atlama Q + μ'yü raporluyor; μ, atlamanın ε_PE'sinin en çok M değerlendirmeye bölünmüş payıyla (birleşim sınırı); değerlendirme sayısı ≤ M",
       "ok": true,
-      "detail": "M = 16, değerlendirme başına ε_PE 2.02e-13; atlama başına değerlendirme 2–3; en büyük Q_test %1.91, en büyük Q + μ %22.8, en küçük ℓ 137 bit"
+      "detail": "M = 16, değerlendirme başına ε_PE 2.02e-13; atlama başına değerlendirme 2–3; en büyük Q_test %1.99, en büyük Q + μ %22.6, en küçük ℓ 116 bit"
     },
     {
       "name": "G3 Gerçek QBER %12, ölçüm %11'in altına düşse bile ℓ = 0 (5 × 20 000 binom çekilişi)",
@@ -19,29 +19,29 @@
     {
       "name": "G4 Etkin sonlu-anahtar eşiği (ℓ > 112 için en büyük Q_test) %11'in çok altında ve örneklem büyüdükçe yükseliyor",
       "ok": true,
-      "detail": "n 3 400 / k 850: %2.47 · n 13 897 / k 3 474: %5.88 · n 78 779 / k 19 695: %8.09 (ε_PE 1e-10)"
+      "detail": "n 3 400 / k 850: %2.29 · n 13 897 / k 3 474: %5.26 · n 78 779 / k 19 695: %7.11 (ε_PE 1e-10)"
     },
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "99fdfbb16725e8cb…"
+      "detail": "35a867b4c159346c…"
     }
   ],
   "effectiveThreshold": [
     {
       "n": 3400,
       "k": 850,
-      "qMax": 0.02467904348003685
+      "qMax": 0.02290444703022331
     },
     {
       "n": 13897,
       "k": 3474,
-      "qMax": 0.05878023585126356
+      "qMax": 0.05264982467630033
     },
     {
       "n": 78779,
       "k": 19695,
-      "qMax": 0.08090751484740394
+      "qMax": 0.07112391714616935
     }
   ],
   "passed": 5,

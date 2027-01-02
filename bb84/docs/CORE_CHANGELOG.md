@@ -30,6 +30,11 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v5.8 (yalnız arayüz: atlama kuralı) | `4970cfde2b082a65734474a76be28a6e828f542c9562f6733a2367d01b5f98d1` | `4970cfde…5f98d1` |
 | v5.9 | `66d3fc031e6eb79faeac59529a32edc3719fa421dd6b61e29cca128a04027c73` | `66d3fc03…027c73` |
 | v6.0 | `99fdfbb16725e8cbfba1d374448a42f97c6bc32a941b993501f63f2a06b488ef` | `99fdfbb1…b488ef` |
+| v6.1 | `28e9fe0fcb0380357acf3f79a5f855b01fc75485626e24190953f5e6262432f6` | `28e9fe0f…2432f6` |
+| v6.2 | `b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4` | `b2f7f71a…b93ee4` |
+| v6.3 | `b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022` | `b2b450d2…c0f022` |
+| v6.4 | `02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd` | `02ca6cac…4db1fd` |
+| v6.5 | `35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c` | `35a867b4…417c0c` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -63,11 +68,94 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v5.8 | f163303 | 2026-11-29 | `4970cfde…5f98d1` | `62ca682b…374794` | yalnız arayüz (atlama kuralı ⌈km / 60⌉; sürüm adı değişmedi) |
 | v5.9 | db8d79a | 2026-11-29 | `66d3fc03…027c73` | `e1611f14…812cac` | algoritma (uydu aşağı-bağlantısında isteğe bağlı açısal işaretleme ve görüş-sınırlı bağlama; varsayılan v5.8 ile aynı) |
 | v6.0 | a469678 | 2026-12-12 | `99fdfbb1…b488ef` | `75d6dfcb…4af74b` | algoritma (serbest-uzay atlamasında isteğe bağlı algılama kapısı ve sönümlü turların karartması; varsayılan v5.9 ile aynı) |
+| v6.1 | 2cc6ba2 | 2026-12-27 | `28e9fe0f…2432f6` | `fa69e515…3dce56` | algoritma (yinelenen değerlendirmede Cascade sızıntısı birikiyor; tek turda biten oturum v6.0 ile aynı) |
+| v6.2 | 34ba598 | 2026-12-27 | `b2f7f71a…b93ee4` | `445bc69b…f79842` | algoritma (hata düzeltme öncesi sızıntı tahmini: sabit f_EC 1,16 yerine ölçülmüş Cascade eğrisi) |
+| v6.3 | f4e10da | 2026-12-27 | `b2b450d2…c0f022` | `2b5a72c5…72fc78` | algoritma (olay kipinde isteğe bağlı dedektör ölü zamanı; varsayılan v6.2 ile aynı) |
+| v6.4 | 84c4c04 | 2026-12-28 | `02ca6cac…4db1fd` | `19e5d746…310824` | algoritma (olay kipinde isteğe bağlı zincirleme ard-darbe; varsayılan v6.3 ile aynı) |
+| v6.5 | (bu commit) | 2026-12-28 | `35a867b4…417c0c` | `3835e516…8c5d24` | algoritma (olay kipinde tıklama üst sınırı; sınırın altında v6.4 ile aynı) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v6.5 (2026-12-28) — olay kipinde tıklama üst sınırı
+
+**Yalnız aşırı büyük isteklerde davranış değişti; öteki bütün çıktılar v6.4 ile bit bit aynı.** Ölçüm (`docs/PERFORMANCE_RELIABILITY.md`) decoy
+yolunda 10¹⁰ darbenin süreci bellek yetersizliğinden çökerttiğini, tek-foton yolunda sınırın diziler kurulduktan sonra uygulandığını buldu.
+
+- `QuantumKeyDistribution.requireClickBudget(tıklama)`: beklenen tıklama (zincirleme ard-darbede 1/(1 − P) ile) `MAX_RECONCILE_BITS` (2²⁴) değerini
+  aşarsa diziler kurulmadan `RangeError`. `deriveSiftedKeyEvents`'in iki yolunda; RNG tüketmez.
+- Test: `bb84/core_v65_click_limit_test.js` (C1–C4). `PHOTONNET_CORE_VERSION` "v6.5".
+- Dosya SHA-256 `35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c`, protokol parmak izi `3835e5163ef146f86070b422df0cc9c0c14debb5c27452ba111952e8438c5d24`.
+
+## v6.4 (2026-12-28) — zincirleme ard-darbe (isteğe bağlı)
+
+**Algoritma eklendi, varsayılan davranış değişmedi.** Ölçülmüş sayımlar (CORA data190) Poisson'dan daha çok dalgalanıyor (Fano medyanı 1,40);
+fazlalık ışıksız koşularda da var, dedektör verimiyle büyüyor ve iki modülde ortak değil. Çekirdeğin ard-darbesi (v5.7) yalnız ortalamayı verir.
+
+- `QuantumKeyDistribution.afterpulseChain(ctx)`; `detectorCtx.afterpulseModel` / `opts.afterpulseModel`: `null`/`"mean"` (v6.3) | `"chain"`.
+  Her kaydedilen tıklama P = `afterpulseProb` ile yenisini doğurur: tıklama 1/(1 − P) kat, Fano (1 + P)/(1 − P), QBER (1 − P)·e + P/2.
+- Ard-darbe doğuran tıklamanın dedektöründedir (Bob'un bazı ve biti aynı); yoğunluk sınıfı p_k ile çekilir, decoy varsayımı korunur.
+- Ölü zamanla: yük 1/(1 − P) ile büyür; P ölü zaman bittikten sonraki olasılıktır. `"chain"`, `afterpulseProb` verilmeden ve darbe
+  kipinde reddedilir. **Çekirdeğe gömülü bir P değeri yoktur.**
+- Ölçümle tutarlılık (`tools/test_afterpulse_cora.js`, `docs/AFTERPULSE_CHAIN.md`): ışıksız koşulardan alınan P, ışıklı koşuların Fano'sunu
+  iki standart hata içinde veriyor. Model bu veriye bakılarak eklendi; bağımsız kanıt DEĞİLDİR.
+- Modellenmeyen: tuzak ömrü, P'nin verim/sıcaklıkla değişimi, bazlar arasında paylaşılan dedektör, arayüz ayarı.
+- Test: `bb84/core_v64_afterpulse_chain_test.js` (A1–A8). `PHOTONNET_CORE_VERSION` "v6.4".
+- Dosya SHA-256 `02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd`, protokol parmak izi `19e5d746e1023cee62f7866eaa0cf5e4fd79823b9ad583aff04ba381ff310824`.
+
+## v6.3 (2026-12-27) — dedektör ölü zamanı (isteğe bağlı)
+
+**Algoritma eklendi, varsayılan davranış değişmedi.** Yayımlanmış deneylerin kör tahmininde (`docs/REPRODUCTION_BLIND_RATES.md`) yüksek sayım
+hızında model fazla hız veriyordu; çekirdekte ölü zaman yoktu.
+
+- `QuantumKeyDistribution.deadTimeLiveFraction(p, d)` = 1/(1 + p·d) (uzamayan ölü zaman) ve `deadTimeTerms(ctx)` (`deadTimeGates`,
+  `deadTimeDetectorsPerBasis`, varsayılan 2). Oturum: `opts.deadTimeS` (s; `pulseRateHz` ile kapıya çevrilir), yalnız `channelMode: "event"`.
+- Kör dedektöre düşen tıklama Bob'un baz duyurusundan önce düşer. Yük baz başına hesaplanır (eğik bazda Z daha çok doyar); kayıp yoğunluk
+  sınıfından bağımsızdır. `events.deadTimeLost` düşen sayıyı verir.
+- Yayımlanmış ölçümlere karşı (`tools/repro_dead_time.js`, `docs/REPRODUCTION_DEAD_TIME.md`): 14 pikselli SNSPD'nin verim eğrisi 610 Mcps'e
+  kadar %2 içinde; InGaAs'ta sapma +%689 → +%35 (101,6 km). 5 GHz deneyinde ölçülmüş 42–98 ns toparlanma +%78'i +%62…+%45'e indirir,
+  tamamını AÇIKLAMAZ; kalan için uydurulmuş bir değer çekirdeğe konmadı.
+- Modellenmeyen: tıklamalar arası korelasyon, iki dedektörden yalnız biri körken doğan bit yanlılığı (yan kanal), arayüz ayarı.
+- Test: `bb84/core_v63_dead_time_test.js` (Z1–Z5). `PHOTONNET_CORE_VERSION` "v6.3".
+- Dosya SHA-256 `b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022`, protokol parmak izi `2b5a72c58b9d9794f20b28b9774804bd38c36a90c1808642d316e83d6872fc78`.
+
+## v6.2 (2026-12-27) — sızıntı tahmini sabit f_EC = 1,16 yerine ölçülmüş Cascade eğrisi
+
+**Sorun (v6.1 ve öncesi).** Oturum, Cascade'i koşmadan önce ℓ'yi `n · 1,16 · h₂(Q)` sızıntısıyla tahmin ediyordu. Çekirdeğin Cascade'i bu
+verime ulaşmıyor: gerçek dedektör sayımlarında 1,30–1,33 (`docs/MEASURED_DATA_CORA.md`, doi:10.34810/data190). Tahmin iyimser olduğu için
+oturum yetmeyecek bloklarda Cascade koşuyordu. Oturumda teslim edilen ℓ ölçülen sızıntıyla hesaplandığından güvenlik etkilenmiyordu;
+sızıntısı ölçülmeyen çağrılarda (`realLeakEC` yok: `secureKeyLength`, `QKDSecurityProof.run`, `qber_abort_policy.js`) ise ℓ olduğundan
+büyük çıkıyordu.
+
+- `QKDSecurityProof.EC_LEAK_CURVE` ve `expectedLeakEC(n, q, fEC)`: bit başına açıklanan parite, QBER'e göre doğrusal ara değer. f_EC olarak
+  %1'de 1,22, %5'te 1,30, %11'de 1,40. QBER → 0'da sızıntı sıfır değildir (geçişlerin blok pariteleri).
+- `SecureMessageSession.DEFAULTS.fEC` artık `null` (= eğri). Sayı verilirse eski sabit çarpan formülü kullanılır.
+- Aynı değişiklik: `production_security_audit.js` (bağımsız kopya), `qber_abort_policy.js`, `tools/network_planner.js`.
+- Gerçek sayımlarda tahminin sapması: −%9,9 / −%13,2 → +%0,8 / −%1,1 (46 / 49 dB).
+- Etki (v6.1 → v6.2; 60 km, SNSPD): teslim e_d %1,5'te 60/60 → 60/60, %4'te 60/60 → 60/60, %5'te 40/40 → 40/40, %6'da 22/25 → 23/25;
+  Cascade koşusu %4'te 88 → 71, %5'te 57 → 41, %6'da 45 → 29. Decoy kipinde teslim aynı (5/5, 4/4).
+- Yayımlanmış deneyleri yeniden üreten araçlar (Lim 2014, Boaron 2018, Micius, LEO matrisi) f_EC = 1,16'yı kendi girdisi olarak kullanmaya
+  devam eder; bu çekirdeğin Cascade'i hakkında bir iddia değildir. `decoy_state_protocol.js` asimptotik formülünün varsayılanı da 1,16 kaldı.
+- Test: `bb84/core_v62_ec_leak_test.js` (L1–L5). `PHOTONNET_CORE_VERSION` "v6.2".
+- Dosya SHA-256 `b2f7f71a56e3d1571459c422d83a1d8746b984a611be1972c66dc2d9a2b93ee4`, protokol parmak izi `445bc69bd265adb70e1ae573d2fbaf8d0ef20319793c3f339bd383d632f79842`.
+
+## v6.1 (2026-12-27) — yinelenen değerlendirmede Cascade sızıntısı ℓ'den düşülüyor (güvenlik muhasebesi düzeltmesi)
+
+**Hata (v6.0 ve öncesi).** Cascade yakınsayıp ölçülen sızıntıyla ℓ < mesaj biti çıkınca atlama aynı bitleri tutup daha çok bit
+topluyor, sonra hepsini yeniden uzlaştırıyordu. Önceki turda açık kanalda duyurulan pariteler aynı bitler hakkındaydı, ama ℓ'den
+yalnız son turun sızıntısı düşülüyordu; ℓ ve artan anahtar (`spareKeyBits`, KME'ye aktarılan) olduğundan büyük çıkıyordu.
+
+- Ölçüm (v6.0, SNSPD): varsayılan 31 atlamalı rotada 14 oturumun 10'unda en az bir atlama etkilendi, mesaj için yeterli ℓ kaldı.
+  Tek atlama 60 km, e_d %4: 60 teslimin 27'sinde düzeltilmiş ℓ mesaj bitinin (112) altındaydı, yani o teslimlerin kanıtı geçersizdi.
+- Düzeltme: `h.priorLeak` tutulan bitler hakkında açıklanan bütün pariteleri toplar; hem ön tahmin hem ℓ onu düşer. Uzlaşmış önek
+  (`h.corrB`) saklanır ve Cascade yalnız yeni bitlerde koşar (`_reconcileNew`), böylece sızıntı bir kez ödenir. QBER testi Bob'un ham
+  bitleriyle yapılmaya devam eder. Blok atılınca (yakınsamama) ikisi de sıfırlanır. Tek-foton ve decoy (Lim 2014) yollarının ikisi de.
+- `leakEC` artık tutulan bitlerin toplam sızıntısıdır; `hopChecks[i].priorLeak` önceki turların payı.
+- Etki (v6.0 → v6.1): e_d %4 ve %5'te teslim değişmedi (60/60, 40/40); %6'da 25/25 → 23/25 (kalanı KEY_BUDGET).
+- Test: `bb84/core_v61_leak_accounting_test.js` (A1–A5; v6.0'da A1, A2, A4 kalır). `PHOTONNET_CORE_VERSION` "v6.1".
+- Dosya SHA-256 `28e9fe0fcb0380357acf3f79a5f855b01fc75485626e24190953f5e6262432f6`, protokol parmak izi `fa69e515d4cb9496961f1c8b4b0da92793378fb02cf11643ddd3f82fc83dce56`.
 
 ## v6.0 (2026-12-12) — serbest-uzay atlamasında algılama kapısı ve karartma (isteğe bağlı)
 

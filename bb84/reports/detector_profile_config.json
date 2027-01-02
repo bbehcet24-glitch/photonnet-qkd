@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:16:32.811Z",
+  "generatedAt": "2026-12-28T23:39:23.543Z",
   "checks": [
     {
       "name": "P1 Şema fail-closed: 14 bozuk yapılandırmanın hepsi JS çekirdeğinde (TypeError/RangeError) VE Python HAL'de (DetectorConfigError) reddediliyor; depodaki config.json kabul ediliyor",
@@ -44,7 +44,7 @@
     {
       "name": "Çekirdek sabitlenmiş sürümle aynı ve hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "99fdfbb16725e8cb…"
+      "detail": "35a867b4c159346c…"
     }
   ],
   "physics": {

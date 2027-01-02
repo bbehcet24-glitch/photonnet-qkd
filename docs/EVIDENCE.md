@@ -2,7 +2,7 @@
 
 Every full `npm test` run since core v5.1 records, at the start of the run, the git commit, whether the working
 tree was clean and the SHA-256 of `bb84/photonnet_core.js` (`ci-reports/npm_test_summary.json`; the 📈 SONUÇLAR tab
-shows the commit). This file lists the runs behind the v5.1–v6.0 revisions, newest first. Since core v5.3 every run also
+shows the commit). This file lists the runs behind the v5.1–v6.5 revisions, newest first. Since core v5.3 every run also
 records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "only the tests changed" can be
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
@@ -54,6 +54,59 @@ Run 110 (`44c6573`): gates 1, 2, 3a (3 m 57 s), 3b ephemeral, 3c, 3d and 5 (`npm
 skipped (`gh run watch` on the user's machine). The public run page shows no annotations, in particular no Node.js 20 deprecation
 notice, after `44c6573` moved `action-junit-report` and `setup-python` to their Node 24 releases. `download-artifact@v4`, used only by
 gate 4, was not exercised in this run. Scheduled runs #95–#106 (22–28 Nov) succeeded; #94 is the only failure on the first page of runs. Its failed-step log (`gh run view 44897487726 --log-failed`, read on the user's machine) shows `✗ core_v4_session_test.js (çıkış 1)` after 222 s. That run is one of the two named in `2ac75d4` (2026-11-23): T1–T5 drew session entropy from `crypto.randomBytes` and compared random outcomes with fixed thresholds (9 of 120 local runs failed); they now use a fixed-seed generator, pass conditions and core unchanged. The same log shows the Node.js 20 deprecation notice for `checkout@v4`, `setup-node@v4`, `setup-python@v5` and `upload-artifact@v4`, which `1054d48` and `44c6573` later moved to Node 24 releases.
+
+## Core v6.5 and KME fixes (`a73c9b3`)
+
+New runner items: `core_v65_click_limit_test.js` (5 checks) and `kme_restart_rotation_test.js` (8 checks). No existing pass condition changed.
+Measurements before and after: `docs/PERFORMANCE_RELIABILITY.md`.
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run started (UTC) |
+|---|---|---|---|---|---|---|
+| `a73c9b3` | core v6.5, KME journal, certificate reload | clean | `35a867b4…417c0c` | `33ccb0eb…` (127 files) | **129/129** | 2026-12-28 23:38:08 |
+
+## Core v6.4 (`84c4c04`: opt-in chained afterpulses)
+
+New runner item: `core_v64_afterpulse_chain_test.js` (9 checks). No existing pass condition changed. Consistency with measured counts:
+`docs/AFTERPULSE_CHAIN.md`. The model is off by default, so the other tool reports were not regenerated.
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run started (UTC) |
+|---|---|---|---|---|---|---|
+| `84c4c04` | core v6.4 | clean | `02ca6cac…4db1fd` | `8e07b6d8…` (125 files) | **127/127** | 2026-12-28 22:33:53 |
+
+## Core v6.3 (`f4e10da`: opt-in detector dead time)
+
+New runner item: `core_v63_dead_time_test.js` (6 checks). No existing pass condition changed. Comparison with published experiments:
+`docs/REPRODUCTION_DEAD_TIME.md`. Dead time is off by default, so the tool reports made on v6.2 were not regenerated.
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run started (UTC) |
+|---|---|---|---|---|---|---|
+| `f4e10da` | core v6.3 | clean | `b2b450d2…c0f022` | `bc692347…` (124 files) | **126/126** | 2026-12-27 14:58:45 |
+
+## Core v6.2 (`34ba598`: leakage estimate from the measured Cascade curve)
+
+New runner item: `core_v62_ec_leak_test.js` (6 checks). Changed pass conditions: `core_v55_channel_test` V1, `qber_abort_policy_test`
+Q1 and Q6 (`docs/TEST_CHANGELOG.md`). Details: `bb84/docs/CORE_CHANGELOG.md`.
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run started (UTC) |
+|---|---|---|---|---|---|---|
+| `34ba598` | core v6.2 | source committed; report files from earlier partial runs were modified | `b2f7f71a…b93ee4` | `4ae45f0f…` (123 files) | **125/125** | 2026-12-27 14:26:58 |
+
+Rerun on v6.2: `test_measured_cora.js`, `repro_blind_rates.js`, `ell_audit.js`, `network_planner.js`. With InGaAs detectors the default
+İstanbul–Bağdat route now needs blocks of 2·10⁷ instead of 10⁷ bits (58.7 instead of 29.4 min); with SNSPD detectors its 2·10⁵ is unchanged.
+
+## Core v6.1 (`2cc6ba2`: leakage accounting; KME key size) and `ec4d22a` (reference digest)
+
+`2cc6ba2` subtracts the Cascade parities of every evaluation round from ℓ (up to v6.0 only the last round's) and makes the KME
+hand out only keys of the requested size. New runner items: `core_v61_leak_accounting_test.js` (6 checks), `kme_key_size_test.js` (5);
+A1, A2, A4 and all five KME checks fail on the previous code. Details: `bb84/docs/CORE_CHANGELOG.md`, `docs/TEST_CHANGELOG.md`.
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run started (UTC) |
+|---|---|---|---|---|---|---|
+| `ec4d22a` | 452 km reference digest of `core_v58_wavelength_test` re-recorded on v6.1 | clean | `28e9fe0f…2432f6` | `9a3cc4cc…` (122 files) | **124/124** | 2026-12-27 09:18:18 |
+| `2cc6ba2` | core v6.1 + KME key size | clean | `28e9fe0f…2432f6` | — | 123/124: `core_v58_wavelength_test` W1 (old digest recorded the overstated ℓ) | 2026-12-27 |
+
+Not yet rerun on v6.1: `ell_audit.js`, `repro_boaron2018.js`, `repro_micius2017.js`, `repro_lim2014.js`, `network_planner.js`,
+`leo_stress_matrix.js`; their committed reports are from v6.0 or earlier.
 
 ## Core v6.0 (`a469678`: free-space gate and blackout; `27c7fac`: HAL ephemeris feed-forward; `9a9c570`: KME key lifetime; `ce21057`: KME live feeding; `0a24fdb`: retired-ID bound; `f880e90`/`81eb582`: public-data anchors and third-party interop)
 

@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2027-01-02T17:42:49.352Z",
+  "checks": [
+    {
+      "name": "G1 Yeniden başlatma: verilmiş anahtar yeniden verilmiyor, 20 yarı-açık geri geliyor, 60 kullanılmamış duruyor; --retired-state ile de",
+      "ok": true,
+      "detail": "[{\"stored\":60,\"half\":20,\"same\":true,\"recovered\":20,\"rest\":60,\"uniq\":60,\"reused\":0,\"secret\":false,\"mode\":\"600\"},{\"stored\":60,\"half\":20,\"same\":true,\"recovered\":20,\"rest\":60,\"uniq\":60,\"reused\":0,\"secret\":false,\"mode\":\"600\"}]"
+    },
+    {
+      "name": "G9 Yeni adlı ve eski anahtarları da içeren dışa aktarım: yalnız yeni anahtarlar veriliyor; eski adlı günlük varken sunucu başlamıyor",
+      "ok": true,
+      "detail": "ilk dosya 20, ikinci dosya 5, iki kez verilen 0; eski adlı günlük: ret"
+    },
+    {
+      "name": "G10 Gelen kutusu: aynı dosya yeniden başlatmadan sonra tekrar bırakılınca verilmiş anahtar alınmıyor, yarı-açık slave'e bir kez veriliyor, kalan 10 kullanılabiliyor; ikinci KME başlamıyor",
+      "ok": true,
+      "detail": "[{\"n\":\"damgasız\",\"rest\":10,\"reused\":0,\"half\":true,\"again\":400,\"two\":false,\"secret\":false},{\"n\":\"damgalı\",\"rest\":10,\"reused\":0,\"half\":true,\"again\":400,\"two\":false,\"secret\":false}]"
+    },
+    {
+      "name": "G11 Gelen kutusu günlüğü --retired-max 100 ile iki parçada sınırlı; 540 teslimden sonra dosyaların hepsi yeniden bırakılınca (parça değiştirmenin ortasında çökmede de) hiçbiri alınmıyor, yeni dosya alınıyor; producedAtMs'siz kayıtta da aynı",
+      "ok": true,
+      "detail": "teslim 540, en büyük günlük 24866 B; yeniden alınan 0, yeni dosyadan 5, yarım parça değiştirmeden sonra 0, producedAtMs'siz 0"
+    },
+    {
+      "name": "G12 Parça değiştirirken yük altında SIGKILL, aynı dosya her seferinde yeniden bırakılıyor: hiçbir anahtar iki kez verilmiyor",
+      "ok": true,
+      "detail": "5 turda 33704 anahtar, tekrar 0; parça değiştirilen tur 5"
+    },
+    {
+      "name": "G2 Yük altında SIGKILL: istemciye ulaşmış hiçbir anahtar yeniden verilmiyor; yarı-açıklar (uçuştaki yanıtlar dışında) geri geliyor",
+      "ok": true,
+      "detail": "çökmeden önce ulaşan 14745, sonra verilen 12800, ortak 0; yarı-açık 4927, denenen 400: geri gelen 400, yanıtı kesilmiş 0"
+    },
+    {
+      "name": "G3 Yarım son satır atılıyor; bozuk orta satırda ve ikinci KME'de sunucu başlamıyor; ölü kilit devralınıyor",
+      "ok": true,
+      "detail": "ikinci KME: ret; SIGKILL sonrası kilit kaldı, devralındı; stok 8; bozuk günlük: ret"
+    },
+    {
+      "name": "G4 Günlük yazılamayınca anahtar verilmiyor (503, kalıcı); verilenlerin hepsi günlükte",
+      "ok": true,
+      "detail": "13 teslimden sonra 503, sonrakiler de ret; durum uç noktası 200"
+    },
+    {
+      "name": "G5 Sunucu sertifikası çalışırken yenileniyor; havuz, yarı-açık ve açık bağlantı korunuyor; eşleşmeyen çift ve CRL yenilemesi bozmuyor",
+      "ok": true,
+      "detail": "yeni sertifika 1969 ms sonra; stok 40 → 40, yarı-açık 10/10; açık bağlantı sürdü; eşleşmeyen anahtar: yüklenmedi; CRL sonrası aynı sertifika, iptal edilen istemci ECONNRESET"
+    },
+    {
+      "name": "G6 rotate_cert.sh: dosya hiçbir an yok değil; başarısız yenilemede eski çift yerinde, --revoke-old yine iptal ediyor",
+      "ok": true,
+      "detail": "4207 okuma, eksik 0, eşleşmeyen çift anı 3; başarısız yenileme çıkış 1, dosyalar aynı, eski sertifika iptal"
+    },
+    {
+      "name": "G7 40 000 rastgele işlemde sıra, sayaçlar ve ömür referans modelle aynı; iç diziler sınırlı",
+      "ok": true,
+      "detail": "uyuşmazlık 0; verilen 29742, ömrü dolan 6091, kalan 14; kuyruk 14, yığın 393"
+    },
+    {
+      "name": "G8 100 000 anahtarda ömür açıkken enc ve durum sayaçları 1000 anahtardakinin 20 katını aşmıyor (eskiden ~100×) ve < 0,2 ms",
+      "ok": true,
+      "detail": "enc 2.0 → 2.2 µs, durum 0.6 → 0.6 µs"
+    }
+  ],
+  "passed": 12,
+  "total": 12
+}

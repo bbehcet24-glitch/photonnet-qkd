@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-28T23:39:19.715Z",
+  "checks": [
+    {
+      "name": "A1 Seçenek verilmezse ya da \"mean\" iken v6.3 ile bit bit aynı",
+      "ok": true,
+      "detail": "5/5 eşleşti"
+    },
+    {
+      "name": "A2 Ortalama 1/(1 − P), Fano (1 + P)/(1 − P) (binom düzeltmeli); \"mean\" modeli Fano 1'i aşmıyor",
+      "ok": true,
+      "detail": "tek-foton P 0.05: ×1.053 (1.053), Fano 1.07 (1.08); tek-foton P 0.2: ×1.250 (1.250), Fano 1.43 (1.47); decoy P 0.05: ×1.054 (1.053), Fano 1.08 (1.07); decoy P 0.2: ×1.248 (1.250), Fano 1.44 (1.46); \"mean\" P 0.2: Fano 0.93, 0.96"
+    },
+    {
+      "name": "A3 Kapı kapı benzetim aynı ortalama ve Fano'yu veriyor (P 0,2)",
+      "ok": true,
+      "detail": "×1.247 (1.250), Fano 1.46 ± 0.05 (1.50)"
+    },
+    {
+      "name": "A4 QBER = (1 − P)·e + P/2; Bob'un bazı ve biti doğuran tıklamayla aynı, Alice'inki bağımsız",
+      "ok": true,
+      "detail": "tek-foton: QBER 7.29 % (7.30 %, z -0.12), komşu Bob biti aynı 53.2 %, Alice 50.1 %; decoy: QBER 7.34 % (7.37 %, z -0.16), komşu Bob biti aynı 54.7 %, Alice 50.1 %"
+    },
+    {
+      "name": "A5 Ard-darbe sınıfları p_k ile dağılıyor",
+      "ok": true,
+      "detail": "39104 ard-darbe, paylar 50.0 % / 30.2 % / 19.9 % (sinyal payları 89.2 % / 10.8 % / 0.0 %)"
+    },
+    {
+      "name": "A6 Ölü zamanla hız kapalı biçimde",
+      "ok": true,
+      "detail": "42380 / 42085 tıklama, z 0.83"
+    },
+    {
+      "name": "A7 Oturum: P %2 ve decoy %1 teslim; P %25 anahtar vermeden duruyor",
+      "ok": true,
+      "detail": "DELIVERED, DELIVERED; P %25 → ABORTED (QBER_LIMIT)"
+    },
+    {
+      "name": "A8 Geçersiz ayar ve darbe kipi reddediliyor",
+      "ok": true,
+      "detail": "bilinmeyen model, P verilmedi, P > 0,5, P NaN, darbe kipi, darbe örnekleyicisi"
+    },
+    {
+      "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "35a867b4c159346c…"
+    }
+  ],
+  "passed": 9,
+  "total": 9
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T11:21:01.096Z",
+  "generatedAt": "2026-12-28T23:42:10.882Z",
   "checks": [
     {
       "name": "(A) KALİBRASYON DUYARLILIĞI: marj=0→referans, +10dB→×10, çok negatif→~0, olasılık [0,1]'e sınırlı",
@@ -24,12 +24,12 @@
     {
       "name": "(E) SONLU-ANAHTAR ETKİSİ (n=1e6, 0.3 m): ESKİ tasarımın RF sızıntısı güvenli-anahtar uzunluğunu BELİRGİN düşürüyor (ℓ>0 kalsa da); YENİ tasarımda kayıp SIFIR",
       "ok": true,
-      "detail": "ESKİ: ℓ 766.400 → 572.580 bit (%25.3 kayıp), hâlâ güvenli (ℓ>0) ama gereksiz yere pahalı. YENİ: ℓ değişmedi (766.400 bit, kayıp %0) — kafes düzeltmesi bu maliyeti TAMAMEN ortadan kaldırıyor"
+      "detail": "ESKİ: ℓ 759.983 → 552.178 bit (%27.3 kayıp), hâlâ güvenli (ℓ>0) ama gereksiz yere pahalı. YENİ: ℓ değişmedi (759.983 bit, kayıp %0) — kafes düzeltmesi bu maliyeti TAMAMEN ortadan kaldırıyor"
     },
     {
       "name": "ÇEKİRDEĞE DOKUNULMADI: rf_noise_bridge.js photonnet_core.js'i DOĞRUDAN import ETMEZ VE dosyanın SHA-256'sı değişmedi",
       "ok": true,
-      "detail": "kaynakta doğrudan core import taraması: yok ✓ · SHA-256 99fdfbb16725e8cb… öncesi = sonrası ✓ — yalnız zaten test edilmiş katman dosyaları (faraday_cage_shielding, timetag_acquisition_bridge, detector_recalibration) beslendi"
+      "detail": "kaynakta doğrudan core import taraması: yok ✓ · SHA-256 35a867b4c159346c… öncesi = sonrası ✓ — yalnız zaten test edilmiş katman dosyaları (faraday_cage_shielding, timetag_acquisition_bridge, detector_recalibration) beslendi"
     }
   ],
   "calibration": {
@@ -66,19 +66,19 @@
   },
   "finiteKey": {
     "n": 1000000,
-    "oldIdealEll": 766400,
-    "oldRealEll": 572580,
-    "oldLossPts": 19.38,
+    "oldIdealEll": 759983,
+    "oldRealEll": 552178,
+    "oldLossPts": 20.78,
     "oldStillSecure": true,
-    "newIdealEll": 766400,
-    "newRealEll": 766400,
+    "newIdealEll": 759983,
+    "newRealEll": 759983,
     "newLossPts": 0,
     "newStillSecure": true
   },
   "coreIntegrity": {
     "noDirectCoreImport": true,
     "unchanged": true,
-    "sha256": "99fdfbb16725e8cb"
+    "sha256": "35a867b4c159346c"
   },
   "allChecksPassed": true
 }

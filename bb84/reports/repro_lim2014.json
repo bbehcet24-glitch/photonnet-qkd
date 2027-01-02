@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T10:23:23.463Z",
+  "generatedAt": "2026-12-27T14:01:52.293Z",
   "source": {
     "cite": "Lim et al., Phys. Rev. A 89, 022307 (2014); arXiv:1311.7129, Evaluation and Fig. 1",
     "url": "https://arxiv.org/abs/1311.7129"
@@ -19,7 +19,7 @@
     "maxKmN4": 135,
     "ratio100km": 1.75
   },
-  "seconds": 24.712,
+  "seconds": 25.872,
   "maxDistanceKm": {
     "core": {
       "4": 126.3671875,

@@ -37,3 +37,10 @@ path = ["PhotonNet.html", "PhotonNet_offline.html"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Behçet Büyükacar (photonicquantumcore)", "Meta Platforms, Inc. and affiliates"]
 SPDX-License-Identifier = "(GPL-3.0-or-later OR LicenseRef-PhotonicQuantumCore-Commercial) AND MIT"
+
+# Üçüncü taraf: ölçülmüş foton sayımları (doi:10.34810/data190) — CC BY 4.0
+[[annotations]]
+path = "bb84/data/cora_data190/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2022 S. M. Ahmadian et al."
+SPDX-License-Identifier = "CC-BY-4.0"

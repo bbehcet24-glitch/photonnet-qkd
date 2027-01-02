@@ -8,7 +8,7 @@
  *      karşılaştırarak (kâhin) hesaplar ve QBER > %11'de yalnız BAYRAK kaldırır; anahtar
  *      yine kullanılır — İPTAL yoktur.
  *   2) %11, ideal hata düzeltme + sonsuz blok için BB84 eşiğidir. Gerçek eşik, blok boyuna
- *      ve EC verimine bağlı ℓ = 0 "uçurumudur": n = 10⁶, f = 1,16'da ≈ %9,5; mesaj boyunda
+ *      ve EC verimine bağlı ℓ = 0 "uçurumudur": n = k = 10⁶'da ≈ %8,3 (ölçülmüş Cascade eğrisi, v6.2; f = 1,16 ile ≈ %9,5); mesaj boyunda
  *      (n ≈ 1600) ≈ %0,8. %11 bayrağı bu yüzden HER ZAMAN uçurumun ÜSTÜNDE kalır.
  *
  * BU KATMAN:
@@ -30,7 +30,7 @@ const core = require("./photonnet_core.js");
 const P = core.QKDSecurityProof;
 
 const POLICY_DEFAULTS = Object.freeze({
-  testFraction: 0.2, epsPE: 1e-10, epsCor: 1e-15, epsPA: 1e-10, fEC: 1.16,
+  testFraction: 0.2, epsPE: 1e-10, epsCor: 1e-15, epsPA: 1e-10, fEC: null, // null = çekirdeğin ölçülmüş Cascade eğrisi (v6.2)
   theoreticalThreshold: 0.11,   // BB84, ideal EC, n → ∞ — yalnız üst sınır olarak
 });
 

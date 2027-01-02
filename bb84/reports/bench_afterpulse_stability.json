@@ -1,0 +1,362 @@
+{
+ "generatedAt": "2026-12-28T23:37:54.850Z",
+ "coreSha256": "35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "seconds": 44.712,
+ "checks": [
+  {
+   "name": "S1 Toplam olay sayısı darbe sayısını hiç aşmıyor; sayaçlar olay listesiyle aynı (P = 0,5, doygun kanal dahil)",
+   "ok": true,
+   "detail": "single-photon η 0.05: en çok 9.0 %; single-photon η 1: en çok 100.0 %; decoy η 0.05: en çok 2.7 %; decoy η 1: en çok 39.7 %"
+  },
+  {
+   "name": "S2 Aynı tohum 5 ayrı süreçte aynı SHA-256",
+   "ok": true,
+   "detail": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "name": "S3 Aynı SHA-256 öteki Node sürümlerinde",
+   "ok": true,
+   "detail": "v18.20.8: aynı, v20.20.2: aynı, v24.24.0: aynı"
+  },
+  {
+   "name": "S4 200 örneklemede kalıcı yığın büyümesi yok (< 2 MB)",
+   "ok": true,
+   "detail": "6.9 → 5.9 → 5.9 → 5.9 → 6.0 → 6.0 → 6.0 → 6.0 MB"
+  },
+  {
+   "name": "S5 Belleğe sığmayacak istek baştan, bir sınırla reddediliyor (çökme ya da bellek tükendikten sonra hata yok)",
+   "ok": true,
+   "detail": "single-photon/off 1e+8: ok; single-photon/off 1e+9: refused by a limit; single-photon/off 1e+10: refused by a limit; single-photon/off 1e+12: refused by a limit; single-photon/chain 1e+8: ok; single-photon/chain 1e+9: refused by a limit; single-photon/chain 1e+10: refused by a limit; single-photon/chain 1e+12: refused by a limit; decoy/off 1e+8: ok; decoy/off 1e+9: ok; decoy/off 1e+10: refused by a limit; decoy/off 1e+12: refused by a limit; decoy/chain 1e+8: ok; decoy/chain 1e+9: ok; decoy/chain 1e+10: refused by a limit; decoy/chain 1e+12: refused by a limit"
+  }
+ ],
+ "passed": 5,
+ "total": 5,
+ "cost": [
+  {
+   "path": "single-photon",
+   "model": "off",
+   "P": 0,
+   "events": 881057,
+   "usPerEvent": 0.24641198015565394,
+   "bytesPerEvent": 133.57395946005764,
+   "rssMb": 156.17578125
+  },
+  {
+   "path": "single-photon",
+   "model": "mean",
+   "P": 0.05,
+   "events": 922941,
+   "usPerEvent": 0.27122643809300917,
+   "bytesPerEvent": 127.60987322049839,
+   "rssMb": 156.30078125
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "P": 0.05,
+   "events": 927770,
+   "usPerEvent": 0.35002532955366095,
+   "bytesPerEvent": 154.79036399107537,
+   "rssMb": 180.95703125
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "P": 0.25,
+   "events": 1175151,
+   "usPerEvent": 0.3109642930993549,
+   "bytesPerEvent": 130.77631725625048,
+   "rssMb": 190.54296875
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "P": 0.5,
+   "events": 1762676,
+   "usPerEvent": 0.3197825351908122,
+   "bytesPerEvent": 108.9601492276516,
+   "rssMb": 227.1875
+  },
+  {
+   "path": "decoy",
+   "model": "off",
+   "P": 0,
+   "events": 888390,
+   "usPerEvent": 0.3639426378054683,
+   "bytesPerEvent": 185.21191818908363,
+   "rssMb": 200.90234375
+  },
+  {
+   "path": "decoy",
+   "model": "mean",
+   "P": 0.05,
+   "events": 933236,
+   "usPerEvent": 0.3859966825111762,
+   "bytesPerEvent": 214.0529512363432,
+   "rssMb": 234.5390625
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "P": 0.05,
+   "events": 935656,
+   "usPerEvent": 0.5148601622818643,
+   "bytesPerEvent": 268.21590841078347,
+   "rssMb": 283.33984375
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "P": 0.25,
+   "events": 1185045,
+   "usPerEvent": 0.4457045934964495,
+   "bytesPerEvent": 212.99773763865508,
+   "rssMb": 284.70703125
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "P": 0.5,
+   "events": 1776355,
+   "usPerEvent": 0.40110676075446633,
+   "bytesPerEvent": 223.38338451491958,
+   "rssMb": 422.453125
+  }
+ ],
+ "bound": [
+  {
+   "path": "single-photon",
+   "eta": 0.05,
+   "P": 0.5,
+   "n": 20000,
+   "seeds": 100,
+   "worst": 0.09005,
+   "over": 0,
+   "clicks": 159364
+  },
+  {
+   "path": "single-photon",
+   "eta": 1,
+   "P": 0.5,
+   "n": 20000,
+   "seeds": 100,
+   "worst": 1,
+   "over": 0,
+   "clicks": 2000000
+  },
+  {
+   "path": "decoy",
+   "eta": 0.05,
+   "P": 0.5,
+   "n": 20000,
+   "seeds": 100,
+   "worst": 0.02685,
+   "over": 0,
+   "clicks": 43741
+  },
+  {
+   "path": "decoy",
+   "eta": 1,
+   "P": 0.5,
+   "n": 20000,
+   "seeds": 100,
+   "worst": 0.39665,
+   "over": 0,
+   "clicks": 754039
+  }
+ ],
+ "big": [
+  {
+   "path": "single-photon",
+   "model": "off",
+   "nPulses": 100000000,
+   "result": "ok",
+   "events": 4002060,
+   "ms": 958,
+   "rssMb": 440.859375
+  },
+  {
+   "path": "single-photon",
+   "model": "off",
+   "nPulses": 1000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 40006926 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.16015625
+  },
+  {
+   "path": "single-photon",
+   "model": "off",
+   "nPulses": 10000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 400026004 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.06640625
+  },
+  {
+   "path": "single-photon",
+   "model": "off",
+   "nPulses": 1000000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 40000800043 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.078125
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "nPulses": 100000000,
+   "result": "ok",
+   "events": 5336054,
+   "ms": 1611,
+   "rssMb": 571.328125
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "nPulses": 1000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 53342568 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.203125
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "nPulses": 10000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 533368005 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.1640625
+  },
+  {
+   "path": "single-photon",
+   "model": "chain",
+   "nPulses": 1000000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 53334400057 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.11328125
+  },
+  {
+   "path": "decoy",
+   "model": "off",
+   "nPulses": 100000000,
+   "result": "ok",
+   "events": 1111164,
+   "ms": 327,
+   "rssMb": 201.35546875
+  },
+  {
+   "path": "decoy",
+   "model": "off",
+   "nPulses": 1000000000,
+   "result": "ok",
+   "events": 11102903,
+   "ms": 3995,
+   "rssMb": 1670.46875
+  },
+  {
+   "path": "decoy",
+   "model": "off",
+   "nPulses": 10000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 111001553 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.29296875
+  },
+  {
+   "path": "decoy",
+   "model": "off",
+   "nPulses": 1000000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 11099011681 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.16796875
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "nPulses": 100000000,
+   "result": "ok",
+   "events": 1481336,
+   "ms": 640,
+   "rssMb": 374.10546875
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "nPulses": 1000000000,
+   "result": "ok",
+   "events": 14804433,
+   "ms": 7284,
+   "rssMb": 1830.6953125
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "nPulses": 10000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 148002071 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.2421875
+  },
+  {
+   "path": "decoy",
+   "model": "chain",
+   "nPulses": 1000000000000,
+   "result": "refused by a limit",
+   "error": "RangeError",
+   "message": "deriveSiftedKeyEvents: beklenen tıklama 14798682241 > üst sınır 16777216 — tur başına darbeyi (roundPulses) küçültün",
+   "rssMb": 44.12109375
+  }
+ ],
+ "digest": [
+  {
+   "node": "v22.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v22.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v22.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v22.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v22.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v18.20.8",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v20.20.2",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  },
+  {
+   "node": "v24.24.0",
+   "digest": "9b5b09e376eac12e25c0f5b9b9bd9ce1c1998787534f311c210ce9c40079b86b"
+  }
+ ],
+ "soak": {
+  "heapMb": [
+   6.9281158447265625,
+   5.942146301269531,
+   5.9420928955078125,
+   5.94293212890625,
+   5.9656829833984375,
+   5.9656829833984375,
+   5.9658050537109375,
+   5.965995788574219
+  ],
+  "rssMb": 189.40234375
+ }
+}

@@ -135,7 +135,7 @@ md += `## Parameters\n\n*Simulation inputs. "Assumption" means chosen, not measu
   `| Round / budget | ${f(D.roundPulses)} pulses per round, ${f(D.maxPulses)} per fiber link, ${f(2 ** 24)} per satellite pass | \`SecureMessageSession.DEFAULTS\` | simulation budget |\n` +
   `| First check / test fraction / min k | ${f(D.firstCheckSifted)} sifted bits, ${D.testFraction}, k ≥ ${D.minTestBits} | \`SecureMessageSession.DEFAULTS\` | engineering choice |\n` +
   `| ε target (end to end) | ε_PE ${D.epsPE}, ε_PA ${D.epsPA}, ε_cor ${D.epsCor}; split across hops; M = ${D.maxPeEvaluations} evaluations per hop | \`SecureMessageSession.DEFAULTS\` | choice |\n` +
-  `| Error correction | Cascade, leak counted from the parity bits actually disclosed (f_EC ${D.fEC} only if no count) | \`CascadeReconciliation\` | implemented |\n` +
+  `| Error correction | Cascade, leak counted from the parity bits actually disclosed (measured Cascade curve only if no count) | \`CascadeReconciliation\` | implemented |\n` +
   `| Privacy amplification | Toeplitz, seed n+ℓ−1 bits from entropy | \`QKDSecurityProof.toeplitzHash\` | implemented |\n`;
 fs.writeFileSync(path.join(ROOT, "docs", "ELL_AUDIT.md"), md);
 console.log(md);
