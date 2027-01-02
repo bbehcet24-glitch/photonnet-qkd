@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:03:17.538Z",
+  "generatedAt": "2027-01-02T20:39:42.657Z",
   "checks": [
     {
       "name": "K4 cascade-1993 v6.5 ile bit bit aynı (anahtar, sızıntı, parite kaydı); bilinmeyen protokol adı reddediliyor",
@@ -34,7 +34,7 @@
     {
       "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "4d5cf20345008553…"
+      "detail": "ba4a0d024671a797…"
     }
   ],
   "passed": 7,

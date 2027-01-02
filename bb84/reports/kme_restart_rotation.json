@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:08:30.624Z",
+  "generatedAt": "2027-01-02T20:44:52.973Z",
   "checks": [
     {
       "name": "G1 Yeniden başlatma: verilmiş anahtar yeniden verilmiyor, 20 yarı-açık geri geliyor, 60 kullanılmamış duruyor; --retired-state ile de",
@@ -24,12 +24,17 @@
     {
       "name": "G12 Parça değiştirirken yük altında SIGKILL, aynı dosya her seferinde yeniden bırakılıyor: hiçbir anahtar iki kez verilmiyor",
       "ok": true,
-      "detail": "5 turda 29448 anahtar, tekrar 0; parça değiştirilen tur 5"
+      "detail": "5 turda 28804 anahtar, tekrar 0; parça değiştirilen tur 5"
+    },
+    {
+      "name": "G13 Kullanılmış anahtar 1 s içinde keystore dosyasından çıkıyor (eski verisi sıfırlanmış), yarı-açık ve kullanılmamışlar kalıyor; açılışta da; dosya yazılamazken teslim sürüyor ve /status bildiriyor; gelen kutusu dosyası sıfırlanıyor",
+      "ok": true,
+      "detail": "1 s sonra dosyada 20 anahtar (30 − 10 teslim), teslim edilenler yok, yarı-açıklar duruyor, mod 600, eski dosya sıfır: true; yazılamazken ok=false (EISDIR), enc → 200; düzelince ok=true, yeniden yazım 2; açılışta temizlendi: true (18 anahtar = 30 − 12 teslim); gelen kutusu dosyası sıfır: true"
     },
     {
       "name": "G2 Yük altında SIGKILL: istemciye ulaşmış hiçbir anahtar yeniden verilmiyor; yarı-açıklar (uçuştaki yanıtlar dışında) geri geliyor",
       "ok": true,
-      "detail": "çökmeden önce ulaşan 11337, sonra verilen 12800, ortak 0; yarı-açık 3795, denenen 400: geri gelen 400, yanıtı kesilmiş 0"
+      "detail": "çökmeden önce ulaşan 12843, sonra verilen 12800, ortak 0; yarı-açık 4295, denenen 400: geri gelen 400, yanıtı kesilmiş 0"
     },
     {
       "name": "G3 Yarım son satır atılıyor; bozuk orta satırda ve ikinci KME'de sunucu başlamıyor; ölü kilit devralınıyor",
@@ -44,12 +49,12 @@
     {
       "name": "G5 Sunucu sertifikası çalışırken yenileniyor; havuz, yarı-açık ve açık bağlantı korunuyor; eşleşmeyen çift ve CRL yenilemesi bozmuyor",
       "ok": true,
-      "detail": "yeni sertifika 1980 ms sonra; stok 40 → 40, yarı-açık 10/10; açık bağlantı sürdü; eşleşmeyen anahtar: yüklenmedi; CRL sonrası aynı sertifika, iptal edilen istemci ECONNRESET"
+      "detail": "yeni sertifika 1978 ms sonra; stok 40 → 40, yarı-açık 10/10; açık bağlantı sürdü; eşleşmeyen anahtar: yüklenmedi; CRL sonrası aynı sertifika, iptal edilen istemci ECONNRESET"
     },
     {
       "name": "G6 rotate_cert.sh: dosya hiçbir an yok değil; başarısız yenilemede eski çift yerinde, --revoke-old yine iptal ediyor",
       "ok": true,
-      "detail": "2676 okuma, eksik 0, eşleşmeyen çift anı 3; başarısız yenileme çıkış 1, dosyalar aynı, eski sertifika iptal"
+      "detail": "2530 okuma, eksik 0, eşleşmeyen çift anı 4; başarısız yenileme çıkış 1, dosyalar aynı, eski sertifika iptal"
     },
     {
       "name": "G7 40 000 rastgele işlemde sıra, sayaçlar ve ömür referans modelle aynı; iç diziler sınırlı",
@@ -59,9 +64,9 @@
     {
       "name": "G8 100 000 anahtarda ömür açıkken enc ve durum sayaçları 1000 anahtardakinin 20 katını aşmıyor (eskiden ~100×) ve < 0,2 ms",
       "ok": true,
-      "detail": "enc 1.9 → 2.4 µs, durum 0.6 → 0.6 µs"
+      "detail": "enc 1.9 → 2.8 µs, durum 0.6 → 0.6 µs"
     }
   ],
-  "passed": 12,
-  "total": 12
+  "passed": 13,
+  "total": 13
 }

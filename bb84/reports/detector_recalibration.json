@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:03:28.113Z",
+  "generatedAt": "2027-01-02T20:40:05.818Z",
   "checks": [
     {
       "name": "(A) İDEAL vs GERÇEK: gerçek dedektör kusurları QBER'i ideal tahminin ÜSTÜNE çıkarır",
@@ -29,7 +29,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 4d5cf20345008553… öncesi = sonrası — yalnız QKDSecurityProof.secureKeyLength çağrıldı"
+      "detail": "SHA-256 ba4a0d024671a797… öncesi = sonrası — yalnız QKDSecurityProof.secureKeyLength çağrıldı"
     }
   ],
   "decomposition": {
@@ -98,7 +98,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "4d5cf20345008553"
+    "sha256": "ba4a0d024671a797"
   },
   "params": {
     "pulses": 300000,

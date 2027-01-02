@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:03:42.342Z",
+  "generatedAt": "2027-01-02T20:40:12.011Z",
   "checks": [
     {
       "name": "Y1 Geçiş geometrisi: periyot ~95,5 dk, görünürlük ≥ 0,1 penceresi ±285 s, kenarda Doppler 20–25 ppm (yaklaşma +), TCA'da 0",
@@ -14,7 +14,7 @@
     {
       "name": "Y3 Gece, tepe noktası: hibrit oturum (uydu + 3×60 km fiber) teslim; 0. atlama serbest uzay; KEY_DELIVERED olayı",
       "ok": true,
-      "detail": "DELIVERED, ℓ 223 bit, 0. atlama QBER %1.83 (kayıp 25.9 dB, yükselti 75.0°), 4.374.528 darbe/link; olaylar HOP_CHECK, KEY_DELIVERED"
+      "detail": "DELIVERED, ℓ 286 bit, 0. atlama QBER %1.46 (kayıp 25.9 dB, yükselti 75.0°), 4.227.072 darbe/link; olaylar HOP_CHECK, KEY_DELIVERED"
     },
     {
       "name": "Y4 Görünürlük < 0,1 (t = +400 s): SAT_NOT_VISIBLE ilk turda, anahtar ve mesaj yok",
@@ -24,12 +24,12 @@
     {
       "name": "Y5 Gündüz: gökyüzü arka planı → HOP_QBER (0. atlama); beklenen QBER ve uyarı bandı yükseldi, iptal eşiği %11 değişmedi",
       "ok": true,
-      "detail": "0. atlama QBER %49.41, beklenen %48.63, uyarı bandı %56.21 — iptal %11'de (bant iptali gevşetmez)"
+      "detail": "0. atlama QBER %46.63, beklenen %48.30, uyarı bandı %55.21 — iptal %11'de (bant iptali gevşetmez)"
     },
     {
       "name": "Y6 Dinleme yalnız uydu atlamasında: HOP_QBER 0. atlamada, gerekçe 'uydu aşağı-bağlantısı', fiber atlamaları dinlenmiyor",
       "ok": true,
-      "detail": "%27.85 — hop #0 (uydu aşağı-bağlantısı) QBER_test %27.8 ≥ %11 (k=413 test biti) — dinleme ya da aşırı gürültü; anahtar "
+      "detail": "%26.70 — hop #0 (uydu aşağı-bağlantısı) QBER_test %26.7 ≥ %11 (k=412 test biti) — dinleme ya da aşırı gürültü; anahtar "
     },
     {
       "name": "Y7 computeDynamicAlpha: DCR arttıkça bant genişliyor (SNSPD < InGaAs < 100× InGaAs), abortAt hep %11; tam binom kuantiliyle yanlış uyarı ≤ α (Monte Carlo payıyla 1,5α)",
@@ -44,7 +44,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "4d5cf20345008553…"
+      "detail": "ba4a0d024671a797…"
     }
   ],
   "passed": 9,

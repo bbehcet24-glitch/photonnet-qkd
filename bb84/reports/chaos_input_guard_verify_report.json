@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:02:33.518Z",
+  "generatedAt": "2027-01-02T20:38:56.623Z",
   "total": 91,
   "stillBrokenCount": 0,
   "results": [
@@ -107,7 +107,7 @@
       "argüman": "km",
       "girdi": "NaN",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "km: sayı değil/NaN (NaN) → varsayılan 50"
       ],
@@ -206,7 +206,7 @@
       "argüman": "km",
       "girdi": "NaN",
       "verdict": "HANDLED",
-      "elapsedMs": 1,
+      "elapsedMs": 0,
       "guardNotes": [
         "km: sayı değil/NaN (NaN) → varsayılan 50"
       ],
@@ -339,7 +339,7 @@
       "argüman": "reps",
       "girdi": "Infinity",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "reps: sonlu değil (Infinity) → varsayılan 0"
       ],
@@ -350,7 +350,7 @@
       "argüman": "reps",
       "girdi": "-Infinity",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 8,
       "guardNotes": [
         "reps: sonlu değil (-Infinity) → varsayılan 0"
       ],
@@ -361,7 +361,7 @@
       "argüman": "reps",
       "girdi": "negatif (-1)",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "reps: alt sınırın altında (-1) → 0'e kırpıldı"
       ],
@@ -394,7 +394,7 @@
       "argüman": "reps",
       "girdi": "boş obje ({})",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "reps: sayı değil/NaN ([object Object]) → varsayılan 0"
       ],
@@ -416,7 +416,7 @@
       "argüman": "km",
       "girdi": "undefined",
       "verdict": "HANDLED",
-      "elapsedMs": 1,
+      "elapsedMs": 0,
       "guardNotes": [
         "km: sayı değil/NaN (undefined) → varsayılan 50"
       ],
@@ -471,7 +471,7 @@
       "argüman": "km",
       "girdi": "aşırı büyük (1e308)",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "km: üst sınırın üstünde (1e+308) → 100000'e kırpıldı (sonsuz döngü/DoS koruması)",
         "survival: çıktı sonlu değil (NaN) → güvenli varsayılan 0"
@@ -549,7 +549,7 @@
       "argüman": "reps",
       "girdi": "-Infinity",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "reps: sonlu değil (-Infinity) → varsayılan 0"
       ],
@@ -571,7 +571,7 @@
       "argüman": "reps",
       "girdi": "aşırı büyük (1e308)",
       "verdict": "HANDLED",
-      "elapsedMs": 1,
+      "elapsedMs": 0,
       "guardNotes": [
         "reps: üst sınırın üstünde (1e+308) → 200'e kırpıldı (sonsuz döngü/DoS koruması)"
       ],
@@ -608,7 +608,7 @@
       "guardNotes": [
         "reps: sayı değil/NaN (NaN) → varsayılan 0"
       ],
-      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":14.27284896561492}]}"
+      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":21.741594720233756}]}"
     },
     {
       "hedef": "propPhoton",
@@ -619,7 +619,7 @@
       "guardNotes": [
         "reps: sayı değil/NaN (undefined) → varsayılan 0"
       ],
-      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":25.217932245508738}]}"
+      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":7.7165976024138505}]}"
     },
     {
       "hedef": "propPhoton",
@@ -630,7 +630,7 @@
       "guardNotes": [
         "reps: sayı değil/NaN (null) → varsayılan 0"
       ],
-      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":43.15135479196305}]}"
+      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":31.41426488290752}]}"
     },
     {
       "hedef": "propPhoton",
@@ -641,7 +641,7 @@
       "guardNotes": [
         "reps: sonlu değil (Infinity) → varsayılan 0"
       ],
-      "preview": "{\"ok\":true,\"evs\":[]}"
+      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":39.24526434288813}]}"
     },
     {
       "hedef": "propPhoton",
@@ -652,7 +652,7 @@
       "guardNotes": [
         "reps: sonlu değil (-Infinity) → varsayılan 0"
       ],
-      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":44.45400288940141}]}"
+      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":43.09397149350081}]}"
     },
     {
       "hedef": "propPhoton",
@@ -663,7 +663,7 @@
       "guardNotes": [
         "reps: alt sınırın altında (-1) → 0'e kırpıldı"
       ],
-      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":8.833165042368938}]}"
+      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":7.340626563623971}]}"
     },
     {
       "hedef": "propPhoton",
@@ -681,11 +681,11 @@
       "argüman": "reps",
       "girdi": "metin (\"abc\")",
       "verdict": "HANDLED",
-      "elapsedMs": 1,
+      "elapsedMs": 0,
       "guardNotes": [
         "reps: sayı değil/NaN (abc) → varsayılan 0"
       ],
-      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":28.892135109042787}]}"
+      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":36.5930679800293}]}"
     },
     {
       "hedef": "propPhoton",
@@ -696,14 +696,14 @@
       "guardNotes": [
         "reps: sayı değil/NaN ([object Object]) → varsayılan 0"
       ],
-      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":9.939442705344838}]}"
+      "preview": "{\"ok\":false,\"evs\":[{\"type\":\"ABSORB\",\"km\":30.49944006983054}]}"
     },
     {
       "hedef": "satQ",
       "argüman": "el",
       "girdi": "NaN",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "el: sayı değil/NaN (NaN) → varsayılan 45"
       ],
@@ -725,7 +725,7 @@
       "argüman": "el",
       "girdi": "null",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "el: sayı değil/NaN (null) → varsayılan 45"
       ],
@@ -758,7 +758,7 @@
       "argüman": "el",
       "girdi": "negatif (-1)",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "el: alt sınırın altında (-1) → 0'e kırpıldı"
       ],
@@ -806,7 +806,7 @@
       "guardNotes": [
         "bitCount: sayı değil/NaN (NaN) → varsayılan 1"
       ],
-      "preview": "{\"aliceBases\":[\"DIAG\"],\"bobBases\":[\"REC\"],\"matched\":[false],\"matchRate\":0}"
+      "preview": "{\"aliceBases\":[\"REC\"],\"bobBases\":[\"REC\"],\"matched\":[true],\"matchRate\":1}"
     },
     {
       "hedef": "bb84Reconcile",
@@ -817,7 +817,7 @@
       "guardNotes": [
         "bitCount: sayı değil/NaN (undefined) → varsayılan 1"
       ],
-      "preview": "{\"aliceBases\":[\"DIAG\"],\"bobBases\":[\"REC\"],\"matched\":[false],\"matchRate\":0}"
+      "preview": "{\"aliceBases\":[\"DIAG\"],\"bobBases\":[\"DIAG\"],\"matched\":[true],\"matchRate\":1}"
     },
     {
       "hedef": "bb84Reconcile",
@@ -828,29 +828,29 @@
       "guardNotes": [
         "bitCount: sayı değil/NaN (null) → varsayılan 1"
       ],
-      "preview": "{\"aliceBases\":[\"DIAG\"],\"bobBases\":[\"DIAG\"],\"matched\":[true],\"matchRate\":1}"
+      "preview": "{\"aliceBases\":[\"REC\"],\"bobBases\":[\"DIAG\"],\"matched\":[false],\"matchRate\":0}"
     },
     {
       "hedef": "bb84Reconcile",
       "argüman": "bitCount",
       "girdi": "Infinity",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "bitCount: sonlu değil (Infinity) → varsayılan 1"
       ],
-      "preview": "{\"aliceBases\":[\"REC\"],\"bobBases\":[\"REC\"],\"matched\":[true],\"matchRate\":1}"
+      "preview": "{\"aliceBases\":[\"REC\"],\"bobBases\":[\"DIAG\"],\"matched\":[false],\"matchRate\":0}"
     },
     {
       "hedef": "bb84Reconcile",
       "argüman": "bitCount",
       "girdi": "-Infinity",
       "verdict": "HANDLED",
-      "elapsedMs": 1,
+      "elapsedMs": 2,
       "guardNotes": [
         "bitCount: sonlu değil (-Infinity) → varsayılan 1"
       ],
-      "preview": "{\"aliceBases\":[\"DIAG\"],\"bobBases\":[\"DIAG\"],\"matched\":[true],\"matchRate\":1}"
+      "preview": "{\"aliceBases\":[\"REC\"],\"bobBases\":[\"DIAG\"],\"matched\":[false],\"matchRate\":0}"
     },
     {
       "hedef": "bb84Reconcile",
@@ -861,18 +861,18 @@
       "guardNotes": [
         "bitCount: alt sınırın altında (-1) → 1'e kırpıldı"
       ],
-      "preview": "{\"aliceBases\":[\"DIAG\"],\"bobBases\":[\"DIAG\"],\"matched\":[true],\"matchRate\":1}"
+      "preview": "{\"aliceBases\":[\"REC\"],\"bobBases\":[\"DIAG\"],\"matched\":[false],\"matchRate\":0}"
     },
     {
       "hedef": "bb84Reconcile",
       "argüman": "bitCount",
       "girdi": "aşırı büyük (1e308)",
       "verdict": "HANDLED",
-      "elapsedMs": 11,
+      "elapsedMs": 17,
       "guardNotes": [
         "bitCount: üst sınırın üstünde (1e+308) → 100000'e kırpıldı (sonsuz döngü/DoS koruması)"
       ],
-      "preview": "{\"aliceBases\":[\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"DIAG\",\"REC\",\"DIAG\",\"REC\",\"REC\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"REC\",\""
+      "preview": "{\"aliceBases\":[\"DIAG\",\"DIAG\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"REC\",\"DIAG\",\"REC\",\"REC\",\"DIAG\",\"REC\",\"DIAG\",\"REC\",\"DIAG\",\"REC\",\"DIAG\",\"REC\",\"REC\",\"DIAG\",\"DIAG\",\"DIAG\",\"DIAG\",\"DIAG\",\"REC\",\"REC\",\"REC\",\"DI"
     },
     {
       "hedef": "bb84Reconcile",
@@ -883,14 +883,14 @@
       "guardNotes": [
         "bitCount: sayı değil/NaN (abc) → varsayılan 1"
       ],
-      "preview": "{\"aliceBases\":[\"REC\"],\"bobBases\":[\"DIAG\"],\"matched\":[false],\"matchRate\":0}"
+      "preview": "{\"aliceBases\":[\"REC\"],\"bobBases\":[\"REC\"],\"matched\":[true],\"matchRate\":1}"
     },
     {
       "hedef": "bb84Reconcile",
       "argüman": "bitCount",
       "girdi": "boş obje ({})",
       "verdict": "HANDLED",
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "guardNotes": [
         "bitCount: sayı değil/NaN ([object Object]) → varsayılan 1"
       ],

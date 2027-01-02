@@ -2,7 +2,7 @@
 
 Every full `npm test` run since core v5.1 records, at the start of the run, the git commit, whether the working
 tree was clean and the SHA-256 of `bb84/photonnet_core.js` (`ci-reports/npm_test_summary.json`; the 📈 SONUÇLAR tab
-shows the commit). This file lists the runs behind the v5.1–v6.6 revisions, newest first. Since core v5.3 every run also
+shows the commit). This file lists the runs behind the v5.1–v6.7 revisions, newest first. Since core v5.3 every run also
 records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "only the tests changed" can be
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
@@ -54,6 +54,17 @@ Run 110 (`44c6573`): gates 1, 2, 3a (3 m 57 s), 3b ephemeral, 3c, 3d and 5 (`npm
 skipped (`gh run watch` on the user's machine). The public run page shows no annotations, in particular no Node.js 20 deprecation
 notice, after `44c6573` moved `action-junit-report` and `setup-python` to their Node 24 releases. `download-artifact@v4`, used only by
 gate 4, was not exercised in this run. Scheduled runs #95–#106 (22–28 Nov) succeeded; #94 is the only failure on the first page of runs. Its failed-step log (`gh run view 44897487726 --log-failed`, read on the user's machine) shows `✗ core_v4_session_test.js (çıkış 1)` after 222 s. That run is one of the two named in `2ac75d4` (2026-11-23): T1–T5 drew session entropy from `crypto.randomBytes` and compared random outcomes with fixed thresholds (9 of 120 local runs failed); they now use a fixed-seed generator, pass conditions and core unchanged. The same log shows the Node.js 20 deprecation notice for `checkout@v4`, `setup-node@v4`, `setup-python@v5` and `upload-artifact@v4`, which `1054d48` and `44c6573` later moved to Node 24 releases.
+
+## Core v6.7 (`7e9306c`: Cascade's two-way communication) and KME durability
+
+New runner items: `core_v67_two_way_test.js` (5 checks) and `kme_power_loss_test.js` (4 checks). Changed pass conditions in
+`hysteresis_band_test.js` and `sla_ceiling_test.js` and the re-measured tables of the entanglement layer: `docs/TEST_CHANGELOG.md`.
+`kme_restart_rotation_test.js` gained G13 (keystore scrubbing). The run is on `9779747`, the head of `claude/open-issues`, which also holds
+`e6671a7` (layer re-measurement), `da86406` (keystore scrubbing), `6b5eeaa` (power-loss test; durable `--retired-state`) and the soak tool.
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run started (UTC) |
+|---|---|---|---|---|---|---|
+| `9779747` | core v6.7 + KME durability | clean | `ba4a0d02…19dec7` | `e101ff08…` (130 files) | **132/132** | 2027-01-02 20:38:31 |
 
 ## Core v6.6 (`7ad13c8`: efficient Cascade)
 

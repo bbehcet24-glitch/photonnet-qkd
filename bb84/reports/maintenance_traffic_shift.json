@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:05:03.883Z",
+  "generatedAt": "2027-01-02T20:41:19.783Z",
   "checks": [
     {
       "name": "M1 Koordinatör: ADVISORY→PLANNED (ağ değişmez), WARNING→DRAIN, pencere→MAINTENANCE (süre aşılsa da tamamlanana kadar), tamamlama→NORMAL; ani düşüş→DRAIN; uyarı düşerse DRAIN kalkar; planlı kesinti bildirimi üretiliyor",
@@ -44,7 +44,7 @@
     {
       "name": "Bütünlük: çekirdek ve yeniden kullanılan modüllerin SHA-256'sı test boyunca değişmedi; koordinatör çekirdeği import etmiyor",
       "ok": true,
-      "detail": "5 dosya değişmedi · core 4d5cf20345008553…"
+      "detail": "5 dosya değişmedi · core ba4a0d024671a797…"
     }
   ],
   "chain": {

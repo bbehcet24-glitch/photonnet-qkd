@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:09:17.568Z",
+  "generatedAt": "2027-01-02T20:45:47.288Z",
   "checks": [
     {
       "name": "L1 fiber: mesafe arttıkça verim ZARİFÇE sıfıra iniyor (çökme yok)",
@@ -29,17 +29,17 @@
     {
       "name": "L6 geri-basınç: ×10 talep patlamasında ret ARZ AÇIĞINA doyuyor (öngörülebilir, sınırlı)",
       "ok": true,
-      "detail": "×1→ret %12.05 (öngörü %0) · ×2→ret %58.29 (öngörü %50) · ×5→ret %81.59 (öngörü %80) · ×10→ret %89.33 (öngörü %90) — ret, 1−arz/talep açığını izliyor; ×10'da %89.33 (öngörü %90). Kontrolcü canlı, denial %100'e patlamıyor: aşırı yükte bile öngörülebilir bozulma"
+      "detail": "×1→ret %12 (öngörü %0) · ×2→ret %58.8 (öngörü %50) · ×5→ret %81.87 (öngörü %80) · ×10→ret %89.33 (öngörü %90) — ret, 1−arz/talep açığını izliyor; ×10'da %89.33 (öngörü %90). Kontrolcü canlı, denial %100'e patlamıyor: aşırı yükte bile öngörülebilir bozulma"
     },
     {
       "name": "L7 KME: ölçekte churn O(1) (depo boyutundan bağımsız), bellek sınırlı, replay reddi tam",
       "ok": true,
-      "detail": "n=5000: 8μs/op, kalan 1000, replay 4000/4000 · n=20000: 10.71μs/op, kalan 16000, replay 4000/4000 · n=80000: 5.69μs/op, kalan 76000, replay 4000/4000 — churn süresi depo boyutundan bağımsız (en büyük/küçük ×1.88), her replay reddedildi, tüketilen anahtar bellekten silindi (depo sınırlı)"
+      "detail": "n=5000: 9.24μs/op, kalan 1000, replay 4000/4000 · n=20000: 6.58μs/op, kalan 16000, replay 4000/4000 · n=80000: 6.47μs/op, kalan 76000, replay 4000/4000 — churn süresi depo boyutundan bağımsız (en büyük/küçük ×1.43), her replay reddedildi, tüketilen anahtar bellekten silindi (depo sınırlı)"
     },
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 kampanya boyunca değişmedi",
       "ok": true,
-      "detail": "SHA-256 4d5cf20345008553… kampanya öncesi = sonrası. Yedi katman da çekirdeği yalnızca ÇAĞIRDI, hiçbiri değiştirmedi — stres uçtan uca koştu, çekirdek bit düzeyinde aynı"
+      "detail": "SHA-256 ba4a0d024671a797… kampanya öncesi = sonrası. Yedi katman da çekirdeği yalnızca ÇAĞIRDI, hiçbiri değiştirmedi — stres uçtan uca koştu, çekirdek bit düzeyinde aynı"
     }
   ],
   "L1": {
@@ -267,35 +267,35 @@
     }
   },
   "L6": {
-    "productionBps": 1290,
+    "productionBps": 1289,
     "rows": [
       {
         "overload": 1,
-        "demandBps": 1290,
-        "denialPct": 12.05,
+        "demandBps": 1289,
+        "denialPct": 12,
         "predictedDenialPct": 0,
         "modeSwitches": 2,
         "alive": true
       },
       {
         "overload": 2,
-        "demandBps": 2580,
-        "denialPct": 58.29,
+        "demandBps": 2579,
+        "denialPct": 58.8,
         "predictedDenialPct": 50,
         "modeSwitches": 5,
         "alive": true
       },
       {
         "overload": 5,
-        "demandBps": 6450,
-        "denialPct": 81.59,
+        "demandBps": 6447,
+        "denialPct": 81.87,
         "predictedDenialPct": 80,
         "modeSwitches": 7,
         "alive": true
       },
       {
         "overload": 10,
-        "demandBps": 12901,
+        "demandBps": 12894,
         "denialPct": 89.33,
         "predictedDenialPct": 90,
         "modeSwitches": 2,
@@ -308,7 +308,7 @@
       {
         "seeded": 5000,
         "churnOps": 4000,
-        "usPerChurn": 8,
+        "usPerChurn": 9.24,
         "finalStoreSize": 1000,
         "destroyed": 4000,
         "replayRejected": 4000
@@ -316,7 +316,7 @@
       {
         "seeded": 20000,
         "churnOps": 4000,
-        "usPerChurn": 10.71,
+        "usPerChurn": 6.58,
         "finalStoreSize": 16000,
         "destroyed": 4000,
         "replayRejected": 4000
@@ -324,17 +324,17 @@
       {
         "seeded": 80000,
         "churnOps": 4000,
-        "usPerChurn": 5.69,
+        "usPerChurn": 6.47,
         "finalStoreSize": 76000,
         "destroyed": 4000,
         "replayRejected": 4000
       }
     ],
-    "usSpread": 1.88
+    "usSpread": 1.43
   },
   "coreIntegrity": {
-    "sha256Before": "4d5cf203450085538efd21ba6f55796ffdb454ef8c5e2ae270fc2b892e466e40",
-    "sha256After": "4d5cf203450085538efd21ba6f55796ffdb454ef8c5e2ae270fc2b892e466e40",
+    "sha256Before": "ba4a0d024671a7970668afccf8a95adc6b3282f9e50b1f25d7c87e617119dec7",
+    "sha256After": "ba4a0d024671a7970668afccf8a95adc6b3282f9e50b1f25d7c87e617119dec7",
     "unchanged": true
   },
   "allChecksPassed": true

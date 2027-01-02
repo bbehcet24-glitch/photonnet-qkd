@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:03:11.035Z",
+  "generatedAt": "2027-01-02T20:39:36.478Z",
   "checks": [
     {
       "name": "Z1 Ölü zaman verilmezse ya da 0 iken oturum v6.2 ile bit bit aynı (tek-foton, ard-darbeli, decoy)",
@@ -29,7 +29,7 @@
     {
       "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "4d5cf20345008553…"
+      "detail": "ba4a0d024671a797…"
     }
   ],
   "passed": 6,

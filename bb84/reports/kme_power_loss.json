@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T19:40:05.684Z",
+  "generatedAt": "2027-01-02T20:44:34.975Z",
   "checks": [
     {
       "name": "P2 Kayıt modeli doğru: son anın en-çok durumu, koşunun diskte bıraktığı dosyalarla bayt bayt aynı (kilit dosyası hariç)",
@@ -9,42 +9,22 @@
     {
       "name": "P0 Kayıt yeterli: keystore'dan ve gelen kutusundan anahtar teslim edildi, gelen kutusu günlüğü parça değiştirdi, keystore dosyası yeniden yazıldı",
       "ok": true,
-      "detail": "teslim: keystore 400, gelen kutusu 1480; günlük parça değişimi 14, keystore yeniden yazımı 4"
+      "detail": "teslim: keystore 400, gelen kutusu 1480; günlük parça değişimi 14, keystore yeniden yazımı 3"
     },
     {
       "name": "P3 Her yanıttan önce içindeki anahtarların günlük satırları fsync ile diske inmiş",
       "ok": true,
-      "detail": "1702 anahtarlı yanıt, günlüğü diske inmemiş olan 0"
+      "detail": "1716 anahtarlı yanıt, günlüğü diske inmemiş olan 0"
     },
     {
       "name": "P1 Kesintiden önce istemciye çıkmış hiçbir anahtar yeni KME tarafından yeniden verilmiyor",
       "ok": true,
-      "detail": "180 kesinti durumu (60 an × en az/en çok/yırtık), kayıtta 38 gelen kutusu dosyası ve 1880 teslim edilmiş anahtar; yeni KME'lerin verdiği 6016 anahtardan kesintiden önce çıkmış olan 0; açılmayı reddeden (fail-closed) 0: en az 0/60, en çok 0/60, yırtık 0/60"
+      "detail": "180 kesinti durumu (60 an × en az/en çok/yırtık), kayıtta 38 gelen kutusu dosyası ve 1880 teslim edilmiş anahtar; yeni KME'lerin verdiği 5632 anahtardan kesintiden önce çıkmış olan 0; açılmayı reddeden (fail-closed) 0: en az 0/60, en çok 0/60, yırtık 0/60"
     }
   ],
   "cases": [
     {
-      "i": 95,
-      "v": "en az",
-      "seed": 9003,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 256,
-      "deliveredBefore": 69
-    },
-    {
-      "i": 31,
-      "v": "yırtık",
-      "seed": 9002,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 384,
-      "deliveredBefore": 24
-    },
-    {
-      "i": 31,
+      "i": 32,
       "v": "en az",
       "seed": 9000,
       "label": "fsync'ten sonra",
@@ -54,7 +34,7 @@
       "deliveredBefore": 24
     },
     {
-      "i": 31,
+      "i": 32,
       "v": "en çok",
       "seed": 9001,
       "label": "fsync'ten sonra",
@@ -64,519 +44,529 @@
       "deliveredBefore": 24
     },
     {
-      "i": 95,
+      "i": 32,
       "v": "yırtık",
-      "seed": 9005,
+      "seed": 9002,
+      "label": "fsync'ten sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 384,
+      "deliveredBefore": 24
+    },
+    {
+      "i": 96,
+      "v": "en az",
+      "seed": 9003,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 256,
-      "deliveredBefore": 69
+      "deliveredBefore": 72
     },
     {
-      "i": 95,
+      "i": 96,
       "v": "en çok",
       "seed": 9004,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 256,
-      "deliveredBefore": 69
+      "deliveredBefore": 72
     },
     {
-      "i": 158,
+      "i": 96,
+      "v": "yırtık",
+      "seed": 9005,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 256,
+      "deliveredBefore": 72
+    },
+    {
+      "i": 160,
       "v": "en az",
       "seed": 9006,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
-      "deliveredBefore": 114
+      "deliveredBefore": 120
     },
     {
-      "i": 158,
+      "i": 160,
       "v": "en çok",
       "seed": 9007,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
-      "deliveredBefore": 114
+      "deliveredBefore": 120
     },
     {
-      "i": 158,
+      "i": 160,
       "v": "yırtık",
       "seed": 9008,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
-      "deliveredBefore": 114
+      "deliveredBefore": 120
     },
     {
-      "i": 201,
+      "i": 216,
       "v": "en az",
       "seed": 9009,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 128,
-      "deliveredBefore": 145
+      "deliveredBefore": 156
     },
     {
-      "i": 201,
+      "i": 216,
       "v": "en çok",
       "seed": 9010,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
-      "deliveredBefore": 145
+      "deliveredBefore": 156
     },
     {
-      "i": 201,
+      "i": 216,
       "v": "yırtık",
       "seed": 9011,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
-      "deliveredBefore": 145
+      "deliveredBefore": 156
     },
     {
-      "i": 222,
+      "i": 224,
       "v": "en az",
       "seed": 9012,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
-      "deliveredBefore": 156
+      "deliveredBefore": 159
     },
     {
-      "i": 222,
+      "i": 224,
       "v": "en çok",
       "seed": 9013,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
-      "deliveredBefore": 156
+      "deliveredBefore": 159
     },
     {
-      "i": 222,
+      "i": 224,
       "v": "yırtık",
       "seed": 9014,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
-      "deliveredBefore": 156
+      "deliveredBefore": 159
     },
     {
-      "i": 285,
+      "i": 288,
       "v": "en az",
       "seed": 9015,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
       "deliveredBefore": 204
     },
     {
-      "i": 285,
+      "i": 288,
       "v": "yırtık",
       "seed": 9017,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
       "deliveredBefore": 204
     },
     {
-      "i": 349,
-      "v": "en az",
-      "seed": 9018,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 128,
-      "deliveredBefore": 244
-    },
-    {
-      "i": 285,
+      "i": 288,
       "v": "en çok",
       "seed": 9016,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 256,
       "deliveredBefore": 204
     },
     {
-      "i": 349,
-      "v": "en çok",
-      "seed": 9019,
-      "label": "fsync'ten sonra",
+      "i": 352,
+      "v": "en az",
+      "seed": 9018,
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 128,
-      "deliveredBefore": 244
+      "deliveredBefore": 252
     },
     {
-      "i": 375,
+      "i": 352,
+      "v": "en çok",
+      "seed": 9019,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 128,
+      "deliveredBefore": 252
+    },
+    {
+      "i": 352,
+      "v": "yırtık",
+      "seed": 9020,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 128,
+      "deliveredBefore": 252
+    },
+    {
+      "i": 363,
       "v": "en az",
       "seed": 9021,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 128,
-      "deliveredBefore": 265
+      "deliveredBefore": 264
     },
     {
-      "i": 375,
+      "i": 363,
       "v": "en çok",
       "seed": 9022,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 128,
-      "deliveredBefore": 265
+      "deliveredBefore": 264
     },
     {
-      "i": 349,
-      "v": "yırtık",
-      "seed": 9020,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 128,
-      "deliveredBefore": 244
-    },
-    {
-      "i": 375,
+      "i": 363,
       "v": "yırtık",
       "seed": 9023,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 128,
-      "deliveredBefore": 265
+      "deliveredBefore": 264
     },
     {
-      "i": 412,
-      "v": "en az",
-      "seed": 9024,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 128,
-      "deliveredBefore": 290
-    },
-    {
-      "i": 412,
+      "i": 416,
       "v": "en çok",
       "seed": 9025,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
-      "issued": 128,
-      "deliveredBefore": 290
+      "issued": 0,
+      "deliveredBefore": 294
     },
     {
-      "i": 412,
+      "i": 416,
+      "v": "en az",
+      "seed": 9024,
+      "label": "fsync'ten sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 294
+    },
+    {
+      "i": 416,
       "v": "yırtık",
       "seed": 9026,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
-      "issued": 128,
-      "deliveredBefore": 290
+      "issued": 0,
+      "deliveredBefore": 294
     },
     {
-      "i": 475,
+      "i": 450,
       "v": "en az",
       "seed": 9027,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 337
+      "deliveredBefore": 318
     },
     {
-      "i": 475,
-      "v": "yırtık",
-      "seed": 9029,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 337
-    },
-    {
-      "i": 475,
+      "i": 450,
       "v": "en çok",
       "seed": 9028,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 337
+      "deliveredBefore": 318
     },
     {
-      "i": 539,
-      "v": "en az",
-      "seed": 9030,
-      "label": "fsync'ten sonra",
+      "i": 450,
+      "v": "yırtık",
+      "seed": 9029,
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 385
+      "deliveredBefore": 318
     },
     {
-      "i": 539,
+      "i": 480,
       "v": "en çok",
       "seed": 9031,
       "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 385
+      "deliveredBefore": 340
     },
     {
-      "i": 539,
+      "i": 480,
+      "v": "en az",
+      "seed": 9030,
+      "label": "fsync'ten sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 340
+    },
+    {
+      "i": 480,
       "v": "yırtık",
       "seed": 9032,
       "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 385
+      "deliveredBefore": 340
     },
     {
-      "i": 602,
-      "v": "en çok",
-      "seed": 9034,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 423
-    },
-    {
-      "i": 602,
-      "v": "yırtık",
-      "seed": 9035,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 423
-    },
-    {
-      "i": 602,
+      "i": 544,
       "v": "en az",
       "seed": 9033,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 423
+      "deliveredBefore": 388
     },
     {
-      "i": 666,
+      "i": 544,
+      "v": "en çok",
+      "seed": 9034,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 388
+    },
+    {
+      "i": 544,
+      "v": "yırtık",
+      "seed": 9035,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 388
+    },
+    {
+      "i": 609,
       "v": "en az",
       "seed": 9036,
-      "label": "dizin fsync'inden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 468
+      "deliveredBefore": 435
     },
     {
-      "i": 666,
-      "v": "en çok",
-      "seed": 9037,
-      "label": "dizin fsync'inden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 468
-    },
-    {
-      "i": 666,
+      "i": 609,
       "v": "yırtık",
       "seed": 9038,
-      "label": "dizin fsync'inden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 468
+      "deliveredBefore": 435
     },
     {
-      "i": 669,
+      "i": 609,
+      "v": "en çok",
+      "seed": 9037,
+      "label": "fsync'ten sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 435
+    },
+    {
+      "i": 673,
       "v": "en az",
       "seed": 9039,
-      "label": "ad değiştirmeden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 468
+      "deliveredBefore": 480
     },
     {
-      "i": 669,
+      "i": 673,
       "v": "en çok",
       "seed": 9040,
-      "label": "ad değiştirmeden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 468
+      "deliveredBefore": 480
     },
     {
-      "i": 729,
+      "i": 678,
       "v": "en az",
       "seed": 9042,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 508
+      "deliveredBefore": 480
     },
     {
-      "i": 669,
+      "i": 673,
       "v": "yırtık",
       "seed": 9041,
-      "label": "ad değiştirmeden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 468
+      "deliveredBefore": 480
     },
     {
-      "i": 729,
+      "i": 678,
       "v": "en çok",
       "seed": 9043,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 508
+      "deliveredBefore": 480
     },
     {
-      "i": 729,
+      "i": 678,
       "v": "yırtık",
       "seed": 9044,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 508
+      "deliveredBefore": 480
     },
     {
-      "i": 793,
+      "i": 711,
       "v": "en az",
       "seed": 9045,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 556
+      "deliveredBefore": 501
     },
     {
-      "i": 793,
+      "i": 711,
       "v": "en çok",
       "seed": 9046,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 556
+      "deliveredBefore": 501
     },
     {
-      "i": 793,
+      "i": 711,
       "v": "yırtık",
       "seed": 9047,
+      "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 501
+    },
+    {
+      "i": 737,
+      "v": "en az",
+      "seed": 9048,
       "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 556
+      "deliveredBefore": 516
     },
     {
-      "i": 856,
-      "v": "en az",
-      "seed": 9048,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 600
-    },
-    {
-      "i": 856,
-      "v": "en çok",
-      "seed": 9049,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 600
-    },
-    {
-      "i": 856,
+      "i": 737,
       "v": "yırtık",
       "seed": 9050,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 600
+      "deliveredBefore": 516
     },
     {
-      "i": 858,
+      "i": 737,
+      "v": "en çok",
+      "seed": 9049,
+      "label": "fsync'ten sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 516
+    },
+    {
+      "i": 801,
       "v": "en az",
       "seed": 9051,
-      "label": "ad değiştirmeden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 600
+      "deliveredBefore": 560
     },
     {
-      "i": 858,
+      "i": 801,
       "v": "en çok",
       "seed": 9052,
-      "label": "ad değiştirmeden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 600
+      "deliveredBefore": 560
     },
     {
-      "i": 920,
-      "v": "en az",
-      "seed": 9054,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 640
-    },
-    {
-      "i": 920,
-      "v": "en çok",
-      "seed": 9055,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 640
-    },
-    {
-      "i": 858,
+      "i": 801,
       "v": "yırtık",
       "seed": 9053,
+      "label": "fsync'ten sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 560
+    },
+    {
+      "i": 861,
+      "v": "en az",
+      "seed": 9054,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
@@ -584,1187 +574,1197 @@
       "deliveredBefore": 600
     },
     {
-      "i": 920,
-      "v": "yırtık",
-      "seed": 9056,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 640
-    },
-    {
-      "i": 983,
-      "v": "en az",
-      "seed": 9057,
+      "i": 861,
+      "v": "en çok",
+      "seed": 9055,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 680
+      "deliveredBefore": 600
     },
     {
-      "i": 983,
+      "i": 861,
+      "v": "yırtık",
+      "seed": 9056,
+      "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 600
+    },
+    {
+      "i": 865,
       "v": "en çok",
       "seed": 9058,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 680
+      "deliveredBefore": 600
     },
     {
-      "i": 983,
+      "i": 865,
+      "v": "en az",
+      "seed": 9057,
+      "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 600
+    },
+    {
+      "i": 865,
       "v": "yırtık",
       "seed": 9059,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 680
+      "deliveredBefore": 600
     },
     {
-      "i": 1047,
-      "v": "en çok",
-      "seed": 9061,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 724
-    },
-    {
-      "i": 1047,
+      "i": 929,
       "v": "en az",
       "seed": 9060,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 724
+      "deliveredBefore": 646
     },
     {
-      "i": 1047,
+      "i": 929,
+      "v": "en çok",
+      "seed": 9061,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 646
+    },
+    {
+      "i": 929,
       "v": "yırtık",
       "seed": 9062,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 724
+      "deliveredBefore": 646
     },
     {
-      "i": 1110,
+      "i": 984,
       "v": "en az",
       "seed": 9063,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 762
+      "deliveredBefore": 680
     },
     {
-      "i": 1110,
+      "i": 984,
       "v": "en çok",
       "seed": 9064,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 762
+      "deliveredBefore": 680
     },
     {
-      "i": 1110,
-      "v": "yırtık",
-      "seed": 9065,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 762
-    },
-    {
-      "i": 1173,
+      "i": 993,
       "v": "en az",
       "seed": 9066,
+      "label": "fsync'ten sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 681
+    },
+    {
+      "i": 984,
+      "v": "yırtık",
+      "seed": 9065,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 800
+      "deliveredBefore": 680
     },
     {
-      "i": 1173,
+      "i": 993,
       "v": "en çok",
       "seed": 9067,
-      "label": "ad değiştirmeden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 800
+      "deliveredBefore": 681
     },
     {
-      "i": 1173,
+      "i": 993,
       "v": "yırtık",
       "seed": 9068,
-      "label": "ad değiştirmeden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 800
+      "deliveredBefore": 681
     },
     {
-      "i": 1203,
+      "i": 1057,
       "v": "en çok",
       "seed": 9070,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 816
-    },
-    {
-      "i": 1203,
-      "v": "en az",
-      "seed": 9069,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 816
-    },
-    {
-      "i": 1203,
-      "v": "yırtık",
-      "seed": 9071,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 816
-    },
-    {
-      "i": 1237,
-      "v": "en çok",
-      "seed": 9073,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 843
+      "deliveredBefore": 729
     },
     {
-      "i": 1237,
+      "i": 1057,
+      "v": "en az",
+      "seed": 9069,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 729
+    },
+    {
+      "i": 1057,
+      "v": "yırtık",
+      "seed": 9071,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 729
+    },
+    {
+      "i": 1121,
       "v": "en az",
       "seed": 9072,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 843
+      "deliveredBefore": 773
     },
     {
-      "i": 1237,
+      "i": 1121,
       "v": "yırtık",
       "seed": 9074,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 843
+      "deliveredBefore": 773
     },
     {
-      "i": 1293,
+      "i": 1164,
       "v": "en az",
       "seed": 9075,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 880
+      "deliveredBefore": 800
     },
     {
-      "i": 1293,
+      "i": 1121,
+      "v": "en çok",
+      "seed": 9073,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 773
+    },
+    {
+      "i": 1164,
       "v": "en çok",
       "seed": 9076,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 880
+      "deliveredBefore": 800
     },
     {
-      "i": 1293,
+      "i": 1164,
       "v": "yırtık",
       "seed": 9077,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 880
+      "deliveredBefore": 800
     },
     {
-      "i": 1300,
+      "i": 1186,
       "v": "en az",
       "seed": 9078,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 885
+      "deliveredBefore": 817
     },
     {
-      "i": 1300,
+      "i": 1186,
       "v": "en çok",
       "seed": 9079,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 885
+      "deliveredBefore": 817
     },
     {
-      "i": 1364,
-      "v": "en az",
-      "seed": 9081,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 933
-    },
-    {
-      "i": 1300,
+      "i": 1186,
       "v": "yırtık",
       "seed": 9080,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 885
+      "deliveredBefore": 817
     },
     {
-      "i": 1364,
+      "i": 1250,
       "v": "en çok",
       "seed": 9082,
       "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 933
+      "deliveredBefore": 862
     },
     {
-      "i": 1364,
+      "i": 1250,
       "v": "yırtık",
       "seed": 9083,
       "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 933
+      "deliveredBefore": 862
     },
     {
-      "i": 1427,
-      "v": "yırtık",
-      "seed": 9086,
+      "i": 1250,
+      "v": "en az",
+      "seed": 9081,
       "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 977
+      "deliveredBefore": 862
     },
     {
-      "i": 1427,
+      "i": 1314,
       "v": "en az",
       "seed": 9084,
       "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 977
+      "deliveredBefore": 900
     },
     {
-      "i": 1427,
+      "i": 1314,
+      "v": "yırtık",
+      "seed": 9086,
+      "label": "fsync'ten sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 900
+    },
+    {
+      "i": 1314,
       "v": "en çok",
       "seed": 9085,
       "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 977
+      "deliveredBefore": 900
     },
     {
-      "i": 1467,
+      "i": 1323,
       "v": "en az",
       "seed": 9087,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1000
+      "deliveredBefore": 908
     },
     {
-      "i": 1467,
+      "i": 1323,
       "v": "en çok",
       "seed": 9088,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1000
+      "deliveredBefore": 908
     },
     {
-      "i": 1491,
-      "v": "en az",
-      "seed": 9090,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1016
-    },
-    {
-      "i": 1467,
+      "i": 1323,
       "v": "yırtık",
       "seed": 9089,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1000
+      "deliveredBefore": 908
     },
     {
-      "i": 1491,
+      "i": 1378,
+      "v": "en az",
+      "seed": 9090,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 945
+    },
+    {
+      "i": 1378,
       "v": "en çok",
       "seed": 9091,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1016
+      "deliveredBefore": 945
     },
     {
-      "i": 1491,
+      "i": 1378,
       "v": "yırtık",
       "seed": 9092,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1016
+      "deliveredBefore": 945
     },
     {
-      "i": 1554,
-      "v": "en çok",
-      "seed": 9094,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1061
-    },
-    {
-      "i": 1554,
+      "i": 1442,
       "v": "en az",
       "seed": 9093,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1061
+      "deliveredBefore": 993
     },
     {
-      "i": 1554,
+      "i": 1442,
       "v": "yırtık",
       "seed": 9095,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1061
+      "deliveredBefore": 993
     },
     {
-      "i": 1590,
+      "i": 1442,
+      "v": "en çok",
+      "seed": 9094,
+      "label": "fsync'ten sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 993
+    },
+    {
+      "i": 1458,
       "v": "en az",
       "seed": 9096,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1080
+      "deliveredBefore": 1000
     },
     {
-      "i": 1590,
+      "i": 1458,
       "v": "en çok",
       "seed": 9097,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1080
+      "deliveredBefore": 1000
     },
     {
-      "i": 1590,
+      "i": 1458,
       "v": "yırtık",
       "seed": 9098,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1080
+      "deliveredBefore": 1000
     },
     {
-      "i": 1618,
+      "i": 1479,
       "v": "en az",
       "seed": 9099,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1099
+      "deliveredBefore": 1008
     },
     {
-      "i": 1618,
+      "i": 1479,
       "v": "en çok",
       "seed": 9100,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1099
+      "deliveredBefore": 1008
     },
     {
-      "i": 1681,
-      "v": "en az",
-      "seed": 9102,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1143
-    },
-    {
-      "i": 1681,
-      "v": "en çok",
-      "seed": 9103,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1143
-    },
-    {
-      "i": 1618,
+      "i": 1479,
       "v": "yırtık",
       "seed": 9101,
-      "label": "fsync'ten sonra",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1099
+      "deliveredBefore": 1008
     },
     {
-      "i": 1681,
+      "i": 1506,
+      "v": "en çok",
+      "seed": 9103,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1028
+    },
+    {
+      "i": 1506,
+      "v": "en az",
+      "seed": 9102,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1028
+    },
+    {
+      "i": 1506,
       "v": "yırtık",
       "seed": 9104,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1143
+      "deliveredBefore": 1028
     },
     {
-      "i": 1745,
+      "i": 1570,
       "v": "en az",
       "seed": 9105,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1189
+      "deliveredBefore": 1077
     },
     {
-      "i": 1745,
+      "i": 1570,
       "v": "en çok",
       "seed": 9106,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1189
+      "deliveredBefore": 1077
     },
     {
-      "i": 1745,
+      "i": 1570,
       "v": "yırtık",
       "seed": 9107,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1189
+      "deliveredBefore": 1077
     },
     {
-      "i": 1797,
+      "i": 1626,
       "v": "en az",
       "seed": 9108,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1220
+      "deliveredBefore": 1111
     },
     {
-      "i": 1797,
+      "i": 1626,
       "v": "en çok",
       "seed": 9109,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1220
+      "deliveredBefore": 1111
     },
     {
-      "i": 1797,
+      "i": 1626,
       "v": "yırtık",
       "seed": 9110,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1220
+      "deliveredBefore": 1111
     },
     {
-      "i": 1808,
+      "i": 1634,
       "v": "en az",
       "seed": 9111,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1226
+      "deliveredBefore": 1114
     },
     {
-      "i": 1808,
+      "i": 1634,
       "v": "en çok",
       "seed": 9112,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1226
+      "deliveredBefore": 1114
     },
     {
-      "i": 1808,
+      "i": 1634,
       "v": "yırtık",
       "seed": 9113,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1226
+      "deliveredBefore": 1114
     },
     {
-      "i": 1871,
+      "i": 1699,
       "v": "en çok",
       "seed": 9115,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1272
+      "deliveredBefore": 1159
     },
     {
-      "i": 1871,
+      "i": 1699,
       "v": "en az",
       "seed": 9114,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1272
+      "deliveredBefore": 1159
     },
     {
-      "i": 1871,
+      "i": 1699,
       "v": "yırtık",
       "seed": 9116,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1272
-    },
-    {
-      "i": 1935,
-      "v": "en çok",
-      "seed": 9118,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1311
+      "deliveredBefore": 1159
     },
     {
-      "i": 1935,
-      "v": "yırtık",
-      "seed": 9119,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1311
-    },
-    {
-      "i": 1935,
+      "i": 1701,
       "v": "en az",
       "seed": 9117,
+      "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1160
+    },
+    {
+      "i": 1701,
+      "v": "en çok",
+      "seed": 9118,
+      "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1160
+    },
+    {
+      "i": 1701,
+      "v": "yırtık",
+      "seed": 9119,
+      "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1160
+    },
+    {
+      "i": 1763,
+      "v": "en az",
+      "seed": 9120,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1311
+      "deliveredBefore": 1200
     },
     {
-      "i": 1947,
-      "v": "en az",
-      "seed": 9120,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1322
-    },
-    {
-      "i": 1947,
+      "i": 1763,
       "v": "en çok",
       "seed": 9121,
-      "label": "ad değiştirmeden sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1322
+      "deliveredBefore": 1200
     },
     {
-      "i": 1947,
+      "i": 1763,
       "v": "yırtık",
       "seed": 9122,
-      "label": "ad değiştirmeden sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1322
+      "deliveredBefore": 1200
     },
     {
-      "i": 1998,
+      "i": 1827,
       "v": "en az",
       "seed": 9123,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1356
+      "deliveredBefore": 1236
     },
     {
-      "i": 1998,
+      "i": 1827,
       "v": "en çok",
       "seed": 9124,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1356
+      "deliveredBefore": 1236
     },
     {
-      "i": 2010,
-      "v": "en çok",
-      "seed": 9127,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1360
-    },
-    {
-      "i": 2010,
-      "v": "en az",
-      "seed": 9126,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1360
-    },
-    {
-      "i": 1998,
+      "i": 1827,
       "v": "yırtık",
       "seed": 9125,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1356
+      "deliveredBefore": 1236
     },
     {
-      "i": 2010,
+      "i": 1891,
+      "v": "en az",
+      "seed": 9126,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1279
+    },
+    {
+      "i": 1891,
+      "v": "en çok",
+      "seed": 9127,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1279
+    },
+    {
+      "i": 1891,
       "v": "yırtık",
       "seed": 9128,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1279
+    },
+    {
+      "i": 1893,
+      "v": "en az",
+      "seed": 9129,
       "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1280
+    },
+    {
+      "i": 1893,
+      "v": "en çok",
+      "seed": 9130,
+      "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1280
+    },
+    {
+      "i": 1893,
+      "v": "yırtık",
+      "seed": 9131,
+      "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1280
+    },
+    {
+      "i": 1955,
+      "v": "en az",
+      "seed": 9132,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1319
+    },
+    {
+      "i": 1955,
+      "v": "en çok",
+      "seed": 9133,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1319
+    },
+    {
+      "i": 1955,
+      "v": "yırtık",
+      "seed": 9134,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1319
+    },
+    {
+      "i": 2019,
+      "v": "en az",
+      "seed": 9135,
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
       "deliveredBefore": 1360
     },
     {
-      "i": 2062,
-      "v": "en az",
-      "seed": 9129,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1396
-    },
-    {
-      "i": 2062,
-      "v": "en çok",
-      "seed": 9130,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1396
-    },
-    {
-      "i": 2062,
-      "v": "yırtık",
-      "seed": 9131,
-      "label": "yanıttan hemen önce",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1396
-    },
-    {
-      "i": 2067,
-      "v": "en az",
-      "seed": 9132,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1400
-    },
-    {
-      "i": 2067,
-      "v": "en çok",
-      "seed": 9133,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1400
-    },
-    {
-      "i": 2067,
-      "v": "yırtık",
-      "seed": 9134,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1400
-    },
-    {
-      "i": 2100,
-      "v": "en az",
-      "seed": 9135,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1423
-    },
-    {
-      "i": 2100,
+      "i": 2019,
       "v": "en çok",
       "seed": 9136,
-      "label": "ad değiştirmeden sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1423
+      "deliveredBefore": 1360
     },
     {
-      "i": 2100,
+      "i": 2019,
       "v": "yırtık",
       "seed": 9137,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1423
-    },
-    {
-      "i": 2125,
-      "v": "en çok",
-      "seed": 9139,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1436
+      "deliveredBefore": 1360
     },
     {
-      "i": 2125,
+      "i": 2082,
       "v": "en az",
       "seed": 9138,
-      "label": "yanıttan hemen önce",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1436
+      "deliveredBefore": 1400
     },
     {
-      "i": 2125,
+      "i": 2082,
+      "v": "en çok",
+      "seed": 9139,
+      "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1400
+    },
+    {
+      "i": 2082,
       "v": "yırtık",
       "seed": 9140,
-      "label": "yanıttan hemen önce",
+      "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1436
+      "deliveredBefore": 1400
     },
     {
-      "i": 2189,
+      "i": 2083,
       "v": "en az",
       "seed": 9141,
-      "label": "ad değiştirmeden sonra",
+      "label": "dizin fsync'inden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1480
+      "deliveredBefore": 1400
     },
     {
-      "i": 2189,
+      "i": 2083,
       "v": "en çok",
       "seed": 9142,
-      "label": "ad değiştirmeden sonra",
+      "label": "dizin fsync'inden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1480
+      "deliveredBefore": 1400
     },
     {
-      "i": 2189,
+      "i": 2083,
       "v": "yırtık",
       "seed": 9143,
-      "label": "ad değiştirmeden sonra",
+      "label": "dizin fsync'inden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1480
+      "deliveredBefore": 1400
     },
     {
-      "i": 2193,
+      "i": 2147,
       "v": "en az",
       "seed": 9144,
-      "label": "ad değiştirmeden sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1480
+      "deliveredBefore": 1441
     },
     {
-      "i": 2193,
+      "i": 2147,
       "v": "en çok",
       "seed": 9145,
-      "label": "ad değiştirmeden sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1480
+      "deliveredBefore": 1441
     },
     {
-      "i": 2193,
+      "i": 2147,
       "v": "yırtık",
       "seed": 9146,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1480
-    },
-    {
-      "i": 2252,
-      "v": "en çok",
-      "seed": 9148,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1522
+      "deliveredBefore": 1441
     },
     {
-      "i": 2252,
+      "i": 2211,
       "v": "en az",
       "seed": 9147,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1522
+      "deliveredBefore": 1487
     },
     {
-      "i": 2252,
+      "i": 2211,
+      "v": "en çok",
+      "seed": 9148,
+      "label": "fsync'ten sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1487
+    },
+    {
+      "i": 2211,
       "v": "yırtık",
       "seed": 9149,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1522
+      "deliveredBefore": 1487
     },
     {
-      "i": 2310,
+      "i": 2259,
       "v": "en az",
       "seed": 9150,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1560
+      "deliveredBefore": 1519
     },
     {
-      "i": 2310,
-      "v": "yırtık",
-      "seed": 9152,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1560
-    },
-    {
-      "i": 2310,
+      "i": 2259,
       "v": "en çok",
       "seed": 9151,
       "label": "ad değiştirmeden sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1560
+      "deliveredBefore": 1519
     },
     {
-      "i": 2316,
+      "i": 2259,
+      "v": "yırtık",
+      "seed": 9152,
+      "label": "ad değiştirmeden sonra",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1519
+    },
+    {
+      "i": 2276,
       "v": "en az",
       "seed": 9153,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1562
+      "deliveredBefore": 1530
     },
     {
-      "i": 2316,
+      "i": 2276,
       "v": "en çok",
       "seed": 9154,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1562
+      "deliveredBefore": 1530
     },
     {
-      "i": 2316,
+      "i": 2276,
       "v": "yırtık",
       "seed": 9155,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1562
+      "deliveredBefore": 1530
     },
     {
-      "i": 2379,
+      "i": 2340,
       "v": "en az",
       "seed": 9156,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1604
+      "deliveredBefore": 1574
     },
     {
-      "i": 2379,
+      "i": 2340,
       "v": "en çok",
       "seed": 9157,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1604
+      "deliveredBefore": 1574
     },
     {
-      "i": 2443,
-      "v": "en az",
-      "seed": 9159,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1648
-    },
-    {
-      "i": 2379,
+      "i": 2340,
       "v": "yırtık",
       "seed": 9158,
       "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1604
+      "deliveredBefore": 1574
     },
     {
-      "i": 2443,
+      "i": 2404,
+      "v": "en az",
+      "seed": 9159,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1614
+    },
+    {
+      "i": 2404,
       "v": "en çok",
       "seed": 9160,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1648
+      "deliveredBefore": 1614
     },
     {
-      "i": 2443,
+      "i": 2404,
       "v": "yırtık",
       "seed": 9161,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1648
+      "deliveredBefore": 1614
     },
     {
-      "i": 2506,
+      "i": 2468,
       "v": "en az",
       "seed": 9162,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1691
+      "deliveredBefore": 1658
     },
     {
-      "i": 2506,
+      "i": 2468,
       "v": "en çok",
       "seed": 9163,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1691
+      "deliveredBefore": 1658
     },
     {
-      "i": 2506,
+      "i": 2468,
       "v": "yırtık",
       "seed": 9164,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1691
+      "deliveredBefore": 1658
     },
     {
-      "i": 2559,
+      "i": 2532,
       "v": "en az",
       "seed": 9165,
-      "label": "ad değiştirmeden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1728
+      "deliveredBefore": 1692
     },
     {
-      "i": 2559,
+      "i": 2532,
       "v": "en çok",
       "seed": 9166,
-      "label": "ad değiştirmeden sonra",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1728
+      "deliveredBefore": 1692
     },
     {
-      "i": 2559,
-      "v": "yırtık",
-      "seed": 9167,
-      "label": "ad değiştirmeden sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1728
-    },
-    {
-      "i": 2569,
+      "i": 2596,
       "v": "en az",
       "seed": 9168,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1740
+    },
+    {
+      "i": 2532,
+      "v": "yırtık",
+      "seed": 9167,
       "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1731
+      "deliveredBefore": 1692
     },
     {
-      "i": 2569,
+      "i": 2596,
       "v": "en çok",
       "seed": 9169,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1731
+      "deliveredBefore": 1740
     },
     {
-      "i": 2569,
+      "i": 2596,
       "v": "yırtık",
       "seed": 9170,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1731
+      "deliveredBefore": 1740
     },
     {
-      "i": 2633,
-      "v": "en az",
-      "seed": 9171,
-      "label": "fsync'ten sonra",
-      "refused": false,
-      "reused": 0,
-      "issued": 0,
-      "deliveredBefore": 1779
-    },
-    {
-      "i": 2633,
+      "i": 2660,
       "v": "en çok",
       "seed": 9172,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1779
+      "deliveredBefore": 1772
     },
     {
-      "i": 2633,
+      "i": 2660,
+      "v": "en az",
+      "seed": 9171,
+      "label": "yanıttan hemen önce",
+      "refused": false,
+      "reused": 0,
+      "issued": 0,
+      "deliveredBefore": 1772
+    },
+    {
+      "i": 2660,
       "v": "yırtık",
       "seed": 9173,
-      "label": "fsync'ten sonra",
+      "label": "yanıttan hemen önce",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1779
+      "deliveredBefore": 1772
     },
     {
-      "i": 2696,
+      "i": 2724,
       "v": "en az",
       "seed": 9174,
       "label": "yanıttan hemen önce",
@@ -1774,7 +1774,7 @@
       "deliveredBefore": 1815
     },
     {
-      "i": 2696,
+      "i": 2724,
       "v": "en çok",
       "seed": 9175,
       "label": "yanıttan hemen önce",
@@ -1784,7 +1784,7 @@
       "deliveredBefore": 1815
     },
     {
-      "i": 2696,
+      "i": 2724,
       "v": "yırtık",
       "seed": 9176,
       "label": "yanıttan hemen önce",
@@ -1794,34 +1794,34 @@
       "deliveredBefore": 1815
     },
     {
-      "i": 2760,
+      "i": 2788,
       "v": "en az",
       "seed": 9177,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1860
+      "deliveredBefore": 1857
     },
     {
-      "i": 2760,
+      "i": 2788,
       "v": "en çok",
       "seed": 9178,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1860
+      "deliveredBefore": 1857
     },
     {
-      "i": 2760,
+      "i": 2788,
       "v": "yırtık",
       "seed": 9179,
-      "label": "yanıttan hemen önce",
+      "label": "fsync'ten sonra",
       "refused": false,
       "reused": 0,
       "issued": 0,
-      "deliveredBefore": 1860
+      "deliveredBefore": 1857
     }
   ],
   "passed": 4,

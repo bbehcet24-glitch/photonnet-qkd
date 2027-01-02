@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:08:27.385Z",
+  "generatedAt": "2027-01-02T20:44:31.940Z",
   "checks": [
     {
       "name": "F1 Kapasite 100: 60 + 60 anahtarda en eski 20 sıfırlanıp düşürülüyor, kalan 100 FIFO veriliyor; düşürülen key_ID yeniden gelince diriltilmiyor",
@@ -51,6 +51,7 @@
       "x": {
         "photonnet_note": "Bu KME yalnızca CascadeReconciliation.reconcile() ile residualErrors=0 doğrulanmış VE QKDSecurityProof.secureKeyLengthWithMu() ile ℓ>0 finite-key-kanıtlı bloklardan üretilmiş anahtarları servis eder.",
         "half_open_ttl_s": 300,
+        "keystore_scrub": null,
         "half_open_count": 0,
         "destroyed_count": 0,
         "expired_half_open_count": 0,
@@ -77,6 +78,7 @@
       "x": {
         "photonnet_note": "Bu KME yalnızca CascadeReconciliation.reconcile() ile residualErrors=0 doğrulanmış VE QKDSecurityProof.secureKeyLengthWithMu() ile ℓ>0 finite-key-kanıtlı bloklardan üretilmiş anahtarları servis eder.",
         "half_open_ttl_s": 300,
+        "keystore_scrub": null,
         "half_open_count": 0,
         "destroyed_count": 0,
         "expired_half_open_count": 0,
@@ -107,6 +109,7 @@
       "x": {
         "photonnet_note": "Bu KME yalnızca CascadeReconciliation.reconcile() ile residualErrors=0 doğrulanmış VE QKDSecurityProof.secureKeyLengthWithMu() ile ℓ>0 finite-key-kanıtlı bloklardan üretilmiş anahtarları servis eder.",
         "half_open_ttl_s": 300,
+        "keystore_scrub": null,
         "half_open_count": 0,
         "destroyed_count": 1,
         "expired_half_open_count": 0,

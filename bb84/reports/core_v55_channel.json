@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:02:51.283Z",
+  "generatedAt": "2027-01-02T20:39:19.197Z",
   "checks": [
     {
       "name": "V1 v5.5 seçenekleri verilmezse oturum v5.4 ile bit bit aynı (8 tohumlanmış senaryonun özeti v5.4 çekirdeğindekiyle eşleşiyor; s1842 ve sHybrid v5.4'ün f_EC = 1,16 tahminiyle, hepsi 1993 Cascade'iyle)",
@@ -29,7 +29,7 @@
     {
       "name": "V6 Olay düzeyi mod uzun mesafede anahtar teslim ediyor: 251,7 km (42,7 dB) ve 421,1 km (71,9 dB), Boaron 2018 dedektör değerleriyle",
       "ok": true,
-      "detail": "251.7 km (42.7 dB): DELIVERED; 3639 elenmiş, QBER_test %0.82, ℓ 427; 2.68e+8 darbe = 0.1 s @ 2,5 GHz; 18 ms · 421.1 km (71.9 dB): DELIVERED; 4581 elenmiş, QBER_test %0.36, ℓ 579; 2.75e+11 darbe = 110.0 s @ 2,5 GHz; 21 ms"
+      "detail": "251.7 km (42.7 dB): DELIVERED; 3639 elenmiş, QBER_test %0.82, ℓ 427; 2.68e+8 darbe = 0.1 s @ 2,5 GHz; 15 ms · 421.1 km (71.9 dB): DELIVERED; 4581 elenmiş, QBER_test %0.36, ℓ 579; 2.75e+11 darbe = 110.0 s @ 2,5 GHz; 9 ms"
     },
     {
       "name": "V7 Geçersiz v5.5 seçenekleri oturumu başlatmıyor (fail-closed)",
@@ -39,7 +39,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "4d5cf20345008553…"
+      "detail": "ba4a0d024671a797…"
     }
   ],
   "passed": 8,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:05:17.867Z",
+  "generatedAt": "2027-01-02T20:41:33.337Z",
   "checks": [
     {
       "name": "(A) ODLS OLMADAN: 9-adımlık geçişte pencere paketleri TAMAMEN düşer",
@@ -29,7 +29,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 4d5cf20345008553… öncesi = sonrası — ODLS bağımsız L5.6, fizik motordan (entanglement_swap_scheduler) alınır"
+      "detail": "SHA-256 ba4a0d024671a797… öncesi = sonrası — ODLS bağımsız L5.6, fizik motordan (entanglement_swap_scheduler) alınır"
     }
   ],
   "fiber": {
@@ -223,7 +223,7 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "4d5cf20345008553"
+    "sha256": "ba4a0d024671a797"
   },
   "params": {
     "steps": 9,

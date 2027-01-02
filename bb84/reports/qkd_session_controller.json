@@ -1,50 +1,50 @@
 {
-  "generatedAt": "2027-01-02T18:05:41.836Z",
+  "generatedAt": "2027-01-02T20:41:53.218Z",
   "checks": [
     {
       "name": "Zirve bir DOYUM noktası değil: bütçe 5× olunca zirve zamanı da hızı da büyüyor",
       "ok": true,
-      "detail": "20k: zirve 918.1 ms / 616.47 bit/s → 100k: 3856.2 ms / 1256.69 bit/s"
+      "detail": "20k: zirve 918.1 ms / 603.4 bit/s → 100k: 3856.2 ms / 1255.13 bit/s"
     },
     {
       "name": "SABİT 850 ms timeout büyük bütçede ÇÖKÜYOR (zirvenin çok altında)",
       "ok": true,
-      "detail": "sabit=668.24 bit/s vs gerçek zirve=1256.69 bit/s (%53.2)"
+      "detail": "sabit=654.12 bit/s vs gerçek zirve=1255.13 bit/s (%52.1)"
     },
     {
       "name": "Marjinal kural (20000 bütçe) gerçek zirvenin %12'si içinde kapatıyor — bütçeyi BİLMEDEN",
       "ok": true,
-      "detail": "kontrolcü 925 ms → 608.65 bit/s · gerçek zirve 918.1 ms → 616.47 bit/s (%98.7)"
+      "detail": "kontrolcü 925 ms → 595.68 bit/s · gerçek zirve 918.1 ms → 603.4 bit/s (%98.7)"
     },
     {
       "name": "Kontrolcü, hiç kesmemeye göre üstün (20000 bütçe)",
       "ok": true,
-      "detail": "kontrolcü=608.65 vs kesme yok=461.53 bit/s"
+      "detail": "kontrolcü=595.68 vs kesme yok=453.36 bit/s"
     },
     {
       "name": "ℓ öngörücüsü gerçek boru hattına yakın (20000 bütçe, <%15 hata)",
       "ok": true,
-      "detail": "öngörü 541 vs gerçek 563 bit → %3.91 hata"
+      "detail": "öngörü 530 vs gerçek 551 bit → %3.81 hata"
     },
     {
       "name": "Marjinal kural (100000 bütçe) gerçek zirvenin %12'si içinde kapatıyor — bütçeyi BİLMEDEN",
       "ok": true,
-      "detail": "kontrolcü 4000 ms → 1252.25 bit/s · gerçek zirve 3856.2 ms → 1256.69 bit/s (%99.6)"
+      "detail": "kontrolcü 4000 ms → 1250.75 bit/s · gerçek zirve 3856.2 ms → 1255.13 bit/s (%99.7)"
     },
     {
       "name": "Kontrolcü, hiç kesmemeye göre üstün (100000 bütçe)",
       "ok": true,
-      "detail": "kontrolcü=1252.25 vs kesme yok=840.29 bit/s"
+      "detail": "kontrolcü=1250.75 vs kesme yok=839.88 bit/s"
     },
     {
       "name": "ℓ öngörücüsü gerçek boru hattına yakın (100000 bütçe, <%15 hata)",
       "ok": true,
-      "detail": "öngörü 4950 vs gerçek 5009 bit → %1.18 hata"
+      "detail": "öngörü 4948 vs gerçek 5003 bit → %1.1 hata"
     },
     {
       "name": "Kontrolcü, sabit timeout'u her iki bütçede de geçiyor veya eşitliyor",
       "ok": true,
-      "detail": "20k: 608.65 vs 612.94 · 100k: 1252.25 vs 668.24 bit/s"
+      "detail": "20k: 595.68 vs 598.82 · 100k: 1250.75 vs 654.12 bit/s"
     },
     {
       "name": "Sürekli beslemede marjinal kural TETİKLENMİYOR (arz incelmiyor → zirve yok)",
@@ -54,27 +54,27 @@
     {
       "name": "Sürekli beslemede kapanışı SLA belirliyor — sabit timeout'un yapamadığı şey",
       "ok": true,
-      "detail": "gerekçe \"SLA — gecikme bütçesi doldu\" @ 1500 ms, ℓ=162 bit"
+      "detail": "gerekçe \"SLA — gecikme bütçesi doldu\" @ 1500 ms, ℓ=150 bit"
     },
     {
       "name": "Türetilen kabul eşiği, kaba kuvvet alt küme taramasıyla AYNI kararı veriyor",
       "ok": true,
-      "detail": "e* = 0.1960, en kötü yol e_ph = 0.068641 → 2.86× pay; Δℓ = 243 bit"
+      "detail": "e* = 0.1960, en kötü yol e_ph = 0.068641 → 2.86× pay; Δℓ = 239 bit"
     },
     {
       "name": "Eşik AYIRT EDİCİ: e* × 1,6 hatalı kurgusal bir yol REDDEDİLİYOR",
       "ok": true,
-      "detail": "e_b = 0.3136 > e* = 0.1960 → Δℓ = -19 bit (kabul edilmiyor)"
+      "detail": "e_b = 0.3136 > e* = 0.1960 → Δℓ = -23 bit (kabul edilmiyor)"
     },
     {
       "name": "Sonlu n'de kabul, asimptotik eşikten DAHA cazip (μ ∼ 1/√n de küçülüyor)",
       "ok": true,
-      "detail": "asimptotik eşik alt sınırdır; ölçülen Δℓ = +243 bit"
+      "detail": "asimptotik eşik alt sınırdır; ölçülen Δℓ = +239 bit"
     },
     {
       "name": "ADANMIŞ CHSH probu, tam E91 ızgarasından ucuz (her çift 1 tur, 4/9 değil)",
       "ok": true,
-      "detail": "prob: 312 çift / hız kaybı %5.51 · tam E91: 699 çift / %14.4"
+      "detail": "prob: 312 çift / hız kaybı %5.63 · tam E91: 699 çift / %14.51"
     },
     {
       "name": "Bell monitörü ihlali 3σ ÜSTÜNDE kanıtlıyor (anahtar üretimini durdurmadan)",
@@ -94,17 +94,17 @@
     {
       "name": "Monitör maliyeti, ℓ formülünden ÖNGÖRÜLEN değerle uyuşuyor (mekanizma doğrulandı)",
       "ok": true,
-      "detail": "saptırılan çift %3.04 → öngörülen kayıp %5.19, ölçülen %5.51 (süper-doğrusallık çarpanı ×1.71)"
+      "detail": "saptırılan çift %3.04 → öngörülen kayıp %5.23, ölçülen %5.63 (süper-doğrusallık çarpanı ×1.72)"
     },
     {
       "name": "Monitörün mutlak maliyeti kabul edilebilir (<%10 hız)",
       "ok": true,
-      "detail": "hız kaybı %5.51, saptırılan çift %3.04"
+      "detail": "hız kaybı %5.63, saptırılan çift %3.04"
     },
     {
       "name": "Hibrit, saf E91'i açık farkla geçiyor (E91 tek başına abort ediyordu)",
       "ok": true,
-      "detail": "hibrit ℓ=532 bit @ 925 ms · saf E91 aynı havuzda ℓ=0 (abort)"
+      "detail": "hibrit ℓ=520 bit @ 925 ms · saf E91 aynı havuzda ℓ=0 (abort)"
     }
   ],
   "scenarios": {
@@ -112,7 +112,7 @@
       "budget": 20000,
       "totalPairs": 10277,
       "tEndMs": 1469,
-      "leakPerBit": 0.00196,
+      "leakPerBit": 0.00667,
       "paths": [
         {
           "label": "A→R2→R3→B",
@@ -136,37 +136,37 @@
       "truePeak": {
         "tMs": 918.1,
         "pairs": 9117,
-        "ell": 566,
-        "rateBps": 616.47
+        "ell": 554,
+        "rateBps": 603.4
       },
       "fixedTimeout": {
         "atMs": 850,
         "pairs": 8755,
-        "ell": 521,
+        "ell": 509,
         "ePh": 0.045578,
         "nZ": 2159,
-        "leakEC": 5,
-        "rateBps": 612.94
+        "leakEC": 17,
+        "rateBps": 598.82
       },
       "controller": {
         "closedAtMs": 925,
         "reason": "marjinal kural: ℓ̂′(T) < ℓ̂(T)/T",
-        "ellHat": 541,
+        "ellHat": 530,
         "pairs": 9156,
-        "ell": 563,
+        "ell": 551,
         "ePh": 0.045533,
         "nZ": 2255,
-        "leakEC": 5,
-        "rateBps": 608.65
+        "leakEC": 17,
+        "rateBps": 595.68
       },
       "noCut": {
         "atMs": 1469,
         "pairs": 10277,
-        "ell": 678,
+        "ell": 666,
         "ePh": 0.04833,
         "nZ": 2547,
-        "leakEC": 5,
-        "rateBps": 461.53
+        "leakEC": 17,
+        "rateBps": 453.36
       },
       "curve": [
         {
@@ -220,203 +220,203 @@
         {
           "tMs": 330.5,
           "pairs": 3535,
-          "ell": 16,
-          "rateBps": 48.41
+          "ell": 4,
+          "rateBps": 12.1
         },
         {
           "tMs": 367.3,
           "pairs": 3900,
-          "ell": 47,
-          "rateBps": 127.98
+          "ell": 35,
+          "rateBps": 95.3
         },
         {
           "tMs": 404,
           "pairs": 4292,
-          "ell": 76,
-          "rateBps": 188.13
+          "ell": 64,
+          "rateBps": 158.42
         },
         {
           "tMs": 440.7,
           "pairs": 4671,
-          "ell": 112,
-          "rateBps": 254.14
+          "ell": 100,
+          "rateBps": 226.91
         },
         {
           "tMs": 477.4,
           "pairs": 5086,
-          "ell": 154,
-          "rateBps": 322.56
+          "ell": 142,
+          "rateBps": 297.43
         },
         {
           "tMs": 514.2,
           "pairs": 5469,
-          "ell": 183,
-          "rateBps": 355.92
+          "ell": 171,
+          "rateBps": 332.58
         },
         {
           "tMs": 550.9,
           "pairs": 5869,
-          "ell": 215,
-          "rateBps": 390.28
+          "ell": 203,
+          "rateBps": 368.5
         },
         {
           "tMs": 587.6,
           "pairs": 6270,
-          "ell": 254,
-          "rateBps": 432.26
+          "ell": 243,
+          "rateBps": 413.54
         },
         {
           "tMs": 624.3,
           "pairs": 6662,
-          "ell": 300,
-          "rateBps": 480.51
+          "ell": 289,
+          "rateBps": 462.89
         },
         {
           "tMs": 661.1,
           "pairs": 7064,
-          "ell": 346,
-          "rateBps": 523.4
+          "ell": 335,
+          "rateBps": 506.76
         },
         {
           "tMs": 697.8,
           "pairs": 7469,
-          "ell": 393,
-          "rateBps": 563.21
+          "ell": 382,
+          "rateBps": 547.45
         },
         {
           "tMs": 734.5,
           "pairs": 7870,
-          "ell": 435,
-          "rateBps": 592.23
+          "ell": 424,
+          "rateBps": 577.26
         },
         {
           "tMs": 771.2,
           "pairs": 8260,
-          "ell": 468,
-          "rateBps": 606.82
+          "ell": 457,
+          "rateBps": 592.56
         },
         {
           "tMs": 808,
           "pairs": 8523,
-          "ell": 493,
-          "rateBps": 610.18
+          "ell": 481,
+          "rateBps": 595.33
         },
         {
           "tMs": 844.7,
           "pairs": 8729,
-          "ell": 519,
-          "rateBps": 614.43
+          "ell": 507,
+          "rateBps": 600.22
         },
         {
           "tMs": 881.4,
           "pairs": 8920,
-          "ell": 543,
-          "rateBps": 616.06
+          "ell": 531,
+          "rateBps": 602.44
         },
         {
           "tMs": 918.1,
           "pairs": 9117,
-          "ell": 566,
-          "rateBps": 616.47
+          "ell": 554,
+          "rateBps": 603.4
         },
         {
           "tMs": 954.9,
           "pairs": 9321,
-          "ell": 577,
-          "rateBps": 604.28
+          "ell": 565,
+          "rateBps": 591.71
         },
         {
           "tMs": 991.6,
           "pairs": 9483,
-          "ell": 594,
-          "rateBps": 599.04
+          "ell": 582,
+          "rateBps": 586.94
         },
         {
           "tMs": 1028.3,
           "pairs": 9559,
-          "ell": 607,
-          "rateBps": 590.29
+          "ell": 595,
+          "rateBps": 578.62
         },
         {
           "tMs": 1065,
           "pairs": 9642,
-          "ell": 610,
-          "rateBps": 572.75
+          "ell": 598,
+          "rateBps": 561.48
         },
         {
           "tMs": 1101.8,
           "pairs": 9724,
-          "ell": 620,
-          "rateBps": 562.73
+          "ell": 608,
+          "rateBps": 551.84
         },
         {
           "tMs": 1138.5,
           "pairs": 9801,
-          "ell": 629,
-          "rateBps": 552.49
+          "ell": 617,
+          "rateBps": 541.95
         },
         {
           "tMs": 1175.2,
           "pairs": 9878,
-          "ell": 636,
-          "rateBps": 541.18
+          "ell": 624,
+          "rateBps": 530.97
         },
         {
           "tMs": 1211.9,
           "pairs": 9950,
-          "ell": 643,
-          "rateBps": 530.56
+          "ell": 631,
+          "rateBps": 520.65
         },
         {
           "tMs": 1248.7,
           "pairs": 10024,
-          "ell": 656,
-          "rateBps": 525.36
+          "ell": 644,
+          "rateBps": 515.75
         },
         {
           "tMs": 1285.4,
           "pairs": 10100,
-          "ell": 665,
-          "rateBps": 517.35
+          "ell": 653,
+          "rateBps": 508.02
         },
         {
           "tMs": 1322.1,
           "pairs": 10175,
-          "ell": 667,
-          "rateBps": 504.49
+          "ell": 655,
+          "rateBps": 495.42
         },
         {
           "tMs": 1358.8,
           "pairs": 10252,
-          "ell": 675,
-          "rateBps": 496.75
+          "ell": 663,
+          "rateBps": 487.92
         },
         {
           "tMs": 1395.6,
           "pairs": 10277,
-          "ell": 678,
-          "rateBps": 485.82
+          "ell": 666,
+          "rateBps": 477.23
         },
         {
           "tMs": 1432.3,
           "pairs": 10277,
-          "ell": 678,
-          "rateBps": 473.37
+          "ell": 666,
+          "rateBps": 464.99
         },
         {
           "tMs": 1469,
           "pairs": 10277,
-          "ell": 678,
-          "rateBps": 461.53
+          "ell": 666,
+          "rateBps": 453.36
         }
       ],
-      "predictorError": 3.91
+      "predictorError": 3.81
     },
     "100000": {
       "budget": 100000,
       "totalPairs": 51665,
       "tEndMs": 7345.1,
-      "leakPerBit": 0.00148,
+      "leakPerBit": 0.00171,
       "paths": [
         {
           "label": "A→R2→R3→B",
@@ -440,37 +440,37 @@
       "truePeak": {
         "tMs": 3856.2,
         "pairs": 41544,
-        "ell": 4846,
-        "rateBps": 1256.69
+        "ell": 4840,
+        "rateBps": 1255.13
       },
       "fixedTimeout": {
         "atMs": 850,
         "pairs": 9099,
-        "ell": 568,
+        "ell": 556,
         "ePh": 0.043611,
         "nZ": 2245,
-        "leakEC": 5,
-        "rateBps": 668.24
+        "leakEC": 17,
+        "rateBps": 654.12
       },
       "controller": {
         "closedAtMs": 4000,
         "reason": "marjinal kural: ℓ̂′(T) < ℓ̂(T)/T",
-        "ellHat": 4950,
+        "ellHat": 4948,
         "pairs": 42646,
-        "ell": 5009,
+        "ell": 5003,
         "ePh": 0.049224,
         "nZ": 10599,
-        "leakEC": 15,
-        "rateBps": 1252.25
+        "leakEC": 21,
+        "rateBps": 1250.75
       },
       "noCut": {
         "atMs": 7345.1,
         "pairs": 51665,
-        "ell": 6172,
+        "ell": 6169,
         "ePh": 0.052971,
         "nZ": 12830,
-        "leakEC": 19,
-        "rateBps": 840.29
+        "leakEC": 22,
+        "rateBps": 839.88
       },
       "curve": [
         {
@@ -482,239 +482,239 @@
         {
           "tMs": 367.3,
           "pairs": 3900,
-          "ell": 47,
-          "rateBps": 127.98
+          "ell": 35,
+          "rateBps": 95.3
         },
         {
           "tMs": 550.9,
           "pairs": 5869,
-          "ell": 215,
-          "rateBps": 390.28
+          "ell": 203,
+          "rateBps": 368.5
         },
         {
           "tMs": 734.5,
           "pairs": 7870,
-          "ell": 435,
-          "rateBps": 592.23
+          "ell": 424,
+          "rateBps": 577.26
         },
         {
           "tMs": 918.1,
           "pairs": 9807,
-          "ell": 641,
-          "rateBps": 698.15
+          "ell": 629,
+          "rateBps": 685.08
         },
         {
           "tMs": 1101.8,
           "pairs": 11833,
-          "ell": 889,
-          "rateBps": 806.89
+          "ell": 879,
+          "rateBps": 797.81
         },
         {
           "tMs": 1285.4,
           "pairs": 13842,
-          "ell": 1105,
-          "rateBps": 859.66
+          "ell": 1095,
+          "rateBps": 851.88
         },
         {
           "tMs": 1469,
           "pairs": 15845,
-          "ell": 1356,
-          "rateBps": 923.07
+          "ell": 1346,
+          "rateBps": 916.26
         },
         {
           "tMs": 1652.6,
           "pairs": 17806,
-          "ell": 1602,
-          "rateBps": 969.36
+          "ell": 1592,
+          "rateBps": 963.31
         },
         {
           "tMs": 1836.3,
           "pairs": 19765,
-          "ell": 1885,
-          "rateBps": 1026.54
+          "ell": 1875,
+          "rateBps": 1021.09
         },
         {
           "tMs": 2019.9,
           "pairs": 21727,
-          "ell": 2166,
-          "rateBps": 1072.33
+          "ell": 2156,
+          "rateBps": 1067.38
         },
         {
           "tMs": 2203.5,
           "pairs": 23679,
-          "ell": 2354,
-          "rateBps": 1068.29
+          "ell": 2347,
+          "rateBps": 1065.11
         },
         {
           "tMs": 2387.2,
           "pairs": 25704,
-          "ell": 2631,
-          "rateBps": 1102.15
+          "ell": 2623,
+          "rateBps": 1098.8
         },
         {
           "tMs": 2570.8,
           "pairs": 27666,
-          "ell": 2892,
-          "rateBps": 1124.95
+          "ell": 2884,
+          "rateBps": 1121.84
         },
         {
           "tMs": 2754.4,
           "pairs": 29621,
-          "ell": 3196,
-          "rateBps": 1160.32
+          "ell": 3189,
+          "rateBps": 1157.78
         },
         {
           "tMs": 2938,
           "pairs": 31594,
-          "ell": 3441,
-          "rateBps": 1171.19
+          "ell": 3434,
+          "rateBps": 1168.81
         },
         {
           "tMs": 3121.7,
           "pairs": 33570,
-          "ell": 3680,
-          "rateBps": 1178.86
+          "ell": 3672,
+          "rateBps": 1176.3
         },
         {
           "tMs": 3305.3,
           "pairs": 35552,
-          "ell": 3963,
-          "rateBps": 1198.99
+          "ell": 3957,
+          "rateBps": 1197.17
         },
         {
           "tMs": 3488.9,
           "pairs": 37577,
-          "ell": 4246,
-          "rateBps": 1217
+          "ell": 4240,
+          "rateBps": 1215.28
         },
         {
           "tMs": 3672.5,
           "pairs": 39549,
-          "ell": 4540,
-          "rateBps": 1236.2
+          "ell": 4534,
+          "rateBps": 1234.57
         },
         {
           "tMs": 3856.2,
           "pairs": 41544,
-          "ell": 4846,
-          "rateBps": 1256.69
+          "ell": 4840,
+          "rateBps": 1255.13
         },
         {
           "tMs": 4039.8,
           "pairs": 42859,
-          "ell": 5039,
-          "rateBps": 1247.34
+          "ell": 5033,
+          "rateBps": 1245.86
         },
         {
           "tMs": 4223.4,
           "pairs": 43900,
-          "ell": 5173,
-          "rateBps": 1224.84
+          "ell": 5167,
+          "rateBps": 1223.42
         },
         {
           "tMs": 4407,
           "pairs": 44918,
-          "ell": 5332,
-          "rateBps": 1209.88
+          "ell": 5326,
+          "rateBps": 1208.52
         },
         {
           "tMs": 4590.7,
           "pairs": 45923,
-          "ell": 5446,
-          "rateBps": 1186.32
+          "ell": 5440,
+          "rateBps": 1185.01
         },
         {
           "tMs": 4774.3,
           "pairs": 46943,
-          "ell": 5591,
-          "rateBps": 1171.06
+          "ell": 5585,
+          "rateBps": 1169.8
         },
         {
           "tMs": 4957.9,
           "pairs": 47743,
-          "ell": 5688,
-          "rateBps": 1147.25
+          "ell": 5686,
+          "rateBps": 1146.85
         },
         {
           "tMs": 5141.6,
           "pairs": 48100,
-          "ell": 5710,
-          "rateBps": 1110.56
+          "ell": 5708,
+          "rateBps": 1110.17
         },
         {
           "tMs": 5325.2,
           "pairs": 48489,
-          "ell": 5769,
-          "rateBps": 1083.34
+          "ell": 5767,
+          "rateBps": 1082.97
         },
         {
           "tMs": 5508.8,
           "pairs": 48876,
-          "ell": 5810,
-          "rateBps": 1054.67
+          "ell": 5808,
+          "rateBps": 1054.31
         },
         {
           "tMs": 5692.4,
           "pairs": 49271,
-          "ell": 5872,
-          "rateBps": 1031.54
+          "ell": 5870,
+          "rateBps": 1031.19
         },
         {
           "tMs": 5876.1,
           "pairs": 49627,
-          "ell": 5911,
-          "rateBps": 1005.95
+          "ell": 5908,
+          "rateBps": 1005.43
         },
         {
           "tMs": 6059.7,
           "pairs": 50009,
-          "ell": 5964,
-          "rateBps": 984.21
+          "ell": 5961,
+          "rateBps": 983.71
         },
         {
           "tMs": 6243.3,
           "pairs": 50389,
-          "ell": 6012,
-          "rateBps": 962.95
+          "ell": 6009,
+          "rateBps": 962.47
         },
         {
           "tMs": 6426.9,
           "pairs": 50776,
-          "ell": 6065,
-          "rateBps": 943.68
+          "ell": 6062,
+          "rateBps": 943.22
         },
         {
           "tMs": 6610.6,
           "pairs": 51160,
-          "ell": 6115,
-          "rateBps": 925.03
+          "ell": 6112,
+          "rateBps": 924.58
         },
         {
           "tMs": 6794.2,
           "pairs": 51538,
-          "ell": 6162,
-          "rateBps": 906.95
+          "ell": 6159,
+          "rateBps": 906.51
         },
         {
           "tMs": 6977.8,
           "pairs": 51665,
-          "ell": 6172,
-          "rateBps": 884.52
+          "ell": 6169,
+          "rateBps": 884.09
         },
         {
           "tMs": 7161.5,
           "pairs": 51665,
-          "ell": 6172,
-          "rateBps": 861.84
+          "ell": 6169,
+          "rateBps": 861.42
         },
         {
           "tMs": 7345.1,
           "pairs": 51665,
-          "ell": 6172,
-          "rateBps": 840.29
+          "ell": 6169,
+          "rateBps": 839.88
         }
       ],
-      "predictorError": 1.18
+      "predictorError": 1.1
     }
   },
   "steadyState": {
@@ -728,11 +728,11 @@
       "closedAtMs": 1500,
       "reason": "SLA — gecikme bütçesi doldu",
       "pairs": 5138,
-      "ell": 162,
+      "ell": 150,
       "ePh": 0.035022,
       "nZ": 1219,
-      "leakEC": 4,
-      "rateBps": 108
+      "leakEC": 16,
+      "rateBps": 100
     }
   },
   "admission": {
@@ -759,9 +759,9 @@
     "thresholdAtBestPath": 0.19601,
     "worstPathEPh": 0.068641,
     "delta": {
-      "ellBefore": 86.76195473383196,
-      "ellAfter": 329.4439353916687,
-      "delta": 242.68198065783673,
+      "ellBefore": 81.89181473383196,
+      "ellAfter": 321.2497128916687,
+      "delta": 239.35789815783676,
       "admit": true,
       "pooledEPh": 0.047748,
       "analyticThreshold": 0.19601,
@@ -822,29 +822,29 @@
     },
     "key": {
       "pairs": 8883,
-      "ell": 532,
+      "ell": 520,
       "ePh": 0.045921,
       "nZ": 2189,
-      "leakEC": 5,
-      "rateBps": 575.14,
+      "leakEC": 17,
+      "rateBps": 562.16,
       "closedAtMs": 925,
       "closeReason": "marjinal kural: ℓ̂′(T) < ℓ̂(T)/T"
     },
     "withoutMonitor": {
-      "ell": 563,
-      "rateBps": 608.65,
+      "ell": 551,
+      "rateBps": 595.68,
       "closedAtMs": 925
     },
     "cost": {
       "ellLost": 31,
-      "ellLostPct": 5.51,
-      "rateLostPct": 5.51
+      "ellLostPct": 5.63,
+      "rateLostPct": 5.63
     },
     "costModel": {
       "divertedFractionPct": 3.04,
-      "predictedLossPct": 5.19,
-      "measuredLossPct": 5.51,
-      "superlinearityFactor": 1.71,
+      "predictedLossPct": 5.23,
+      "measuredLossPct": 5.63,
+      "superlinearityFactor": 1.72,
       "note": "Kayıp/çift-oranı > 1 olması ℓ'nin n'de süper-doğrusal olmasındandır — havuzlamayı kazandıran etkinin AYNISI, ters yönde."
     }
   },
@@ -852,7 +852,7 @@
     "divertedPairs": 699,
     "divertedFraction": 0.06802,
     "sigma": 3.57,
-    "rateLostPct": 14.4
+    "rateLostPct": 14.51
   },
   "allChecksPassed": true
 }

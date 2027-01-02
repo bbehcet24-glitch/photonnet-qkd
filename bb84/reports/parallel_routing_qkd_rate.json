@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:05:17.953Z",
+  "generatedAt": "2027-01-02T20:41:33.354Z",
   "checks": [
     {
       "name": "Tahsis, commit edilmiş yönlendirme sonucunu yeniden üretiyor (10.277 çift, ×2,48)",
@@ -24,27 +24,27 @@
     {
       "name": "Seyrelmeye RAĞMEN üç yolu birden havuzlamak en yüksek ℓ'yi veriyor (amortisman baskın)",
       "ok": true,
-      "detail": "en iyi alt küme = [A→R2→R3→B, A→R1→B, A→R4→B], ℓ=678"
+      "detail": "en iyi alt küme = [A→R2→R3→B, A→R1→B, A→R4→B], ℓ=666"
     },
     {
-      "name": "ℓ kazancı tohuma karşı kararlı (tek yol ℓ = 75.3 ± 11.8, birleşik ℓ = 661 ± 29.2)",
+      "name": "ℓ kazancı tohuma karşı kararlı (tek yol ℓ = 63.3 ± 11.8, birleşik ℓ = 649 ± 29.2)",
       "ok": true,
-      "detail": "değişkenlik: tek yol %15.7, birleşik %4.4 · kazanç bandı ×6.46 – ×13.65"
+      "detail": "değişkenlik: tek yol %18.6, birleşik %4.5 · kazanç bandı ×7.27 – ×17.45"
     },
     {
       "name": "Yol başına AYRI anahtarlama, paralel kazancı tamamen harcıyor (R_key tek yolun ALTINDA)",
       "ok": true,
-      "detail": "ayrı bloklarla R_key kazancı = ×0.618 (< 1) — 2. ve 3. yol tek başına abort ediyor"
+      "detail": "ayrı bloklarla R_key kazancı = ×0.602 (< 1) — 2. ve 3. yol tek başına abort ediyor"
     },
     {
       "name": "Birleşik blok, yol başına ayrı anahtarlamayı yeniyor (sonlu-anahtar amortismanı)",
       "ok": true,
-      "detail": "birleşik ℓ=661 > ayrı bloklar Σℓ=77.5 (20 tohum ortalaması)"
+      "detail": "birleşik ℓ=649 > ayrı bloklar Σℓ=63.5 (20 tohum ortalaması)"
     },
     {
       "name": "ℓ kazancı, çift kazancından BÜYÜK (süper-doğrusal — μ ∼ 1/√n)",
       "ok": true,
-      "detail": "ℓ kazancı=×8.778 > çift kazancı=×2.4848"
+      "detail": "ℓ kazancı=×10.253 > çift kazancı=×2.4848"
     },
     {
       "name": "Ölçülen faz hatası, analitik çiftle-ağırlıklı 1−F beklentisiyle uyumlu (15 tohum, 4σ)",
@@ -79,7 +79,7 @@
     {
       "name": "E91 için TÜRETİLEN blok eşiği ölçümle doğrulandı (0,7× → abort, 1,6× → anahtar)",
       "ok": true,
-      "detail": "0,7×(14306 çift) ℓ=0 · 1,6×(32700 çift) ℓ=391"
+      "detail": "0,7×(12040 çift) ℓ=0 · 1,6×(27519 çift) ℓ=367"
     },
     {
       "name": "Birleşik havuzda CHSH ihlali 3σ üzerinde kanıtlandı",
@@ -89,12 +89,12 @@
     {
       "name": "CHSH ihlali kanıtlandığı hâlde E91 anahtarı ABORT ediyor — iki koşul ayrıdır",
       "ok": true,
-      "detail": "S ihlali 15.39σ ama ℓ=0 (anahtar turu 1157, gereken ≈2271)"
+      "detail": "S ihlali 15.39σ ama ℓ=0 (anahtar turu 1157, gereken ≈1911)"
     },
     {
       "name": "BBM92, aynı çiftlerden E91'den daha fazla anahtar çıkarıyor (eleme oranı 1/2 vs 1/9)",
       "ok": true,
-      "detail": "BBM92 ℓ=678 > E91 ℓ=0"
+      "detail": "BBM92 ℓ=666 > E91 ℓ=0"
     }
   ],
   "routing": {
@@ -148,8 +148,8 @@
       "pairs": 10277,
       "timeMs": 1469.016,
       "ePh": 0.04833,
-      "ell": 678,
-      "rKeyBps": 461.53
+      "ell": 666,
+      "rKeyBps": 453.36
     },
     {
       "paths": [
@@ -159,8 +159,8 @@
       "pairs": 7454,
       "timeMs": 1175.213,
       "ePh": 0.037666,
-      "ell": 407,
-      "rKeyBps": 346.32
+      "ell": 396,
+      "rKeyBps": 336.96
     },
     {
       "paths": [
@@ -170,8 +170,8 @@
       "pairs": 6959,
       "timeMs": 1469.016,
       "ePh": 0.045506,
-      "ell": 326,
-      "rKeyBps": 221.92
+      "ell": 315,
+      "rKeyBps": 214.43
     },
     {
       "paths": [
@@ -181,8 +181,8 @@
       "pairs": 6141,
       "timeMs": 1469.016,
       "ePh": 0.046865,
-      "ell": 227,
-      "rKeyBps": 154.53
+      "ell": 216,
+      "rKeyBps": 147.04
     },
     {
       "paths": [
@@ -191,8 +191,8 @@
       "pairs": 4136,
       "timeMs": 881.41,
       "ePh": 0.033488,
-      "ell": 75,
-      "rKeyBps": 85.09
+      "ell": 63,
+      "rKeyBps": 71.48
     },
     {
       "paths": [
@@ -201,8 +201,8 @@
       "pairs": 3318,
       "timeMs": 1175.213,
       "ePh": 0.033295,
-      "ell": 3,
-      "rKeyBps": 2.55
+      "ell": 0,
+      "rKeyBps": 0
     },
     {
       "paths": [
@@ -233,10 +233,10 @@
         "ePh": 0.033488,
         "mu": 0.211525,
         "qPhUpper": 0.245014,
-        "leakEC": 4,
+        "leakEC": 16,
         "corTerm": 50.83,
         "paTerm": 64.44,
-        "ell": 75,
+        "ell": 63,
         "reason": null
       },
       "symmetric": {
@@ -261,11 +261,11 @@
         "eBit": 0.022573,
         "ePh": 0.042035,
         "mu": 0.321165,
-        "leakEC": 81,
+        "leakEC": 87,
         "ell": 0,
         "reason": "sonlu-anahtar sınırı ℓ ≤ 0 (abort)"
       },
-      "rKeyBps": 85.09,
+      "rKeyBps": 71.48,
       "e91RKeyBps": 0
     },
     "perPath": {
@@ -289,10 +289,10 @@
           "ePh": 0.033488,
           "mu": 0.211525,
           "qPhUpper": 0.245014,
-          "leakEC": 4,
+          "leakEC": 16,
           "corTerm": 50.83,
           "paTerm": 64.44,
-          "ell": 75,
+          "ell": 63,
           "reason": null
         },
         {
@@ -306,7 +306,7 @@
           "ePh": 0.047503,
           "mu": 0.235917,
           "qPhUpper": 0.28342,
-          "leakEC": 4,
+          "leakEC": 16,
           "corTerm": 50.83,
           "paTerm": 64.44,
           "ell": 0,
@@ -323,7 +323,7 @@
           "ePh": 0.085674,
           "mu": 0.25504,
           "qPhUpper": 0.340714,
-          "leakEC": 4,
+          "leakEC": 16,
           "corTerm": 50.83,
           "paTerm": 64.44,
           "ell": 0,
@@ -331,7 +331,7 @@
         }
       ],
       "key": {
-        "ell": 75,
+        "ell": 63,
         "blocks": 3,
         "note": "corTerm+paTerm blok başına AYRI ayrı ödenir; μ her blokta ayrı ve daha büyüktür"
       },
@@ -355,7 +355,7 @@
             "eBit": 0.022573,
             "ePh": 0.042035,
             "mu": 0.321165,
-            "leakEC": 81,
+            "leakEC": 87,
             "ell": 0,
             "reason": "sonlu-anahtar sınırı ℓ ≤ 0 (abort)"
           },
@@ -376,7 +376,7 @@
             "eBit": 0.012376,
             "ePh": 0.056122,
             "mu": 0.340631,
-            "leakEC": 48,
+            "leakEC": 52,
             "ell": 0,
             "reason": "sonlu-anahtar sınırı ℓ ≤ 0 (abort)"
           },
@@ -397,13 +397,13 @@
             "eBit": 0.036913,
             "ePh": 0.084848,
             "mu": 0.384043,
-            "leakEC": 91,
+            "leakEC": 81,
             "ell": 0,
             "reason": "sonlu-anahtar sınırı ℓ ≤ 0 (abort)"
           }
         ]
       },
-      "rKeyBps": 51.05,
+      "rKeyBps": 42.89,
       "e91RKeyBps": 0
     },
     "pooled": {
@@ -425,15 +425,15 @@
         "ePh": 0.04833,
         "mu": 0.134518,
         "qPhUpper": 0.182848,
-        "leakEC": 5,
+        "leakEC": 17,
         "corTerm": 50.83,
         "paTerm": 64.44,
-        "ell": 678,
+        "ell": 666,
         "reason": null
       },
       "symmetric": {
         "ok": true,
-        "ell": 295,
+        "ell": 430,
         "qberEst": 0.029065,
         "n": 3819
       },
@@ -453,11 +453,11 @@
         "eBit": 0.031115,
         "ePh": 0.042115,
         "mu": 0.20142,
-        "leakEC": 300,
+        "leakEC": 258,
         "ell": 0,
         "reason": "sonlu-anahtar sınırı ℓ ≤ 0 (abort)"
       },
-      "rKeyBps": 461.53,
+      "rKeyBps": 453.36,
       "e91RKeyBps": 0
     },
     "bestSubset": {
@@ -479,63 +479,63 @@
         "ePh": 0.04833,
         "mu": 0.134518,
         "qPhUpper": 0.182848,
-        "leakEC": 5,
+        "leakEC": 17,
         "corTerm": 50.83,
         "paTerm": 64.44,
-        "ell": 678,
+        "ell": 666,
         "reason": null
       },
-      "rKeyBps": 461.53
+      "rKeyBps": 453.36
     }
   },
   "ellStability": {
     "seeds": 20,
     "single": {
-      "mean": 75.3,
+      "mean": 63.3,
       "sd": 11.8,
-      "min": 52,
-      "max": 93,
+      "min": 40,
+      "max": 81,
       "aborts": 0
     },
     "perPath": {
-      "mean": 77.5,
-      "sd": 13.5,
-      "min": 52,
-      "max": 100,
+      "mean": 63.5,
+      "sd": 11.9,
+      "min": 40,
+      "max": 81,
       "aborts": 0
     },
     "pooled": {
-      "mean": 661,
+      "mean": 649,
       "sd": 29.2,
-      "min": 601,
-      "max": 710,
+      "min": 589,
+      "max": 698,
       "aborts": 0
     }
   },
   "gains": {
     "pairGain": 2.4848,
     "pairRateGain": 1.4909,
-    "ellGainPooled": 8.778,
-    "ellGainPerPath": 1.029,
-    "rKeyGainPooled": 5.267,
-    "rKeyGainPerPath": 0.618,
-    "ellGainRangeAcrossSeeds": "×6.46 – ×13.65",
-    "note": "Kazançlar 20 tohumun ORTALAMALARININ ORANIDIR. Tek tohumluk oran ×9.04 çıkmıştı — bu sahte hassasiyettir."
+    "ellGainPooled": 10.253,
+    "ellGainPerPath": 1.003,
+    "rKeyGainPooled": 6.152,
+    "rKeyGainPerPath": 0.602,
+    "ellGainRangeAcrossSeeds": "×7.27 – ×17.45",
+    "note": "Kazançlar 20 tohumun ORTALAMALARININ ORANIDIR. Tek tohumluk oran ×10.57 çıkmıştı — bu sahte hassasiyettir."
   },
   "accountingComparison": {
     "pooled": {
       "symmetricQber": 0.029065,
       "symmetricN": 3819,
-      "symmetricEll": 295,
+      "symmetricEll": 430,
       "resolvedEBit": 0,
       "resolvedEPh": 0.04833,
       "resolvedN": 2547,
-      "resolvedEll": 678,
+      "resolvedEll": 666,
       "qberRatio": 0.601,
       "safetyGapBits": 151,
       "safetyGapNote": "Simetrik muhasebe faz terimini e_ph=0.04833 yerine QBER=0.029065 ile hesaplıyor; bu, n=3819 bitlik blokta 151 bit FAZLA kredi demek — güvenlik açığı.",
-      "efficiencyNote": "Buna karşılık simetrik akış anahtar bitlerinin %25'ini parametre kestirimine feda ediyor ve e_bit≈0.029065 olduğu için Cascade sızıntısı çok yüksek; baz-çözünürlü akışta e_bit=0 olduğundan sızıntı 5 bitte kalıyor.",
-      "netEllDifference": 383,
+      "efficiencyNote": "Buna karşılık simetrik akış anahtar bitlerinin %25'ini parametre kestirimine feda ediyor ve e_bit≈0.029065 olduğu için Cascade sızıntısı çok yüksek; baz-çözünürlü akışta e_bit=0 olduğundan sızıntı 17 bitte kalıyor.",
+      "netEllDifference": 236,
       "predictedEPh": 0.055334,
       "measuredEPhMultiSeed": 0.054786
     }
@@ -621,9 +621,9 @@
       "singlePairs": 1832,
       "parallelPairs": 3724,
       "singleEll": 0,
-      "parallelEll": 33,
+      "parallelEll": 21,
       "singleRKeyBps": 0,
-      "parallelRKeyBps": 94.29,
+      "parallelRKeyBps": 60,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -636,9 +636,9 @@
       "singlePairs": 2099,
       "parallelPairs": 4248,
       "singleEll": 0,
-      "parallelEll": 73,
+      "parallelEll": 61,
       "singleRKeyBps": 0,
-      "parallelRKeyBps": 182.5,
+      "parallelRKeyBps": 152.5,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -651,9 +651,9 @@
       "singlePairs": 2356,
       "parallelPairs": 4774,
       "singleEll": 0,
-      "parallelEll": 120,
+      "parallelEll": 108,
       "singleRKeyBps": 0,
-      "parallelRKeyBps": 266.67,
+      "parallelRKeyBps": 240,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -666,9 +666,9 @@
       "singlePairs": 2619,
       "parallelPairs": 5331,
       "singleEll": 0,
-      "parallelEll": 169,
+      "parallelEll": 157,
       "singleRKeyBps": 0,
-      "parallelRKeyBps": 338,
+      "parallelRKeyBps": 314,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -681,9 +681,9 @@
       "singlePairs": 2886,
       "parallelPairs": 5860,
       "singleEll": 0,
-      "parallelEll": 214,
+      "parallelEll": 202,
       "singleRKeyBps": 0,
-      "parallelRKeyBps": 389.09,
+      "parallelRKeyBps": 367.27,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -696,9 +696,9 @@
       "singlePairs": 3151,
       "parallelPairs": 6408,
       "singleEll": 0,
-      "parallelEll": 268,
+      "parallelEll": 257,
       "singleRKeyBps": 0,
-      "parallelRKeyBps": 446.67,
+      "parallelRKeyBps": 428.33,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -710,10 +710,10 @@
       "tMs": 650,
       "singlePairs": 3414,
       "parallelPairs": 6935,
-      "singleEll": 13,
-      "parallelEll": 332,
-      "singleRKeyBps": 20,
-      "parallelRKeyBps": 510.77,
+      "singleEll": 1,
+      "parallelEll": 321,
+      "singleRKeyBps": 1.54,
+      "parallelRKeyBps": 493.85,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -725,10 +725,10 @@
       "tMs": 700,
       "singlePairs": 3682,
       "parallelPairs": 7492,
-      "singleEll": 35,
-      "parallelEll": 397,
-      "singleRKeyBps": 50,
-      "parallelRKeyBps": 567.14,
+      "singleEll": 23,
+      "parallelEll": 386,
+      "singleRKeyBps": 32.86,
+      "parallelRKeyBps": 551.43,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -740,10 +740,10 @@
       "tMs": 750,
       "singlePairs": 3960,
       "parallelPairs": 8040,
-      "singleEll": 61,
-      "parallelEll": 446,
-      "singleRKeyBps": 81.33,
-      "parallelRKeyBps": 594.67,
+      "singleEll": 49,
+      "parallelEll": 435,
+      "singleRKeyBps": 65.33,
+      "parallelRKeyBps": 580,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -755,10 +755,10 @@
       "tMs": 800,
       "singlePairs": 4136,
       "parallelPairs": 8479,
-      "singleEll": 75,
-      "parallelEll": 486,
-      "singleRKeyBps": 93.75,
-      "parallelRKeyBps": 607.5,
+      "singleEll": 63,
+      "parallelEll": 474,
+      "singleRKeyBps": 78.75,
+      "parallelRKeyBps": 592.5,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -770,10 +770,10 @@
       "tMs": 850,
       "singlePairs": 4136,
       "parallelPairs": 8755,
-      "singleEll": 75,
-      "parallelEll": 521,
-      "singleRKeyBps": 88.24,
-      "parallelRKeyBps": 612.94,
+      "singleEll": 63,
+      "parallelEll": 509,
+      "singleRKeyBps": 74.12,
+      "parallelRKeyBps": 598.82,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -785,10 +785,10 @@
       "tMs": 900,
       "singlePairs": 4136,
       "parallelPairs": 9027,
-      "singleEll": 75,
-      "parallelEll": 557,
-      "singleRKeyBps": 83.33,
-      "parallelRKeyBps": 618.89,
+      "singleEll": 63,
+      "parallelEll": 545,
+      "singleRKeyBps": 70,
+      "parallelRKeyBps": 605.56,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -800,10 +800,10 @@
       "tMs": 950,
       "singlePairs": 4136,
       "parallelPairs": 9298,
-      "singleEll": 75,
-      "parallelEll": 578,
-      "singleRKeyBps": 78.95,
-      "parallelRKeyBps": 608.42,
+      "singleEll": 63,
+      "parallelEll": 566,
+      "singleRKeyBps": 66.32,
+      "parallelRKeyBps": 595.79,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -815,10 +815,10 @@
       "tMs": 1000,
       "singlePairs": 4136,
       "parallelPairs": 9499,
-      "singleEll": 75,
-      "parallelEll": 597,
-      "singleRKeyBps": 75,
-      "parallelRKeyBps": 597,
+      "singleEll": 63,
+      "parallelEll": 585,
+      "singleRKeyBps": 63,
+      "parallelRKeyBps": 585,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -830,10 +830,10 @@
       "tMs": 1050,
       "singlePairs": 4136,
       "parallelPairs": 9609,
-      "singleEll": 75,
-      "parallelEll": 610,
-      "singleRKeyBps": 71.43,
-      "parallelRKeyBps": 580.95,
+      "singleEll": 63,
+      "parallelEll": 598,
+      "singleRKeyBps": 60,
+      "parallelRKeyBps": 569.52,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -845,10 +845,10 @@
       "tMs": 1100,
       "singlePairs": 4136,
       "parallelPairs": 9723,
-      "singleEll": 75,
-      "parallelEll": 619,
-      "singleRKeyBps": 68.18,
-      "parallelRKeyBps": 562.73,
+      "singleEll": 63,
+      "parallelEll": 607,
+      "singleRKeyBps": 57.27,
+      "parallelRKeyBps": 551.82,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -860,10 +860,10 @@
       "tMs": 1150,
       "singlePairs": 4136,
       "parallelPairs": 9825,
-      "singleEll": 75,
-      "parallelEll": 632,
-      "singleRKeyBps": 65.22,
-      "parallelRKeyBps": 549.57,
+      "singleEll": 63,
+      "parallelEll": 620,
+      "singleRKeyBps": 54.78,
+      "parallelRKeyBps": 539.13,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -875,10 +875,10 @@
       "tMs": 1200,
       "singlePairs": 4136,
       "parallelPairs": 9925,
-      "singleEll": 75,
-      "parallelEll": 642,
-      "singleRKeyBps": 62.5,
-      "parallelRKeyBps": 535,
+      "singleEll": 63,
+      "parallelEll": 630,
+      "singleRKeyBps": 52.5,
+      "parallelRKeyBps": 525,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -890,10 +890,10 @@
       "tMs": 1250,
       "singlePairs": 4136,
       "parallelPairs": 10028,
-      "singleEll": 75,
-      "parallelEll": 654,
-      "singleRKeyBps": 60,
-      "parallelRKeyBps": 523.2,
+      "singleEll": 63,
+      "parallelEll": 642,
+      "singleRKeyBps": 50.4,
+      "parallelRKeyBps": 513.6,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -905,10 +905,10 @@
       "tMs": 1300,
       "singlePairs": 4136,
       "parallelPairs": 10129,
-      "singleEll": 75,
-      "parallelEll": 668,
-      "singleRKeyBps": 57.69,
-      "parallelRKeyBps": 513.85,
+      "singleEll": 63,
+      "parallelEll": 656,
+      "singleRKeyBps": 48.46,
+      "parallelRKeyBps": 504.62,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -920,10 +920,10 @@
       "tMs": 1350,
       "singlePairs": 4136,
       "parallelPairs": 10234,
-      "singleEll": 75,
-      "parallelEll": 672,
-      "singleRKeyBps": 55.56,
-      "parallelRKeyBps": 497.78,
+      "singleEll": 63,
+      "parallelEll": 660,
+      "singleRKeyBps": 46.67,
+      "parallelRKeyBps": 488.89,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -935,10 +935,10 @@
       "tMs": 1400,
       "singlePairs": 4136,
       "parallelPairs": 10277,
-      "singleEll": 75,
-      "parallelEll": 678,
-      "singleRKeyBps": 53.57,
-      "parallelRKeyBps": 484.29,
+      "singleEll": 63,
+      "parallelEll": 666,
+      "singleRKeyBps": 45,
+      "parallelRKeyBps": 475.71,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -950,10 +950,10 @@
       "tMs": 1450,
       "singlePairs": 4136,
       "parallelPairs": 10277,
-      "singleEll": 75,
-      "parallelEll": 678,
-      "singleRKeyBps": 51.72,
-      "parallelRKeyBps": 467.59,
+      "singleEll": 63,
+      "parallelEll": 666,
+      "singleRKeyBps": 43.45,
+      "parallelRKeyBps": 459.31,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -965,10 +965,10 @@
       "tMs": 1500,
       "singlePairs": 4136,
       "parallelPairs": 10277,
-      "singleEll": 75,
-      "parallelEll": 678,
-      "singleRKeyBps": 50,
-      "parallelRKeyBps": 452,
+      "singleEll": 63,
+      "parallelEll": 666,
+      "singleRKeyBps": 42,
+      "parallelRKeyBps": 444,
       "singleE91Ell": 0,
       "parallelE91Ell": 0,
       "singleE91RKeyBps": 0,
@@ -1001,7 +1001,7 @@
       "eBit": 0.031115,
       "ePh": 0.042115,
       "mu": 0.20142,
-      "leakEC": 300,
+      "leakEC": 258,
       "ell": 0,
       "reason": "sonlu-anahtar sınırı ℓ ≤ 0 (abort)"
     },
@@ -1021,19 +1021,19 @@
       "eBit": 0.022573,
       "ePh": 0.042035,
       "mu": 0.321165,
-      "leakEC": 81,
+      "leakEC": 87,
       "ell": 0,
       "reason": "sonlu-anahtar sınırı ℓ ≤ 0 (abort)"
     },
     "requiredBlock": {
-      "keyRoundsNeeded": 2271,
-      "pairsNeeded": 20437,
-      "leakPerBit": 0.25929,
-      "asymptoticRate": 0.4888
+      "keyRoundsNeeded": 1911,
+      "pairsNeeded": 17199,
+      "leakPerBit": 0.22299,
+      "asymptoticRate": 0.5251
     },
     "requiredBlockVerified": {
       "below": 0,
-      "above": 391
+      "above": 367
     },
     "note": "E91 anahtarı YALNIZCA eşleşen yönlerden alır: (45°,45°) anahtar, (90°,90°) faz kestirimi — her biri turların 1/9'u. BBM92'de bu oran 1/2'dir. Aradaki fark, Bell testinin ÜCRETİDİR.",
     "twoConditions": "Bell ihlalinin istatistiksel olarak kanıtlanması ile sonlu-anahtar sınırının aşılması AYRI koşullardır; burada birincisi geçip ikincisi kalıyor."

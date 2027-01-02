@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25154789.svg)](https://doi.org/10.5281/zenodo.25154789)
 
-**photonicquantumcore** · core engine v6.7 · `npm test`: 131 runner items (JavaScript + Python HAL) in CI — what that number counts is in [`docs/TEST_INVENTORY.md`](docs/TEST_INVENTORY.md)
+**photonicquantumcore** · core engine v6.7 · `npm test`: 132 runner items (JavaScript + Python HAL) in CI — what that number counts is in [`docs/TEST_INVENTORY.md`](docs/TEST_INVENTORY.md)
 
 PhotonNet simulates an end-to-end QKD network on a classical computer and wraps the simulation in the
 software a real deployment needs. It consists of:

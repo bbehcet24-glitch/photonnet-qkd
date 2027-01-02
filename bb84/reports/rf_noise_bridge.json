@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:05:45.863Z",
+  "generatedAt": "2027-01-02T20:41:57.067Z",
   "checks": [
     {
       "name": "(A) KALİBRASYON DUYARLILIĞI: marj=0→referans, +10dB→×10, çok negatif→~0, olasılık [0,1]'e sınırlı",
@@ -29,7 +29,7 @@
     {
       "name": "ÇEKİRDEĞE DOKUNULMADI: rf_noise_bridge.js photonnet_core.js'i DOĞRUDAN import ETMEZ VE dosyanın SHA-256'sı değişmedi",
       "ok": true,
-      "detail": "kaynakta doğrudan core import taraması: yok ✓ · SHA-256 4d5cf20345008553… öncesi = sonrası ✓ — yalnız zaten test edilmiş katman dosyaları (faraday_cage_shielding, timetag_acquisition_bridge, detector_recalibration) beslendi"
+      "detail": "kaynakta doğrudan core import taraması: yok ✓ · SHA-256 ba4a0d024671a797… öncesi = sonrası ✓ — yalnız zaten test edilmiş katman dosyaları (faraday_cage_shielding, timetag_acquisition_bridge, detector_recalibration) beslendi"
     }
   ],
   "calibration": {
@@ -78,7 +78,7 @@
   "coreIntegrity": {
     "noDirectCoreImport": true,
     "unchanged": true,
-    "sha256": "4d5cf20345008553"
+    "sha256": "ba4a0d024671a797"
   },
   "allChecksPassed": true
 }

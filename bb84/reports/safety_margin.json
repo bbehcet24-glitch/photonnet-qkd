@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:14:47.171Z",
+  "generatedAt": "2027-01-02T20:51:10.175Z",
   "checks": [
     {
       "name": "(1) GÜVENLİK PAYI %0 DEĞİL: döngü e_ph sapmasını GENİŞ marjla yutuyor",
@@ -14,7 +14,7 @@
     {
       "name": "(1) MARJI YARATAN ŞEY BANDIN KENDİSİ: bant kapalıyken döngü kırılganlaşıyor",
       "ok": true,
-      "detail": "bant açık (h=0,16): 4 mod değişimi · bant KAPALI (h=0): 10 (×2.5 chatter). \"Sönümleme döngüsünü kıran sapma\" ancak bandı KALDIRIRSAN oluşur — yani güvenlik payını sağlayan tam da eleştirilen histerezis"
+      "detail": "bant açık (h=0,16): 4 mod değişimi · bant KAPALI (h=0): 11 (×2.8 chatter). \"Sönümleme döngüsünü kıran sapma\" ancak bandı KALDIRIRSAN oluşur — yani güvenlik payını sağlayan tam da eleştirilen histerezis"
     },
     {
       "name": "(2) 50 Gbit/s BİR DUVAR DEĞİL: tavan çoğullama (M) ile DOĞRUSAL ölçekleniyor",
@@ -34,7 +34,7 @@
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 4d5cf20345008553… öncesi = sonrası — düzeltme yalnız katmanda (qkd_key_supply provisionForRate)"
+      "detail": "SHA-256 ba4a0d024671a797… öncesi = sonrası — düzeltme yalnız katmanda (qkd_key_supply provisionForRate)"
     }
   ],
   "margin": {
@@ -133,9 +133,9 @@
     "prodToleranceFrac": 0.4
   },
   "bandIsTheMargin": {
-    "noBandSwitches": 10,
+    "noBandSwitches": 11,
     "withBandSwitches": 4,
-    "chatterRatio": 2.5
+    "chatterRatio": 2.75
   },
   "bandwidth": {
     "intakeBps": 10000000000000,
@@ -153,11 +153,11 @@
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "4d5cf20345008553"
+    "sha256": "ba4a0d024671a797"
   },
   "params": {
     "nominalEPh": 0.054209,
-    "productionBps": 1300,
+    "productionBps": 1299,
     "demandBps": 910,
     "capacityBits": 13680
   },

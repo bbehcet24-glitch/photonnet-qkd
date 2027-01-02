@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:05:39.332Z",
+  "generatedAt": "2027-01-02T20:41:52.562Z",
   "checks": [
     {
       "name": "Q1 ℓ = 0 uçurumu çekirdeğin formülünden: çekirdeğin tek-parametreli n=k kısayolu (secureKeyLength) n = 10⁶'da %10,28 veriyor (ölçülmüş Cascade eğrisi; 1993 Cascade'iyle %8,43, f_EC = 1,16 ile %9,59); politika iki-parametreli Serfling μ kullanıyor, aynı n = k'da %10,19 (daha muhafazakâr); blok boyuyla tekdüze artıyor; hepsi %11'in altında",
@@ -39,7 +39,7 @@
     {
       "name": "Çekirdek değişmedi (photonnet_core.js SHA-256)",
       "ok": true,
-      "detail": "4d5cf20345008553…"
+      "detail": "ba4a0d024671a797…"
     }
   ],
   "passed": 8,

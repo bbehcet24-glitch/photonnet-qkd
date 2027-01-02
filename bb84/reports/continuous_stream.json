@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:02:36.878Z",
+  "generatedAt": "2027-01-02T20:38:59.538Z",
   "checks": [
     {
       "name": "Akış DURAĞAN: kova kova varış hızının değişim katsayısı < %3",
@@ -9,7 +9,7 @@
     {
       "name": "Çalışma eğrisi asimptotik tavanın ALTINDA kalıyor (fizik sınırı aşılmıyor)",
       "ok": true,
-      "detail": "tavan R∞ = 1906 bit/s · en iyi taranan SLA onun %73.9'i"
+      "detail": "tavan R∞ = 1907 bit/s · en iyi taranan SLA onun %73.9'i"
     },
     {
       "name": "Durağan akışta marjinal kural HİÇ tetiklenmiyor — arz incelmiyor, zirve yok",
@@ -24,12 +24,12 @@
     {
       "name": "Gecikme–hız takası GERÇEK: SLA büyüdükçe sürdürülen hız monoton artıyor",
       "ok": true,
-      "detail": "100ms→0 · 200ms→0 · 350ms→62.93 · 500ms→323.26 · 750ms→568 · 1000ms→725.23 · 1500ms→910.37 · 2200ms→1070.83 · 3400ms→1225.51 · 5000ms→1329.2 · 6800ms→1408.46"
+      "detail": "100ms→0 · 200ms→0 · 350ms→30.38 · 500ms→299.26 · 750ms→553.19 · 1000ms→713.23 · 1500ms→903.7 · 2200ms→1067.65 · 3400ms→1223.75 · 5000ms→1328.8 · 6800ms→1408.6"
     },
     {
       "name": "Tek bir 'en iyi T' YOK: en yüksek hız, taranan en uzun SLA'da",
       "ok": true,
-      "detail": "en iyi SLA = 6800 ms → 1408.46 bit/s (eğri hâlâ tırmanıyor, tepe yapmıyor)"
+      "detail": "en iyi SLA = 6800 ms → 1408.6 bit/s (eğri hâlâ tırmanıyor, tepe yapmıyor)"
     },
     {
       "name": "SLA UÇURUMU var: belli bir gecikmenin altında anahtar SIFIR ve tüm çiftler çöpe gidiyor",
@@ -39,7 +39,7 @@
     {
       "name": "`holdBelowMinEll` uçurumu kapatıyor: ölü blok yaymak yerine SLA'yı uzatıyor",
       "ok": true,
-      "detail": "SLA 200 ms'de kesmeden ℓ=0 idi; tutma açıkken 17 blok, ℓ=8200 bit, ortalama blok 800 ms (SLA'nın 4.0 katına uzadı)"
+      "detail": "SLA 200 ms'de kesmeden ℓ=0 idi; tutma açıkken 17 blok, ℓ=7996 bit, ortalama blok 800 ms (SLA'nın 4.0 katına uzadı)"
     },
     {
       "name": "Bell monitörü oturumun TAMAMI boyunca ihlali 3σ üstünde kanıtlıyor",
@@ -108,7 +108,7 @@
       "sd": 62.8,
       "cv": 0.0058
     },
-    "leakPerBit": 0.00134,
+    "leakPerBit": 0.00099,
     "pooledEPh": 0.050818
   },
   "operatingCurve": [
@@ -139,95 +139,95 @@
     {
       "slaMs": 350,
       "blocks": 38,
-      "deadBlocks": 0,
+      "deadBlocks": 4,
       "meanBlockMs": 350,
-      "meanEllPerBlock": 22,
-      "totalEll": 837,
-      "sustainedRateBps": 62.93,
-      "pairsWasted": 0,
-      "wastedPct": 0,
-      "pctOfCeiling": 3.3
+      "meanEllPerBlock": 10.6,
+      "totalEll": 404,
+      "sustainedRateBps": 30.38,
+      "pairsWasted": 14886,
+      "wastedPct": 10.41,
+      "pctOfCeiling": 1.6
     },
     {
       "slaMs": 500,
       "blocks": 27,
       "deadBlocks": 0,
       "meanBlockMs": 500,
-      "meanEllPerBlock": 161.6,
-      "totalEll": 4364,
-      "sustainedRateBps": 323.26,
+      "meanEllPerBlock": 149.6,
+      "totalEll": 4040,
+      "sustainedRateBps": 299.26,
       "pairsWasted": 0,
       "wastedPct": 0,
-      "pctOfCeiling": 17
+      "pctOfCeiling": 15.7
     },
     {
       "slaMs": 750,
       "blocks": 18,
       "deadBlocks": 0,
       "meanBlockMs": 750,
-      "meanEllPerBlock": 426,
-      "totalEll": 7668,
-      "sustainedRateBps": 568,
+      "meanEllPerBlock": 414.9,
+      "totalEll": 7468,
+      "sustainedRateBps": 553.19,
       "pairsWasted": 0,
       "wastedPct": 0,
-      "pctOfCeiling": 29.8
+      "pctOfCeiling": 29
     },
     {
       "slaMs": 1000,
       "blocks": 13,
       "deadBlocks": 0,
       "meanBlockMs": 1000,
-      "meanEllPerBlock": 725.2,
-      "totalEll": 9428,
-      "sustainedRateBps": 725.23,
+      "meanEllPerBlock": 713.2,
+      "totalEll": 9272,
+      "sustainedRateBps": 713.23,
       "pairsWasted": 0,
       "wastedPct": 0,
-      "pctOfCeiling": 38
+      "pctOfCeiling": 37.4
     },
     {
       "slaMs": 1500,
       "blocks": 9,
       "deadBlocks": 0,
       "meanBlockMs": 1500,
-      "meanEllPerBlock": 1365.6,
-      "totalEll": 12290,
-      "sustainedRateBps": 910.37,
+      "meanEllPerBlock": 1355.6,
+      "totalEll": 12200,
+      "sustainedRateBps": 903.7,
       "pairsWasted": 0,
       "wastedPct": 0,
-      "pctOfCeiling": 47.8
+      "pctOfCeiling": 47.4
     },
     {
       "slaMs": 2200,
       "blocks": 6,
       "deadBlocks": 0,
       "meanBlockMs": 2200,
-      "meanEllPerBlock": 2355.8,
-      "totalEll": 14135,
-      "sustainedRateBps": 1070.83,
+      "meanEllPerBlock": 2348.8,
+      "totalEll": 14093,
+      "sustainedRateBps": 1067.65,
       "pairsWasted": 0,
       "wastedPct": 0,
-      "pctOfCeiling": 56.2
+      "pctOfCeiling": 56
     },
     {
       "slaMs": 3400,
       "blocks": 4,
       "deadBlocks": 0,
       "meanBlockMs": 3400,
-      "meanEllPerBlock": 4166.8,
-      "totalEll": 16667,
-      "sustainedRateBps": 1225.51,
+      "meanEllPerBlock": 4160.8,
+      "totalEll": 16643,
+      "sustainedRateBps": 1223.75,
       "pairsWasted": 0,
       "wastedPct": 0,
-      "pctOfCeiling": 64.3
+      "pctOfCeiling": 64.2
     },
     {
       "slaMs": 5000,
       "blocks": 2,
       "deadBlocks": 0,
       "meanBlockMs": 5000,
-      "meanEllPerBlock": 6646,
-      "totalEll": 13292,
-      "sustainedRateBps": 1329.2,
+      "meanEllPerBlock": 6644,
+      "totalEll": 13288,
+      "sustainedRateBps": 1328.8,
       "pairsWasted": 0,
       "wastedPct": 0,
       "pctOfCeiling": 69.7
@@ -237,9 +237,9 @@
       "blocks": 2,
       "deadBlocks": 0,
       "meanBlockMs": 6800,
-      "meanEllPerBlock": 9577.5,
-      "totalEll": 19155,
-      "sustainedRateBps": 1408.46,
+      "meanEllPerBlock": 9578.5,
+      "totalEll": 19157,
+      "sustainedRateBps": 1408.6,
       "pairsWasted": 0,
       "wastedPct": 0,
       "pctOfCeiling": 73.9
@@ -250,14 +250,14 @@
     "blocks": 2,
     "deadBlocks": 0,
     "meanBlockMs": 6800,
-    "meanEllPerBlock": 9577.5,
-    "totalEll": 19155,
-    "sustainedRateBps": 1408.46,
+    "meanEllPerBlock": 9578.5,
+    "totalEll": 19157,
+    "sustainedRateBps": 1408.6,
     "pairsWasted": 0,
     "wastedPct": 0,
     "pctOfCeiling": 73.9
   },
-  "asymptoticCeilingBps": 1906.34,
+  "asymptoticCeilingBps": 1907.3,
   "bestSlaPctOfCeiling": 73.9,
   "slaCliff": {
     "zeroKeySlas": [
@@ -270,8 +270,8 @@
   "holdRescue": {
     "slaMs": 200,
     "blocks": 17,
-    "ell": 8200,
-    "sustainedRateBps": 602.94,
+    "ell": 7996,
+    "sustainedRateBps": 587.94,
     "meanBlockMs": 800,
     "deadBlocks": 0
   },
@@ -285,7 +285,7 @@
     "firstTMs": 53.85,
     "lastTMs": 13481.48,
     "adaptiveSteps": 5,
-    "baselineSustainedBps": 910.37
+    "baselineSustainedBps": 903.7
   },
   "admission": {
     "threshold": 0.205863,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:08:24.836Z",
+  "generatedAt": "2027-01-02T20:44:29.428Z",
   "checks": [
     {
       "name": "S2 Hiç bulunmayan boyut 400, yetersiz boyut 503; anahtar tüketilmiyor",
@@ -14,7 +14,7 @@
     {
       "name": "S3 Rastgele içe aktarma/teslim/ömür/kapasite sırasında boyut sayaçları kuyrukla tutarlı, yanlış boyut ve mükerrer teslim yok",
       "ok": true,
-      "detail": "2000 adım, 2387 teslim; tutarsız sayaç 0, yanlış boyut 0, mükerrer 0; ömrü dolan 859, kapasiteden düşen 1174"
+      "detail": "2000 adım, 2459 teslim; tutarsız sayaç 0, yanlış boyut 0, mükerrer 0; ömrü dolan 815, kapasiteden düşen 913"
     },
     {
       "name": "S4 mTLS: status teslim edilebileni bildiriyor, size'sız istek key_size (256) veriyor, fazlası 503, slave aynı baytları alıyor",

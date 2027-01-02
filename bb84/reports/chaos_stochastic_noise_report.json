@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-02T18:02:41.055Z",
-  "coreShaVerified": "4d5cf203450085538efd21ba6f55796ffdb454ef8c5e2ae270fc2b892e466e40",
+  "generatedAt": "2027-01-02T20:39:03.838Z",
+  "coreShaVerified": "ba4a0d024671a7970668afccf8a95adc6b3282f9e50b1f25d7c87e617119dec7",
   "params": {
     "trialsPerMode": 300,
     "bitCount": 6000,

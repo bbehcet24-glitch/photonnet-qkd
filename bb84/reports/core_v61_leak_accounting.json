@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T18:03:00.114Z",
+  "generatedAt": "2027-01-02T20:39:24.258Z",
   "checks": [
     {
       "name": "A1 tek-foton: tutulan bitlerin önceki parite sızıntısı ℓ'den düşülüyor",
@@ -29,7 +29,7 @@
     {
       "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "4d5cf20345008553…"
+      "detail": "ba4a0d024671a797…"
     }
   ],
   "passed": 6,
