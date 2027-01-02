@@ -46,7 +46,7 @@ const prof = core.listDetectorProfiles().find((x) => x.id === "snspd");
 {
   const r = new S({ msg: "Merhaba Dünya", totalKm: 120, nHops: 3, evesdrop: false, detectorCtx: ctxN, entropyBits: rb("g1a"), publicSeed: 6,
     hopChannels: [{ kind: "free-space", pass, passTimeS: -30, env: { turbulenceStrength: 0.4, pointingPrecision: 0.7 }, channel: new SDC(CH) }, { kind: "fiber", km: 60 }, { kind: "fiber", km: 60 }],
-    opts: { channelMode: "event", roundPulses: 1e6, maxPulses: 1e10, source: SRC } }).run();
+    opts: { channelMode: "event", roundPulses: 1e6, maxPulses: 1e10, source: SRC, ecProtocol: "cascade-1993" } }).run(); // v6.6: özet eski Cascade ile kayıtlı
   const ds = sha({ s: r.status, c: r.code, h: r.hopChecks.map((x) => ({ n: x.n, ell: x.ell, q: x.qTest, s: x.sifted, d: x.dark })), otp: r.otpKeyBits ? r.otpKeyBits.join("") : null, acq: r.acquisitionTimeS });
   const ctxE = { isNight: true, freeSpace: true, detectorProfile: "snspd", channelEta: 1e-3 };
   const e = new Q(3).deriveSiftedKeyEvents(1 << 24, 0, false, core.mulberry32(4), ctxE, rb("g1c"), SRC);

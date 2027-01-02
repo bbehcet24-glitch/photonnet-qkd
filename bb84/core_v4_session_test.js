@@ -12,7 +12,7 @@
  *   T2 (K2) Zincirde HER atlamanın kendi kanıtı var: hopProofs uzunluğu = atlama sayısı, her ℓ ≥ mesaj biti,
  *      her atlamanın QBER'i kendi test alt kümesinden; uçtan uca anahtar açık röle yayınıyla gerçekten taşınıyor
  *   T3 (K2) Tek bir gürültülü atlama (%8 hata; %11 sınırının ALTINDA) artık kendi sonlu-anahtar hesabına giriyor:
- *      o atlamanın qTest'i ~%8 ve ℓ'si buna göre küçük; v3'te bu atlama ℓ'ye hiç girmiyordu
+ *      o atlamanın qTest'i ~%8 ve bit başına ℓ'si buna göre küçük; v3'te bu atlama ℓ'ye hiç girmiyordu
  *   T4 Tek bir atlamada dinleme (%25) → HOP_QBER, iptal mesajı DOĞRU atlama numarasını veriyor; anahtar/mesaj yok
  *   T5 Uzlaşma (Cascade) doğrulaması başarısız olursa blok atılır, oturum devam eder; 3 ardışık başarısızlıkta EC_FAIL
  *   T6 Varsayılan demo rotası (1842 km / 31 atlama): SNSPD 10/10 ve InGaAs 6/6 teslim, mesaj birebir. v5.2'den beri
@@ -75,10 +75,10 @@ function injectHop(session, hopIdx, flipProb) {
   const s = new core.SecureMessageSession({ msg: "Merhaba Dünya", totalKm: 300, nHops: 5, evesdrop: false, detectorCtx: ctx(), entropyBits: rb, publicSeed: 7 });
   injectHop(s, 3, 0.065);
   const r = s.run(); const hp = r.hopProofs || []; const h3 = hp.find((h) => h.hop === 3), others = hp.filter((h) => h.hop !== 3);
-  const ok = r.status === "DELIVERED" ? (h3 && h3.qTest > 0.04 && h3.ell < Math.min(...others.map((h) => h.ell)) && r.proof.ell === h3.ell)
+  const ok = r.status === "DELIVERED" ? (h3 && h3.qTest > 0.04 && h3.ell / h3.n < Math.min(...others.map((h) => h.ell / h.n)) && r.proof.ell === Math.min(...hp.map((h) => h.ell)))
     : (r.code === "KEY_BUDGET" && /#3/.test(r.reason));
-  chk("T3 (K2) %11'in ALTINDAKİ gürültülü tek atlama (#3, +%6,5 hata) kendi sonlu-anahtar hesabına giriyor: qTest'i yüksek, ℓ'si en küçük ve zincirin ℓ'sini o belirliyor (ya da bütçe o atlamada bitiyor)",
-    ok, r.status === "DELIVERED" ? `#3 qTest %${(h3.qTest * 100).toFixed(1)}, ℓ ${h3.ell} · diğerleri qTest maks %${(Math.max(...others.map((h) => h.qTest)) * 100).toFixed(1)}, ℓ min ${Math.min(...others.map((h) => h.ell))} · zincir ℓ ${r.proof.ell}` : `${r.code}: ${r.reason.slice(0, 90)}`);
+  chk("T3 (K2) %11'in ALTINDAKİ gürültülü tek atlama (#3, +%6,5 hata) kendi sonlu-anahtar hesabına giriyor: qTest'i yüksek, bit başına ℓ'si en küçük; zincirin ℓ'si atlamaların en küçüğü (ya da bütçe o atlamada bitiyor)",
+    ok, r.status === "DELIVERED" ? `#3 qTest %${(h3.qTest * 100).toFixed(1)}, ℓ ${h3.ell}/${h3.n} bit · diğerleri qTest maks %${(Math.max(...others.map((h) => h.qTest)) * 100).toFixed(1)}, ℓ min ${Math.min(...others.map((h) => h.ell))} · zincir ℓ ${r.proof.ell}` : `${r.code}: ${r.reason.slice(0, 90)}`);
 }
 
 // ══ T4 ══

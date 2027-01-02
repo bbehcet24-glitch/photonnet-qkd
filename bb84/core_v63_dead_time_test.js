@@ -26,11 +26,12 @@ const dig = (r) => crypto.createHash("sha256").update(JSON.stringify({ s: r.stat
 
 // ══ Z1 ══
 {
+  const C93 = { ecProtocol: "cascade-1993" }; // v6.6: özetler eski Cascade ile kayıtlı
   const cases = { event: EVENT, eventAp: { ...EVENT, afterpulseProb: 0.02 }, decoy: DECOY };
-  const got = Object.fromEntries(Object.entries(cases).map(([k, o]) => [k, dig(run("Z1" + k, o))]));
+  const got = Object.fromEntries(Object.entries(cases).map(([k, o]) => [k, dig(run("Z1" + k, { ...o, ...C93 }))]));
   if (process.env.CORE_UNDER_TEST) { console.log(JSON.stringify(got)); process.exit(0); } // referans kaydı: CORE_UNDER_TEST=<v6.2 çekirdeği>
   const REF = {"event":"87f963b73db124e7b7be35d1e82785e428305284c9ed3c1a5d35664094c52b65","eventAp":"0b32ec09ef6d57c632eefd9b0f7a05dfadcea55493aca9a215a14c66f801f596","decoy":"a8e4542882e51915ab85aa40e27ffa16bf174a8303eca22043c2db5aa3d2ad7e"};
-  const bad = Object.keys(cases).filter((k) => got[k] !== REF[k] || dig(run("Z1" + k, { ...cases[k], deadTimeS: 0 })) !== REF[k]);
+  const bad = Object.keys(cases).filter((k) => got[k] !== REF[k] || dig(run("Z1" + k, { ...cases[k], ...C93, deadTimeS: 0 })) !== REF[k]);
   chk("Z1 Ölü zaman verilmezse ya da 0 iken oturum v6.2 ile bit bit aynı (tek-foton, ard-darbeli, decoy)", bad.length === 0, bad.length ? `FARKLI: ${bad.join(", ")}` : "3/3 eşleşti, deadTimeS 0 ile de");
 }
 

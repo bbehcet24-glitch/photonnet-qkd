@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T22:33:29.890Z",
+  "generatedAt": "2027-01-02T18:01:18.988Z",
   "source": "doi:10.34810/data190",
   "checks": [
     {
@@ -55,13 +55,13 @@
       "id": "M6",
       "claim": "Post-processing on real clicks: every accepted block ends in identical keys, the true key error lies below Q + μ, and the wrong-basis run is refused",
       "verdict": "HOLDS",
-      "ev": "H, 46 dB: OK ℓ 44980; H, 49 dB: OK ℓ 25861; H, 52 dB: NO_KEY; H + V (MPC), 46 dB: NO_KEY; D (wrong basis): QBER_LIMIT"
+      "ev": "H, 46 dB: OK ℓ 56173; H, 49 dB: OK ℓ 40036; H, 52 dB: OK ℓ 10993; H + V (MPC), 46 dB: OK ℓ 14346; D (wrong basis): QBER_LIMIT"
     },
     {
       "id": "M7",
       "claim": "The leakage the core estimates before error correction matches Cascade on real errors within 5 %",
       "verdict": "HOLDS",
-      "ev": "estimate vs measured leakage -1.9 %, 0.3 %; measured f_EC 1.30, 1.33. Core v6.1 assumed f_EC 1.16 and failed this (-12.2 %, -12.1 %); v6.2 was changed because of it, so this is a regression check, not a blind test"
+      "ev": "estimate vs measured leakage -1.8 %, -0.3 %, -0.7 %, 0.7 %; measured f_EC 1.04, 1.05, 1.05, 1.05. Core v6.1 assumed f_EC 1.16 and failed this (10.0 %, 11.4 %, 9.8 %, 11.4 %); v6.2 was changed because of it, so this is a regression check, not a blind test"
     },
     {
       "id": "M8",
@@ -295,9 +295,9 @@
       "qTest": 0.04450773993808049,
       "mu": 0.026731387257109676,
       "n": 159625,
-      "leakEC": 55383,
-      "ell": 44980,
-      "fEC": 1.2982907001630275,
+      "leakEC": 44190,
+      "ell": 56173,
+      "fEC": 1.035903906256508,
       "keyOk": true,
       "reason": ""
     },
@@ -309,9 +309,9 @@
       "qTest": 0.05766529547506773,
       "mu": 0.026858205970752322,
       "n": 160132,
-      "leakEC": 67233,
-      "ell": 25861,
-      "fEC": 1.3255484078917121,
+      "leakEC": 53058,
+      "ell": 40036,
+      "fEC": 1.0460777806422212,
       "keyOk": true,
       "reason": ""
     },
@@ -319,25 +319,29 @@
       "label": "H, 52 dB",
       "N": 187830,
       "trueKeyError": 0.0817720946323549,
-      "code": "NO_KEY",
+      "code": "OK",
       "qTest": 0.08123234369170088,
+      "mu": 0.027692494179928893,
       "n": 150308,
-      "ell": 0,
-      "fEC": null,
-      "keyOk": null,
-      "reason": "ön kestirim ℓ=0 (n=150308, k=37522, QBER_test %8.12)"
+      "leakEC": 64547,
+      "ell": 10993,
+      "fEC": 1.051516259761701,
+      "keyOk": true,
+      "reason": ""
     },
     {
       "label": "H + V (MPC), 46 dB",
       "N": 200000,
       "trueKeyError": 0.07922091722245489,
-      "code": "NO_KEY",
+      "code": "OK",
       "qTest": 0.08006597196191619,
+      "mu": 0.026820636898300162,
       "n": 159983,
-      "ell": 0,
-      "fEC": null,
-      "keyOk": null,
-      "reason": "ön kestirim ℓ=0 (n=159983, k=40017, QBER_test %8.01)"
+      "leakEC": 67057,
+      "ell": 14346,
+      "fEC": 1.0493773690739847,
+      "keyOk": true,
+      "reason": ""
     },
     {
       "label": "D (wrong basis)",

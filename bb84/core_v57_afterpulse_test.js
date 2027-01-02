@@ -45,7 +45,7 @@ const sessDigest = (r) => sha({ s: r.status, c: r.code, hop: r.hopChecks.map((x)
 {
   const e1 = new Q(31).deriveSiftedKeyEvents(1 << 22, 80, false, core.mulberry32(9), ctx("snspd", { timingErrorProb: 0.01 }), rbFor("r1"), SRC);
   const s2 = new S({ msg: "Merhaba Dünya", totalKm: 50, nHops: 1, evesdrop: false, detectorCtx: ctx("snspd"), entropyBits: rbFor("r2"), publicSeed: 8,
-    opts: { channelMode: "event", roundPulses: 2 ** 16, maxPulses: 2 ** 26, source: SRC, timingErrorProb: 0.005 } }).run();
+    opts: { channelMode: "event", roundPulses: 2 ** 16, maxPulses: 2 ** 26, source: SRC, timingErrorProb: 0.005, ecProtocol: "cascade-1993" } }).run(); // v6.6: özet eski Cascade ile kayıtlı
   const e3 = new Q(77).deriveSiftedKeyEvents(1 << 22, 120, false, core.mulberry32(5), ctx("snspd", { timingErrorProb: 0.01, afterpulseProb: 0.02 }), rbFor("e1"));
   const got = { R1: evDigest(e1), R2: sessDigest(s2), R3: evDigest(e3) };
   const want = { R1: "8edeb28db3d39de1883b9d4c4e8370f7cb56918242f0d5275d3630bc20329026", R2: "b6cf20b02f0dfff38d71cbad2478cbb198e577c62a8c8ac329132f1002ccc3c6",

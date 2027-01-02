@@ -43,7 +43,7 @@ const BOARON_SRC = (mu1, mu2) => ({ kind: "decoy", mu: [mu1, mu2, 0], p: [0.5, 0
   const e1 = new Q(77).deriveSiftedKeyEvents(1 << 22, 120, false, core.mulberry32(5), ctx("snspd", { timingErrorProb: 0.01, afterpulseProb: 0.02 }), rbFor("e1"));
   const dE = sha({ a: e1.siftedKeyBits.join(""), b: e1.bobKeyBits.join(""), ev: e1.events, d: e1.darkClickCount, ap: e1.afterpulseClickCount });
   const r = new S({ msg: "Merhaba Dünya", totalKm: 200, nHops: 1, evesdrop: false, detectorCtx: ctx("snspd"), entropyBits: rbFor("e2"), publicSeed: 19,
-    hopChannels: [{ kind: "fiber", km: 200, lossDb: 34 }], opts: { channelMode: "event", roundPulses: 2 ** 24, maxPulses: 2 ** 32, misalignmentED: 0.005 } }).run();
+    hopChannels: [{ kind: "fiber", km: 200, lossDb: 34 }], opts: { channelMode: "event", roundPulses: 2 ** 24, maxPulses: 2 ** 32, misalignmentED: 0.005, ecProtocol: "cascade-1993" } }).run(); // v6.6: özet eski Cascade ile kayıtlı
   const dS = sha({ s: r.status, c: r.code, hop: r.hopChecks.map((x) => ({ sifted: x.sifted, tested: x.tested, n: x.n, ell: x.ell, q: x.qTest })), otp: r.otpKeyBits ? r.otpKeyBits.join("") : null });
   const ok = dE === "e24e90d20be031cf7e146763c1f4bfc5df179a7c9cbae67fdd95911510b98a14" && dS === "2ecea7ceb53303f13fc9c8b81655e57ff2d460177ca9cbfa4cf35376478d327c";
   chk("D1 Kaynak verilmezse v5.5 olay modu bit bit aynı (olay örneklemesi + 200 km olay oturumu özeti)", ok, `olay ${dE.slice(0, 12)}…, oturum ${dS.slice(0, 12)}… (${r.status})`);

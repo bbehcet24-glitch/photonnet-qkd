@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-28T22:33:38.795Z",
-  "coreVersion": "v6.4",
-  "coreSha256": "02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd",
+  "generatedAt": "2027-01-02T18:01:21.827Z",
+  "coreVersion": "v6.6",
+  "coreSha256": "4d5cf203450085538efd21ba6f55796ffdb454ef8c5e2ae270fc2b892e466e40",
   "checks": [
     {
       "name": "K1 Dört kaynak hatasız koştu ve bütünlük denetimleri geçti",
@@ -21,7 +21,7 @@
   ],
   "passed": 3,
   "total": 3,
-  "held": 9,
+  "held": 10,
   "claims": [
     {
       "id": "M1",
@@ -67,7 +67,7 @@
       "id": "M6",
       "claim": "Post-processing on real clicks: every accepted block ends in identical keys, the true key error lies below Q + μ, and the wrong-basis run is refused",
       "verdict": "HOLDS",
-      "ev": "H, 46 dB: OK ℓ 44980; H, 49 dB: OK ℓ 25861; H, 52 dB: NO_KEY; H + V (MPC), 46 dB: NO_KEY; D (wrong basis): QBER_LIMIT",
+      "ev": "H, 46 dB: OK ℓ 56173; H, 49 dB: OK ℓ 40036; H, 52 dB: OK ℓ 10993; H + V (MPC), 46 dB: OK ℓ 14346; D (wrong basis): QBER_LIMIT",
       "kind": "function",
       "dataset": "CORA data190"
     },
@@ -75,7 +75,7 @@
       "id": "M7",
       "claim": "The leakage the core estimates before error correction matches Cascade on real errors within 5 %",
       "verdict": "HOLDS",
-      "ev": "estimate vs measured leakage -1.9 %, 0.3 %; measured f_EC 1.30, 1.33. Core v6.1 assumed f_EC 1.16 and failed this (-12.2 %, -12.1 %); v6.2 was changed because of it, so this is a regression check, not a blind test",
+      "ev": "estimate vs measured leakage -1.8 %, -0.3 %, -0.7 %, 0.7 %; measured f_EC 1.04, 1.05, 1.05, 1.05. Core v6.1 assumed f_EC 1.16 and failed this (10.0 %, 11.4 %, 9.8 %, 11.4 %); v6.2 was changed because of it, so this is a regression check, not a blind test",
       "kind": "regression",
       "dataset": "CORA data190"
     },
@@ -107,15 +107,15 @@
       "id": "B3",
       "claim": "Secret key rate predicted without calibration (core default e_d = 1.5 %) within 50 %",
       "verdict": "FAILS",
-      "ev": "LIS 16.68 dB −35.2 %, GEN 101 km +102.2 %, GEN 151.5 km +41.3 %",
+      "ev": "LIS 16.68 dB −31.9 %, GEN 101 km +102.2 %, GEN 151.5 km +41.3 %",
       "kind": "blind",
       "dataset": "Lisbon + Geneva 5 GHz"
     },
     {
       "id": "B4",
       "claim": "Core Cascade leaks no more than the experiment's Cascade + 5 %",
-      "verdict": "FAILS",
-      "ev": "1.33 dB 1.22 vs 1.12, 4.76 dB 1.21 vs 1.11, 10.21 dB 1.21 vs 1.12, 16.68 dB 1.20 vs 1.12, 24.82 dB 1.21 vs 1.14",
+      "verdict": "HOLDS",
+      "ev": "1.33 dB 1.02 vs 1.12, 4.76 dB 1.02 vs 1.11, 10.21 dB 1.02 vs 1.12, 16.68 dB 1.02 vs 1.12, 24.82 dB 1.03 vs 1.14",
       "kind": "component",
       "dataset": "Lisbon"
     },

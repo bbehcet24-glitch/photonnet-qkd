@@ -50,7 +50,7 @@ const pct = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(100 * x).toFixed(1)} %`;
     const r = bridge.runPostProcessing(hal);
     return { name, code: r.code, d: P.expectedLeakEC(r.n, r.qTest) / r.leakEC - 1, old: P.expectedLeakEC(r.n, r.qTest, 1.16) / r.leakEC - 1 };
   });
-  chk("L2 Gerçek dedektör sayımlarında tahmin ölçülen sızıntıya ±%5 içinde, eski sabit 1,16 değil", rows.every((r) => r.code === "OK" && Math.abs(r.d) <= 0.05 && r.old < -0.05),
+  chk("L2 Gerçek dedektör sayımlarında tahmin ölçülen sızıntıya ±%5 içinde, eski sabit 1,16 değil", rows.every((r) => r.code === "OK" && Math.abs(r.d) <= 0.05 && Math.abs(r.old) > 0.05),
     rows.map((r) => `${r.name}: ${pct(r.d)} (1,16 ile ${pct(r.old)})`).join("; "));
 }
 

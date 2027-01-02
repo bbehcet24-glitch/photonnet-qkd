@@ -49,21 +49,22 @@ const z2 = (k1, n1, k2, n2) => { const p = (k1 + k2) / (n1 + n2); const se = Mat
     hops: (r.hopChecks || []).map((h) => ({ sifted: h.sifted, tested: h.tested, lost: h.lost, dark: h.dark, q: h.qTest ?? h.qber ?? null, n: h.n ?? null, ell: h.ell ?? null })),
     otp: r.otpKeyBits ? r.otpKeyBits.join("") : null })).digest("hex");
   // v6.2: sızıntı tahmini değişti; bu iki oturumda ön tahmin kararını etkiliyor. Eski sabit açıkça verilince v5.4 özeti aynen çıkmalı.
-  const F116 = { fEC: 1.16 };
+  // v6.6: özetler v6.5'e kadarki Cascade ile kaydedildi; o algoritma açıkça seçilir, özetler değişmedi.
+  const C93 = { ecProtocol: "cascade-1993" }, F116 = { fEC: 1.16, ...C93 };
   const scen = {
-    s120x2: () => new S({ msg: "Merhaba Dünya", totalKm: 120, nHops: 2, evesdrop: false, detectorCtx: ctx("snspd"), entropyBits: rbFor("b1"), publicSeed: 7 }).run(),
-    s60eve: () => new S({ msg: "Merhaba Dünya", totalKm: 60, nHops: 1, evesdrop: true, detectorCtx: ctx("snspd"), entropyBits: rbFor("b2"), publicSeed: 3 }).run(),
+    s120x2: () => new S({ msg: "Merhaba Dünya", totalKm: 120, nHops: 2, evesdrop: false, detectorCtx: ctx("snspd"), entropyBits: rbFor("b1"), publicSeed: 7, opts: C93 }).run(),
+    s60eve: () => new S({ msg: "Merhaba Dünya", totalKm: 60, nHops: 1, evesdrop: true, detectorCtx: ctx("snspd"), entropyBits: rbFor("b2"), publicSeed: 3, opts: C93 }).run(),
     s1842: () => new S({ msg: "Merhaba Dünya", totalKm: 1842, nHops: 31, evesdrop: false, detectorCtx: ctx("snspd"), entropyBits: rbFor("b3"), publicSeed: 3, opts: F116 }).run(),
-    s100ingaas: () => new S({ msg: "Merhaba Dünya", totalKm: 100, nHops: 2, evesdrop: false, detectorCtx: ctx("ingaas"), entropyBits: rbFor("b4"), publicSeed: 11 }).run(),
-    s147budget: () => new S({ msg: "Merhaba Dünya", totalKm: 147, nHops: 1, evesdrop: false, detectorCtx: ctx("snspd"), entropyBits: rbFor("b5"), publicSeed: 5 }).run(),
-    sIdeal: () => new S({ msg: "Merhaba Dünya", totalKm: 50, nHops: 1, evesdrop: false, entropyBits: rbFor("b6"), publicSeed: 9 }).run(),
+    s100ingaas: () => new S({ msg: "Merhaba Dünya", totalKm: 100, nHops: 2, evesdrop: false, detectorCtx: ctx("ingaas"), entropyBits: rbFor("b4"), publicSeed: 11, opts: C93 }).run(),
+    s147budget: () => new S({ msg: "Merhaba Dünya", totalKm: 147, nHops: 1, evesdrop: false, detectorCtx: ctx("snspd"), entropyBits: rbFor("b5"), publicSeed: 5, opts: C93 }).run(),
+    sIdeal: () => new S({ msg: "Merhaba Dünya", totalKm: 50, nHops: 1, evesdrop: false, entropyBits: rbFor("b6"), publicSeed: 9, opts: C93 }).run(),
     sHybrid: () => new S({ msg: "Merhaba Dünya", totalKm: 120, nHops: 2, evesdrop: false, detectorCtx: ctx("snspd"), entropyBits: rbFor("b7"), publicSeed: 13,
       hopChannels: [{ kind: "free-space", pass: new core.LeoPassGeometry(), passTimeS: 0, env: { turbulenceStrength: 0.3, pointingPrecision: 0.7 } }, { kind: "fiber", km: 60 }], opts: { maxPulses: 16777216, ...F116 } }).run(),
     sDerive: () => { const r = new Q(42).deriveSiftedKey(rbFor("b8")(65536), 80, false, core.mulberry32(99), ctx("snspd"));
       return { status: "derive", hopChecks: [{ sifted: r.siftedKeyBits.length, lost: r.lostCount, dark: r.darkClickCount, qber: r.qber }], otpKeyBits: r.bobKeyBits }; },
   };
   const bad = Object.entries(scen).filter(([k, f]) => dig(f()) !== V54[k]).map(([k]) => k);
-  chk("V1 v5.5 seçenekleri verilmezse oturum v5.4 ile bit bit aynı (8 tohumlanmış senaryonun özeti v5.4 çekirdeğindekiyle eşleşiyor; s1842 ve sHybrid v5.4'ün f_EC = 1,16 tahminiyle)",
+  chk("V1 v5.5 seçenekleri verilmezse oturum v5.4 ile bit bit aynı (8 tohumlanmış senaryonun özeti v5.4 çekirdeğindekiyle eşleşiyor; s1842 ve sHybrid v5.4'ün f_EC = 1,16 tahminiyle, hepsi 1993 Cascade'iyle)",
     bad.length === 0, bad.length ? `FARKLI: ${bad.join(", ")}` : `8/8 eşleşti: ${Object.keys(V54).join(", ")}`);
 }
 
