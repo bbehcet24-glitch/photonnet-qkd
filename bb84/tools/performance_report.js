@@ -47,7 +47,7 @@ ${T(["", "Problem", "Before", "Now", "What changed"], [
     ["5", "\`/status\` counted the whole pool on every call", "100,000 keys: p50 11.7 ms", `p50 ${ms(n100.status.p50)} ms`, "Counters kept up to date"],
     ["6", "The event sampler ran out of memory on a request that was too large", "8 of 16 cases crashed or failed after filling the memory", `${bad.length} of ${A.big.length}`, "Refused before any array is built (core v6.5)"],
   ])}
-The journal is written with \`fdatasync\` before each answer, so the latency below includes the disk. Requests that wait at the same time share one write. Keys that arrive through \`--keystore-inbox\` are still held in memory only and are lost at a restart; they are not issued twice as long as \`--retired-state\` is used.
+The journal is written with \`fdatasync\` before each answer, so the latency below includes the disk. Requests that wait at the same time share one write. Keys that arrive through \`--keystore-inbox\` are still held in memory only, so unused ones are lost at a restart unless the producer drops the file again; a second journal next to the inbox keeps used ones from being issued twice.
 
 ## 1. ETSI GS QKD 014 interface
 

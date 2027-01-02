@@ -15,6 +15,11 @@
  *   G8 100 000 anahtarda ömür açıkken enc ve durum sayaçları havuz boyundan bağımsız.
  *   G9 Yeni adlı dışa aktarım (arayüzün gerçek davranışı: yeni dosya adı, eski anahtarlar da içinde): verilmiş anahtar yeniden verilmez;
  *      eski adlı günlük (<keystore>.issued) sessizce yok sayılmaz.
+ *   G10 Gelen kutusu, ek bayrak yok, producedAtMs'li ve producedAtMs'siz: SIGKILL sonrası aynı dosya yeniden bırakılınca verilmiş anahtar
+ *       alınmaz, yarı-açık slave'e bir kez verilir, kalanlar kullanılabilir; aynı kutuda ikinci KME başlamaz; günlükte anahtar yok.
+ *   G11 Gelen kutusu günlüğü sınırlıdır (--retired-max): parça atıldıktan, hatta parça değiştirmenin ortasında çökmeden sonra da verilmiş
+ *       anahtar alınmaz; daha yeni dosya alınır, producedAtMs'siz atılmışsa producedAtMs'siz dosya alınmaz.
+ *   G12 Parça değiştirirken yük altında 5 kez SIGKILL, her seferinde aynı dosya yeniden bırakılır: hiçbir anahtar iki kez verilmez.
  * Kendi PKI'sını kurar. Port 9471–9479.
  */
 const fs = require("fs"), os = require("os"), path = require("path"), vm = require("vm"), https = require("https"), tls = require("tls"), crypto = require("crypto");
@@ -68,6 +73,48 @@ const ids = (r) => ((r.json && r.json.keys) || []).map((k) => k.key_ID), ref = (
     fs.writeFileSync(`${f2}.issued`, ""); const legacy = await kme(9478, [`--keystore=${f2}`]);
     chk("G9 Yeni adlı ve eski anahtarları da içeren dışa aktarım: yalnız yeni anahtarlar veriliyor; eski adlı günlük varken sunucu başlamıyor",
       a.length === 20 && b.length === 5 && reused === 0 && !legacy.up && /eski adlı/.test(legacy.log), `ilk dosya ${a.length}, ikinci dosya ${b.length}, iki kez verilen ${reused}; eski adlı günlük: ${legacy.up ? "başladı" : "ret"}`);
+  }
+
+  // ══ G10–G12 ══ gelen kutusu
+  const drop = async (inbox, obj) => { const f = path.join(inbox, `${crypto.randomUUID()}.json`); fs.writeFileSync(f + ".tmp", JSON.stringify(obj), { mode: 0o600 }); fs.renameSync(f + ".tmp", f); for (let i = 0; i < 400 && fs.existsSync(f); i++) await sleep(25); };
+  const mkInbox = (n) => { const d = path.join(TMP, n); fs.mkdirSync(d); return d; }, journals = (inbox) => [`${inbox}.kme-issued.journal`, `${inbox}.kme-issued.journal.1`];
+  /** Stoku bitene kadar çeker (enc + dec); alınan anahtar baytlarını döner. */
+  const drainAll = async (port, number = 1) => { const got = [], ag = new https.Agent({ keepAlive: true }), ag2 = new https.Agent({ keepAlive: true }); for (;;) { const r = await call(port, M, "POST", ENC, { number }, ag); if (r.status !== 200) break; got.push(...r.json.keys.map((x) => x.key)); await call(port, S, "POST", DEC, ref(ids(r)), ag2); } ag.destroy(); ag2.destroy(); return got; };
+  {
+    const res = [];
+    for (const [n, x] of [["damgasız", {}], ["damgalı", { producedAtMs: Date.now() - 1000 }]]) {
+      const inbox = mkInbox(`g10-${res.length}`), obj = mk(20, x); let k = await kme(9477, [`--keystore-inbox=${inbox}`]); await drop(inbox, obj);
+      const done = await call(9477, M, "POST", ENC, { number: 6 }); await call(9477, S, "POST", DEC, ref(ids(done))); const half = await call(9477, M, "POST", ENC, { number: 4 });
+      const two = await kme(9478, [`--keystore-inbox=${inbox}`]); await k.stop("SIGKILL");
+      k = await kme(9477, [`--keystore-inbox=${inbox}`]); await drop(inbox, obj);
+      const d1 = await call(9477, S, "POST", DEC, ref(ids(half))); await drop(inbox, obj); const d2 = await call(9477, S, "POST", DEC, ref(ids(half)));
+      const rest = await drainAll(9477); await k.stop(); const used = new Set([...done.json.keys, ...half.json.keys].map((q) => q.key)), log = fs.readFileSync(journals(inbox)[0], "utf8");
+      res.push({ n, rest: rest.length, reused: rest.filter((q) => used.has(q)).length, half: JSON.stringify(d1.json.keys) === JSON.stringify(half.json.keys), again: d2.status, two: two.up, secret: obj.routes[ROUTE].some((q) => log.includes(q.key)) });
+    }
+    chk("G10 Gelen kutusu: aynı dosya yeniden başlatmadan sonra tekrar bırakılınca verilmiş anahtar alınmıyor, yarı-açık slave'e bir kez veriliyor, kalan 10 kullanılabiliyor; ikinci KME başlamıyor",
+      res.length === 2 && res.every((r) => r.rest === 10 && r.reused === 0 && r.half && r.again === 400 && !r.two && !r.secret), JSON.stringify(res));
+  }
+  {
+    const inbox = mkInbox("g11"), [J, J1] = journals(inbox), args = [`--keystore-inbox=${inbox}`, "--retired-max=100"], t0 = Date.now() - 60000, files = Array.from({ length: 9 }, (_, i) => mk(60, { producedAtMs: t0 + i * 1000 })), used = new Set(); let size = 0;
+    let k = await kme(9477, args); for (const f of files) { await drop(inbox, f); for (const q of await drainAll(9477, 20)) used.add(q); size = Math.max(size, fs.statSync(J).size + (fs.existsSync(J1) ? fs.statSync(J1).size : 0)); } await k.stop("SIGKILL");
+    const redrop = async () => { k = await kme(9477, args); for (const f of files) await drop(inbox, f); const got = await drainAll(9477); return got.length; };
+    const again = await redrop(), fresh = mk(5, { producedAtMs: Date.now() }); await drop(inbox, fresh); const fr = (await drainAll(9477)).length; await k.stop("SIGKILL");
+    // parça değiştirmenin ortasında çökme: taban işlendi, etkin parça taşındı, yenisi açılmadı
+    const rows = (f) => fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)), F = rows(J1).filter((r) => r[0] === "F").pop(), ms = Math.max(F[1], ...rows(J1).filter((r) => r[0] === "M").map((r) => r[5]));
+    fs.appendFileSync(J, JSON.stringify(["F", ms, false]) + "\n"); fs.renameSync(J, J1); const torn = await redrop(); await k.stop();
+    const old = mkInbox("g11b"), a2 = [`--keystore-inbox=${old}`, "--retired-max=100"], bare = Array.from({ length: 4 }, () => mk(110)); k = await kme(9477, a2); for (const f of bare) { await drop(old, f); await drainAll(9477, 22); if (f !== bare[3]) { await k.stop("SIGKILL"); k = await kme(9477, a2); } } await k.stop("SIGKILL");
+    k = await kme(9477, a2); for (const f of bare) await drop(old, f); const bareAgain = (await drainAll(9477)).length; await k.stop();
+    chk("G11 Gelen kutusu günlüğü --retired-max 100 ile iki parçada sınırlı; 540 teslimden sonra dosyaların hepsi yeniden bırakılınca (parça değiştirmenin ortasında çökmede de) hiçbiri alınmıyor, yeni dosya alınıyor; producedAtMs'siz kayıtta da aynı",
+      used.size === 540 && size < 60000 && again === 0 && fr === 5 && torn === 0 && bareAgain === 0, `teslim ${used.size}, en büyük günlük ${size} B; yeniden alınan ${again}, yeni dosyadan ${fr}, yarım parça değiştirmeden sonra ${torn}, producedAtMs'siz ${bareAgain}`);
+  }
+  {
+    const inbox = mkInbox("g12"), args = [`--keystore-inbox=${inbox}`, "--retired-max=500"], file = mk(40000), seen = new Set(); file.routes[ROUTE].forEach((q, i) => { q.producedAtMs = Date.now() - 60000 + i; }); let dup = 0, rotated = 0, rounds = 0;
+    for (let r = 0; r < 5; r++) {
+      const k = await kme(9477, args); await drop(inbox, file); let stop = false, got = 0; const ag = new https.Agent({ keepAlive: true, maxSockets: 12 });
+      const w = Array.from({ length: 12 }, async () => { while (!stop) { const x = await call(9477, M, "POST", ENC, { number: 4 }, ag); if (x.status !== 200) break; for (const q of x.json.keys) { got++; if (seen.has(q.key)) dup++; seen.add(q.key); } } });
+      await sleep(250 + Math.random() * 150); await k.stop("SIGKILL"); stop = true; await Promise.all(w); ag.destroy(); if (got) rounds++; if (fs.existsSync(journals(inbox)[1])) rotated++;
+    }
+    chk("G12 Parça değiştirirken yük altında SIGKILL, aynı dosya her seferinde yeniden bırakılıyor: hiçbir anahtar iki kez verilmiyor", dup === 0 && rounds === 5 && rotated === 5 && seen.size > 5000, `${rounds} turda ${seen.size} anahtar, tekrar ${dup}; parça değiştirilen tur ${rotated}`);
   }
 
   // ══ G2 ══

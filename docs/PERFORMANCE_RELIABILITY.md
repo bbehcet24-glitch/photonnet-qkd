@@ -17,7 +17,7 @@ The first run (commit `24d760e`) found six problems. All six are fixed; "now" co
 | 5 | `/status` counted the whole pool on every call | 100,000 keys: p50 11.7 ms | p50 0.56 ms | Counters kept up to date |
 | 6 | The event sampler ran out of memory on a request that was too large | 8 of 16 cases crashed or failed after filling the memory | 0 of 16 | Refused before any array is built (core v6.5) |
 
-The journal is written with `fdatasync` before each answer, so the latency below includes the disk. Requests that wait at the same time share one write. Keys that arrive through `--keystore-inbox` are still held in memory only and are lost at a restart; they are not issued twice as long as `--retired-state` is used.
+The journal is written with `fdatasync` before each answer, so the latency below includes the disk. Requests that wait at the same time share one write. Keys that arrive through `--keystore-inbox` are still held in memory only, so unused ones are lost at a restart unless the producer drops the file again; a second journal next to the inbox keeps used ones from being issued twice.
 
 ## 1. ETSI GS QKD 014 interface
 

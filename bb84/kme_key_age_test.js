@@ -140,7 +140,7 @@ async function main() {
         `başta ${s0.n} (enc → ${e0.status}); bırakılan 4 → ${s1.n}, enc → ${e1.status}, dec → ${d1.status}; ömrü dolmuş 2 → kalan ${s2.n}, silinen ${s2.x.expired_aged_count}; ` +
         `3 s sonra ${s3.n}, enc → ${e3.status}, silinen toplam ${s3.x.expired_aged_count}, key_max_age_s ${s3.x.key_max_age_s}`);
     }
-  } finally { srv.kill("SIGTERM"); try { fs.rmSync(inbox, { recursive: true, force: true }); } catch (_) { /* yok */ } }
+  } finally { srv.kill("SIGTERM"); for (const x of ["", ".kme-issued.journal", ".kme-issued.journal.1", ".kme-issued.journal.lock"]) fs.rmSync(inbox + x, { recursive: true, force: true }); }
 
   // ══ A4 ══
   const bad = spawnSync(process.execPath, [SRC, "--seed-demo", `--port=${PORT}`, "--key-max-age-s=0"], { encoding: "utf8", timeout: 10000 });
