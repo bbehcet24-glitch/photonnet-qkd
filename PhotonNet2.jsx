@@ -92,7 +92,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v6.6";
+const PHOTONNET_CORE_VERSION = "v6.7";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -2041,6 +2041,7 @@ class SecureMessageSession {
     theoreticalQberLimit: 0.11, epsPE: 1e-10, epsCor: 1e-15, epsPA: 1e-10,
     fEC: null, // v6.2: null = QKDSecurityProof.EC_LEAK_CURVE (ölçülmüş Cascade sızıntısı); sayı verilirse sabit f_EC · n · h₂(Q)
     ecProtocol: "cascade", // v6.6: "cascade-1993" = v6.5'e kadarki Cascade ve onun sızıntı eğrisi
+    ecAccounting: "two-way", // v6.7: Cascade'in iki yönlü iletişiminin ℓ'ye nasıl girdiği; bkz. SecureMessageSession.EC_ACCOUNTING
     pulseRateHz: SAT_PULSE_RATE_HZ, warnAlpha: 1e-3, epsSplitAcrossHops: true, maxPeEvaluations: 16,
     authPreSharedBits: 61 + 122 * 4, // v5.3: atlama başına önceden paylaşılmış kimlik doğrulama sırrı (r + 4 maske çifti)
     // v5.5 (isteğe bağlı; null/0 → v5.4 davranışı): kanal modu, fiber zayıflaması ve gürültü terimleri
@@ -2109,6 +2110,9 @@ class SecureMessageSession {
     }
     QuantumKeyDistribution.noiseTerms(this.noise); // aralık denetimi (fail-closed)
     this.source = SecureMessageSession._validateSource(this.o.source, this.o.channelMode);
+    if (!Object.prototype.hasOwnProperty.call(SecureMessageSession.EC_ACCOUNTING, this.o.ecAccounting)) // v6.7 (fail-closed)
+      throw new RangeError(`SecureMessageSession: opts.ecAccounting ${Object.keys(SecureMessageSession.EC_ACCOUNTING).join(" | ")} olmalı (alınan: ${this.o.ecAccounting})`);
+    this.ecAcc = SecureMessageSession.EC_ACCOUNTING[this.o.ecAccounting];
     if (this.source) for (const k of ["epsPE", "epsPA", "epsCor"]) { // v5.6: ε ∈ (0, 1) — sınırlar 0 ya da ≥ 1'de tanımsız
       const v = _requireFiniteNumber("SecureMessageSession", `opts.${k}`, this.o[k], 0, 1);
       if (!(v > 0 && v < 1)) throw new RangeError(`SecureMessageSession: opts.${k} (0, 1) aralığında olmalı (alınan: ${v})`);
@@ -2176,6 +2180,28 @@ class SecureMessageSession {
     this.lastCheck = null; this.done = null; this.ecDiscards = 0;
   }
   /** v5.6: kaynak seçeneğinin doğrulaması (fail-closed). null → ideal tek-foton kaynağı. */
+  /**
+   * ÇEKİRDEK v6.7 — Cascade iki yönlüdür: Alice'in açıkladığı her pariteye Bob kendi paritesiyle yanıt verir. v6.6'ya kadar ℓ
+   * yalnız Alice'in paritelerini sayıyordu. Tupkary ve Lütkenhaus (arXiv:2307.00576) bunun kanıtta eksik olduğunu gösterir:
+   * Bob'un yanıtları, Alice'in paritelerinden ve hata konumlarından (W = Z_A ⊕ Z_B) hesaplanabilir, yani onları bilmek en çok
+   * W'yi bilmek kadar bilgi verir. Üç muhasebe:
+   *   "two-way" (varsayılan) — makalenin Denklem (4)'ü: ℓ, W açıklanmış sayılarak hesaplanır; sızıntı Alice'in pariteleri.
+   *     Tek-foton (kübit) bitleri için W bedavadır: her konumun W'si Z⊗Z'nin, faz hatası X⊗X'in ölçümüdür, ikisi değişir
+   *     (commute); Z⊗Z'yi ölçmek faz hatalarının dağılımını değiştirmez, belirsizlik bağıntısı H_min(Z_A|E W) için de aynı
+   *     n(1 − h(φ)) sınırını verir (core_v67_two_way_test.js bunu 2 kübitlik durumlarda sayısal olarak sınar). Boş darbe (vacuum)
+   *     bitlerinde Eve Bob'un bitini bilir; W ile Alice'inkini de öğrenir: decoy ℓ'sindeki s_Z,0 terimi SIFIR sayılır
+   *     (makale Bölüm V, "Effect of zero-photon contribution").
+   *   "both-directions" — makalenin Denklem (3)'ü: Bob'un yanıtları da sızıntıya eklenir (parite başına 2 bit), s_Z,0 kalır.
+   *     Kanıt tekniğinden bağımsız geçerlidir; daha kısa anahtar verir.
+   *   "one-way" — v6.6'ya kadarki muhasebe (yalnız Alice, s_Z,0 dahil). Yalnız tek yönlü hata düzeltmede (ör. LDPC sendromu)
+   *     geçerlidir; Cascade ile GEÇERSİZDİR. Eski kayıtlı özetleri yeniden üretmek için tutulur.
+   */
+  static EC_ACCOUNTING = Object.freeze({
+    "two-way": Object.freeze({ leakPerParity: 1, vacuum: false }),
+    "both-directions": Object.freeze({ leakPerParity: 2, vacuum: true }),
+    "one-way": Object.freeze({ leakPerParity: 1, vacuum: true }),
+  });
+
   static _validateSource(src, mode) {
     if (src == null) return null;
     const bad = (why) => { throw new RangeError(`SecureMessageSession: opts.source ${why}`); };
@@ -2463,7 +2489,7 @@ class SecureMessageSession {
     // Eve'dedir. Toplamları ℓ'den düşülür; blok atılınca (yakınsamama) sıfırlanır. Uzlaşmış önek (h.corrB) yeniden uzlaştırılmaz:
     // Cascade yalnız yeni bitlerde koşar. QBER testi Bob'un HAM bitleriyle (h.B) yapılır, düzeltilmişlerle değil.
     const priorLeak = h.priorLeak;
-    const pre = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, realLeakEC: priorLeak + QKDSecurityProof.expectedLeakEC(n - h.corrB.length, q, o.fEC, o.ecProtocol) });
+    const pre = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, realLeakEC: priorLeak + this.ecAcc.leakPerParity * QKDSecurityProof.expectedLeakEC(n - h.corrB.length, q, o.fEC, o.ecProtocol) });
     // v5.2: değerlendirme sayısı (ε_PE birleşim sınırı) ve İLK değerlendirmenin QBER'i. Kabul edilen değerlendirmenin
     // QBER'i erken durdurma yüzünden aşağı yanlıdır (yüksek ölçülen atlama yeniden test edilir); ilk değerlendirme yansızdır.
     h.evals = (h.evals || 0) + 1;
@@ -2498,7 +2524,7 @@ class SecureMessageSession {
       h.lastCheck = { ...h.lastCheck, ecDiscarded: h.ecFailures };
       return null;
     }
-    const leakEC = priorLeak + casc.leakedBits; // v6.1
+    const leakEC = priorLeak + this.ecAcc.leakPerParity * casc.leakedBits; // v6.1; v6.7: "both-directions" Bob'un yanıtlarını da sayar
     const proof = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, fEC: o.fEC, realLeakEC: leakEC });
     h.lastCheck = { ...h.lastCheck, ell: proof.ell, leakEC, priorLeak };
     this.lastCheck = chain ? { hop: h.hop, ...h.lastCheck } : h.lastCheck;
@@ -2537,7 +2563,7 @@ class SecureMessageSession {
     const epsSec = (he.epsPE + he.epsPA) / o.maxPeEvaluations;
     const db = QKDSecurityProof.decoyBounds({ mu: src.mu, p: src.p, nZ, nX: h.xN.slice(), mX: h.xE.slice(), epsSec });
     const priorLeak = h.priorLeak; // v6.1: tutulan bitlerin önceki turlarda açıklanan pariteleri (bkz. _evaluateHop)
-    const pre = QKDSecurityProof.decoyKeyLength(db, priorLeak + QKDSecurityProof.expectedLeakEC(N - h.corrB.length, q, o.fEC, o.ecProtocol), epsSec, he.epsCor);
+    const pre = QKDSecurityProof.decoyKeyLength(db, priorLeak + this.ecAcc.leakPerParity * QKDSecurityProof.expectedLeakEC(N - h.corrB.length, q, o.fEC, o.ecProtocol), epsSec, he.epsCor, { vacuum: this.ecAcc.vacuum });
     const decoy = { nZ, nX: h.xN.slice(), mX: h.xE.slice(), sZ0: db.sZ0, sZ1: db.sZ1, sX1: db.sX1, vX1: db.vX1, eX1: db.eX1, gamma: db.gamma, phiZ: db.phiZ, epsSec };
     h.lastCheck = { n: N, k, qTest: q, mu: db.gamma, qPhUpper: db.phiZ, ellEstimate: pre.ell, evals: h.evals, firstQ: h.first.qTest, firstK: h.first.k,
       decoy, ...this._warnBand(h, k, q) };
@@ -2567,8 +2593,8 @@ class SecureMessageSession {
       h.lastCheck = { ...h.lastCheck, ecDiscarded: h.ecFailures };
       return null;
     }
-    const leakEC = priorLeak + casc.leakedBits; // v6.1
-    const proof = QKDSecurityProof.decoyKeyLength(db, leakEC, epsSec, he.epsCor);
+    const leakEC = priorLeak + this.ecAcc.leakPerParity * casc.leakedBits; // v6.1, v6.7
+    const proof = QKDSecurityProof.decoyKeyLength(db, leakEC, epsSec, he.epsCor, { vacuum: this.ecAcc.vacuum });
     h.lastCheck = { ...h.lastCheck, ell: proof.ell, leakEC, priorLeak };
     this.lastCheck = chain ? { hop: h.hop, ...h.lastCheck } : h.lastCheck;
     if (proof.ell < this.needBits) { if (h.evals >= o.maxPeEvaluations) return budgetOut(); h.priorLeak = leakEC; h.corrB = casc.correctedBobBits; h.target = Math.max(h.target * 2, N + 1); return null; }
@@ -2624,7 +2650,7 @@ class SecureMessageSession {
       spareKeyBits: aliceKey.slice(L), // uçtan uca (Alice↔Bob) artan kanıtlı anahtar — zincirde de röle ile taşındı
       qTest: q, proof: worst.result.proof, leakEC: worst.result.leakEC, n: worst.result.n, k: worst.result.k,
       hopProofs: H.map((h) => ({ hop: h.hop, ell: h.result.proof.ell, qTest: h.result.q, n: h.result.n, k: h.result.k, leakEC: h.result.leakEC })),
-      endToEndKeyBits: Lend, relayPublicBits: relays.length * Lend, ...this._stats() };
+      endToEndKeyBits: Lend, relayPublicBits: relays.length * Lend, ecAccounting: this.o.ecAccounting, ...this._stats() };
     this._emit({ type: "KEY_DELIVERED", ell: worst.result.proof.ell, endToEndKeyBits: Lend, nHops: H.length });
     return this.done;
   }
@@ -3171,12 +3197,17 @@ class QKDSecurityProof {
     return { tau0: t0, tau1: t1, sZ0, sZ1, sX0, sX1, vX1, eX1: b, gamma: g, phiZ: Number.isFinite(phi) ? Math.min(0.5, phi) : 0.5 };
   }
 
-  /** v5.6: Lim 2014 Eq. (1) — ℓ = ⌊s_Z,0 + s_Z,1 (1 − h(φ_Z)) − λ_EC − 6 log2(21/ε_sec) − log2(2/ε_cor)⌋. */
-  static decoyKeyLength(db, leakEC, epsSec, epsCor) {
+  /**
+   * v5.6: Lim 2014 Eq. (1) — ℓ = ⌊s_Z,0 + s_Z,1 (1 − h(φ_Z)) − λ_EC − 6 log2(21/ε_sec) − log2(2/ε_cor)⌋.
+   * v6.7: opts.vacuum = false → s_Z,0 sayılmaz. İki yönlü hata düzeltmede (Cascade) gerekir: Bob'un yanıtları boş darbe bitlerini
+   * Eve'e açar (SecureMessageSession.EC_ACCOUNTING). Varsayılan true (Lim'in formülü, tek yönlü hata düzeltme).
+   */
+  static decoyKeyLength(db, leakEC, epsSec, epsCor, opts = {}) {
     const fixedCost = 6 * Math.log2(21 / epsSec) + Math.log2(2 / epsCor);
-    const raw = db.sZ0 + db.sZ1 * (1 - this.h2(db.phiZ)) - leakEC - fixedCost;
+    const sZ0 = opts.vacuum === false ? 0 : db.sZ0;
+    const raw = sZ0 + db.sZ1 * (1 - this.h2(db.phiZ)) - leakEC - fixedCost;
     const ell = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0; // NaN/∞ → anahtar yok (fail-closed)
-    return { ell, ellRaw: raw, leakEC, fixedCost, phiZ: db.phiZ, sZ0: db.sZ0, sZ1: db.sZ1, secure: ell > 0,
+    return { ell, ellRaw: raw, leakEC, fixedCost, phiZ: db.phiZ, sZ0: db.sZ0, sZ0Counted: sZ0, sZ1: db.sZ1, secure: ell > 0,
       reason: ell > 0 ? null : db.phiZ >= 0.5 ? "faz-hata üst sınırı ≥ %50" : "tek-foton payı, EC ve sabit maliyetler örneklemi tüketti" };
   }
 

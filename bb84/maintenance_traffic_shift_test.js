@@ -169,7 +169,7 @@ function main() {
   const after = hashes();
   const unchanged = GUARDED.every((f) => before[f] === after[f]);
   chk("Bütünlük: çekirdek ve yeniden kullanılan modüllerin SHA-256'sı test boyunca değişmedi; koordinatör çekirdeği import etmiyor",
-    unchanged && after["photonnet_core.js"] === "4d5cf203450085538efd21ba6f55796ffdb454ef8c5e2ae270fc2b892e466e40" && !/photonnet_core/.test(fs.readFileSync(path.join(__dirname, "maintenance_traffic_coordinator.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")),
+    unchanged && after["photonnet_core.js"] === "ba4a0d024671a7970668afccf8a95adc6b3282f9e50b1f25d7c87e617119dec7" && !/photonnet_core/.test(fs.readFileSync(path.join(__dirname, "maintenance_traffic_coordinator.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")),
     `${GUARDED.length} dosya ${unchanged ? "değişmedi" : "DEĞİŞTİ"} · core ${after["photonnet_core.js"].slice(0, 16)}…`);
 
   out.allChecksPassed = out.checks.every((x) => x.ok);

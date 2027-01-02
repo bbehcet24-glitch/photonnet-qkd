@@ -1,0 +1,32 @@
+{
+  "generatedAt": "2027-01-02T18:55:43.960Z",
+  "checks": [
+    {
+      "name": "T1 800 durumda H(Z_A|E W) ≥ 1 − h(e_ph); Bell-köşegen durumlarda W hiç bilgi vermiyor; öteki durumların bir kısmında veriyor ama sınırın altına indirmiyor",
+      "ok": true,
+      "detail": "en küçük pay 6.34e-6 bit; Bell-köşegen 200 durumda en büyük fark 8.9e-16; W'nin bilgi verdiği 600/600 durum (en çok 0.436 bit); sınırı 0,05'ten büyük 508"
+    },
+    {
+      "name": "T2 Boş darbe: Eve Bob'un bitini biliyorsa H(Z_A|E) = 1 ama H(Z_A|E W) = 0 — s_Z,0 iki yönlü hata düzeltmede sayılamaz",
+      "ok": true,
+      "detail": "H(Z_A|E) 1.000000, H(Z_A|E W) 0.000000"
+    },
+    {
+      "name": "T3 Decoy oturumunda (100 km InGaAs, s_Z,0 > 0) two-way ℓ'sinde s_Z,0 yok ve ℓ daha kısa, one-way'de var; both-directions sızıntısı (60 km) Alice'in paritelerinin iki katı; tek-foton oturumu two-way ve one-way'de aynı",
+      "ok": true,
+      "detail": "decoy: s_Z,0 ≥ 16759; ℓ two-way 64038, one-way 80798; both-directions sızıntı 99422 = 2 × 49711; tek-foton ℓ 344 = 344"
+    },
+    {
+      "name": "T4 one-way, v6.6 çekirdeğiyle bit bit aynı (200 km SNSPD decoy oturumu, s_Z,0 > 0); aynı darbelerle two-way ℓ'si tam s_Z,0 kadar kısa; bilinmeyen muhasebe adı reddediliyor",
+      "ok": true,
+      "detail": "eşleşti: one-way ℓ 8961, içinde s_Z,0 4972; 6.9e+10 darbe; two-way → OK, 6.9e+10 darbe, ℓ 3989; bilinmeyen ad: RangeError"
+    },
+    {
+      "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "ba4a0d024671a797…"
+    }
+  ],
+  "passed": 5,
+  "total": 5
+}

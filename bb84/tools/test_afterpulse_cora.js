@@ -37,7 +37,7 @@ const effect = [0, 0.01, 0.02, 0.04, 0.08, 0.12].map((p) => {
   const mu = [0.5, 0.1, 0], pk = [0.5, 0.3, 0.2], eta = 1e-3, Y0 = 1.2e-6, eD = 0.015, n = 1e6, D = mu.map((m) => 1 - (1 - Y0) * Math.exp(-m * eta)), Dt = D.reduce((s, d, k) => s + pk[k] * d, 0), ap = Dt * p / (1 - p);
   const w = D.map((d, k) => pk[k] * (d + ap)), W = w.reduce((a, b) => a + b, 0), e = mu.map((m, k) => pk[k] * ((1 - Math.exp(-m * eta)) * eD + (Y0 + ap) / 2)), q = e.reduce((a, b) => a + b, 0) / W;
   const db = P.decoyBounds({ mu, p: pk, nZ: w.map((x) => n * x / W), nX: w.map((x) => n / 4 * x / W), mX: e.map((x) => n / 4 * x / W), epsSec: 1e-10 });
-  return { p, q, F: (1 + p) / (1 - p), ell: P.decoyKeyLength(db, P.expectedLeakEC(n, q), 1e-10, 1e-15).ell };
+  return { p, q, F: (1 + p) / (1 - p), ell: P.decoyKeyLength(db, P.expectedLeakEC(n, q), 1e-10, 1e-15, { vacuum: false }).ell }; // v6.7: çekirdeğin Cascade'iyle (iki yönlü) s_Z,0 sayılmaz
 });
 const checks = [
   { name: "C1 26 dosyada iki modülün de ayarları okundu", ok: runs.length === 52 && runs.every((r) => r.dead > 0 && r.eff > 0 && r.n > 100), detail: "52 seri" },

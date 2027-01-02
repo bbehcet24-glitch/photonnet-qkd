@@ -36,6 +36,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v6.4 | `02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd` | `02ca6cac…4db1fd` |
 | v6.5 | `35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c` | `35a867b4…417c0c` |
 | v6.6 | `4d5cf203450085538efd21ba6f55796ffdb454ef8c5e2ae270fc2b892e466e40` | `4d5cf203…466e40` |
+| v6.7 | `ba4a0d024671a7970668afccf8a95adc6b3282f9e50b1f25d7c87e617119dec7` | `ba4a0d02…19dec7` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -74,12 +75,36 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v6.3 | f4e10da | 2026-12-27 | `b2b450d2…c0f022` | `2b5a72c5…72fc78` | algoritma (olay kipinde isteğe bağlı dedektör ölü zamanı; varsayılan v6.2 ile aynı) |
 | v6.4 | 84c4c04 | 2026-12-28 | `02ca6cac…4db1fd` | `19e5d746…310824` | algoritma (olay kipinde isteğe bağlı zincirleme ard-darbe; varsayılan v6.3 ile aynı) |
 | v6.5 | a73c9b3 | 2026-12-28 | `35a867b4…417c0c` | `3835e516…8c5d24` | algoritma (olay kipinde tıklama üst sınırı; sınırın altında v6.4 ile aynı) |
-| v6.6 | (bu commit) | 2027-01-02 | `4d5cf203…466e40` | `2f570a31…aa5563` | algoritma (verimli Cascade; eskisi ecProtocol "cascade-1993" ile v6.5'le aynı) |
+| v6.6 | 7ad13c8 | 2027-01-02 | `4d5cf203…466e40` | `2f570a31…aa5563` | algoritma (verimli Cascade; eskisi ecProtocol "cascade-1993" ile v6.5'le aynı) |
+| v6.7 | (bu commit) | 2027-01-02 | `ba4a0d02…19dec7` | `ad59d8b8…6e31df` | güvenlik (Cascade'in iki yönlü iletişimi: decoy ℓ'sinde s_Z,0 sayılmaz; tek-foton yolu aynı) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v6.7 (2027-01-02) — Cascade'in iki yönlü iletişimi ℓ'de
+
+**Güvenlik düzeltmesi; decoy oturumlarında ℓ küçülebilir.** Cascade'de Alice'in açıkladığı her pariteye Bob kendi paritesiyle yanıt
+verir. v6.6'ya kadar ℓ yalnız Alice'in paritelerini sayıyordu. Tupkary ve Lütkenhaus (arXiv:2307.00576) bunun kanıtta eksik olduğunu
+gösterir. Bob'un yanıtları Alice'in pariteleri ile hata konumlarından (W = Z_A ⊕ Z_B) hesaplanabildiği için makalenin Denklem (4)'ü
+uygulandı: ℓ, W açıklanmış sayılarak hesaplanır.
+
+- Tek-foton (kübit) bitleri: W'yi bilmek n(1 − h(φ)) sınırını değiştirmez; Z⊗Z ile X⊗X değişir, faz hatalarının dağılımı W'nin
+  ölçülmesiyle bozulmaz. `secureKeyLengthWithMu` yolu (tek-foton oturumu, KeyPoolBuffer, dolanıklık katmanı) bit bit aynı kalır.
+- Boş darbe bitleri: Eve Bob'un bitini bilir, W ile Alice'inkini de öğrenir. `decoyKeyLength(…, { vacuum: false })` s_Z,0'ı sıfır
+  sayar; oturum bunu kullanır. Etki karanlık sayımın büyük olduğu hatlarda belirgin: 200 km SNSPD decoy oturumunda v6.6'nın
+  ℓ = 8961'inin 4972 biti s_Z,0'dı; v6.7 aynı darbelerle 3989 verir. 120 km InGaAs'ta v6.6 teslim ediyordu, v6.7 bütçe içinde
+  anahtar bulamaz.
+- `SecureMessageSession` seçeneği `ecAccounting`: `"two-way"` (varsayılan, yukarıdaki), `"both-directions"` (makalenin Denklem (3)'ü:
+  Bob'un yanıtları da sızıntıya eklenir, s_Z,0 kalır; kanıt tekniğinden bağımsız), `"one-way"` (v6.6 ile bit bit aynı; yalnız tek
+  yönlü hata düzeltmede geçerli, Cascade ile değil). Bilinmeyen değer `RangeError`.
+- `network_planner.js` ve `test_afterpulse_cora.js` oturumun muhasebesini izler. Yayımlanmış deneyleri yeniden üreten araçlar
+  (Lim 2014, Boaron 2018, Micius 2017, kör hızlar, LEO matrisi) makalelerin kendi formülünü kullanmayı sürdürür.
+- **Sınır:** tek-foton için gerekçe operatör düzeyindedir ve `core_v67_two_way_test.js` tek turda (von Neumann, asimptotik) sayısal
+  olarak sınar; hakemli bir sonlu-anahtar kanıtı değildir. Kanıt tekniğinden bağımsız sonuç isteyen `"both-directions"` seçmelidir.
+- Test: `bb84/core_v67_two_way_test.js`. `PHOTONNET_CORE_VERSION` "v6.7".
+- Dosya SHA-256 `ba4a0d024671a7970668afccf8a95adc6b3282f9e50b1f25d7c87e617119dec7`, protokol parmak izi `ad59d8b82a2312956b017db900782ee86cc0918667ca5d394be0d0a5c16e31df`.
 
 ## v6.6 (2027-01-02) — verimli Cascade
 

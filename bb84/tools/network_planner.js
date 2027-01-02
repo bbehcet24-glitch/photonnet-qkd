@@ -88,13 +88,15 @@ function channel(prof, eta) {
   return { etaEff, click, keyPerPulse: SRC.p.reduce((s, pk, k) => s + pk * yieldK[k], 0) * zz,
     pCount: { nZ: SRC.p.map((pk, k) => pk * zz * yieldK[k]), nX: SRC.p.map((pk, k) => pk * xx * yieldK[k]), mX: SRC.p.map((pk, k) => pk * xx * errK[k]) } };
 }
+// v6.7: oturumun hata düzeltme muhasebesi (Cascade iki yönlü: s_Z,0 sayılmaz; SecureMessageSession.EC_ACCOUNTING).
+const ACC = core.SecureMessageSession.EC_ACCOUNTING[D.ecAccounting];
 // Sayımlardan ℓ (oturumun decoy değerlendirmesi gibi). raw: ℓ_raw (kırpılmamış), sonlu fark için.
 function ellOf(c, nHops) {
   const n = c.nZ[0] + c.nZ[1] + c.nZ[2], k = c.nX[0] + c.nX[1] + c.nX[2], q = k > 0 ? (c.mX[0] + c.mX[1] + c.mX[2]) / k : 0.5;
   if (k >= D.minTestBits && q >= D.theoreticalQberLimit) return { ell: 0, raw: -Infinity };
   const epsSec = (D.epsPE + D.epsPA) / nHops / D.maxPeEvaluations;
   const db = P.decoyBounds({ mu: SRC.mu, p: SRC.p, nZ: c.nZ, nX: c.nX, mX: c.mX, epsSec });
-  const kl = P.decoyKeyLength(db, P.expectedLeakEC(n, q, D.fEC), epsSec, D.epsCor / nHops);
+  const kl = P.decoyKeyLength(db, ACC.leakPerParity * P.expectedLeakEC(n, q, D.fEC), epsSec, D.epsCor / nHops, { vacuum: ACC.vacuum });
   return { ell: kl.ell, raw: Number.isFinite(kl.ellRaw) ? kl.ellRaw : -Infinity };
 }
 const pulsesFor = (ch, nKey) => Math.round(nKey / ch.keyPerPulse);
@@ -180,7 +182,7 @@ function boxEll(lo, hi, nHops) {
   let phi = 0.5;
   for (let it = 0; it < 64 && b < 0.5; it++) { const nx = Math.min(0.5, b + gamma(phi, sZ1, sX1)); if (Math.abs(nx - phi) < 1e-12) { phi = nx; break; } phi = nx; }
   phi = Math.min(0.5, phi + 1e-9);
-  const raw = sZ0 + sZ1 * (1 - P.h2(phi)) - P.expectedLeakEC(n, q, D.fEC) - (6 * Math.log2(21 / eps) + Math.log2(2 / epsCor));
+  const raw = (ACC.vacuum ? sZ0 : 0) + sZ1 * (1 - P.h2(phi)) - ACC.leakPerParity * P.expectedLeakEC(n, q, D.fEC) - (6 * Math.log2(21 / eps) + Math.log2(2 / epsCor));
   return Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
 }
 // Bir rotanın atlamaları (eta listesi) için %99,9'u garanti eden en küçük blok boyu
