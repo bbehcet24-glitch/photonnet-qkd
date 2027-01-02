@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T23:44:47.707Z",
+  "generatedAt": "2027-01-02T18:08:27.385Z",
   "checks": [
     {
       "name": "F1 Kapasite 100: 60 + 60 anahtarda en eski 20 sıfırlanıp düşürülüyor, kalan 100 FIFO veriliyor; düşürülen key_ID yeniden gelince diriltilmiyor",
@@ -24,7 +24,7 @@
     {
       "name": "F3 KME boşken 503; LEO geçiş oturumunun anahtarı köprüyle gelen kutusuna, yeniden başlatmadan havuza giriyor; enc_keys 200 ile oturumun gerçek anahtar parçası, slave aynısını alıyor; fiber bloğu etiketiyle ekleniyor, kapasite 40 aşılınca en eski LEO anahtarları düşürülüyor",
       "ok": true,
-      "detail": "boş: enc → 503, stok 0 · LEO oturumu DELIVERED (17.6 s, artan 7703 bit → 30 × 256 bit, atılan kuyruk 23 bit) → stok 30 {\"leo-pass\":30} · enc → 200, oturumun anahtarı: true, dec → 200 · fiber DELIVERED (6961 bit → 27 anahtar) → stok 40 / kapasite 40, düşürülen 16 (beklenen 16), {\"leo-pass\":13,\"fiber\":27}"
+      "detail": "boş: enc → 503, stok 0 · LEO oturumu DELIVERED (17.6 s, artan 14079 bit → 54 × 256 bit, atılan kuyruk 255 bit) → stok 40 {\"leo-pass\":40} · enc → 200, oturumun anahtarı: true, dec → 200 · fiber DELIVERED (12791 bit → 49 anahtar) → stok 40 / kapasite 40, düşürülen 62 (beklenen 62), {\"fiber\":40}"
     },
     {
       "name": "F4 Geçersiz kapasite (0) ile sunucu başlamıyor (fail-closed)",
@@ -36,14 +36,14 @@
     "leo": {
       "status": "DELIVERED",
       "acqS": 17.6,
-      "spareBits": 7703,
-      "keys": 30,
-      "discardedBits": 23
+      "spareBits": 14079,
+      "keys": 54,
+      "discardedBits": 255
     },
     "fiber": {
       "status": "DELIVERED",
-      "spareBits": 6961,
-      "keys": 27
+      "spareBits": 12791,
+      "keys": 49
     },
     "s0": {
       "n": 0,
@@ -72,7 +72,7 @@
       }
     },
     "s1": {
-      "n": 30,
+      "n": 40,
       "max": 40,
       "x": {
         "photonnet_note": "Bu KME yalnızca CascadeReconciliation.reconcile() ile residualErrors=0 doğrulanmış VE QKDSecurityProof.secureKeyLengthWithMu() ile ℓ>0 finite-key-kanıtlı bloklardan üretilmiş anahtarları servis eder.",
@@ -83,21 +83,21 @@
         "key_max_age_s": 86400,
         "expired_aged_count": 0,
         "max_key_count_enforced": true,
-        "dropped_capacity_count": 0,
+        "dropped_capacity_count": 14,
         "rejected_replay_count": 0,
         "rejected_import_count": 0,
-        "retired_ids": 0,
+        "retired_ids": 14,
         "retired_max": 200000,
         "retired_evicted_count": 0,
         "retired_pruned_count": 0,
         "import_watermark_ms": null,
         "rejected_watermark_count": 0,
-        "stored_total": 30,
+        "stored_total": 40,
         "stored_by_size": {
-          "256": 30
+          "256": 40
         },
         "stored_by_source": {
-          "leo-pass": 30
+          "leo-pass": 40
         }
       }
     },
@@ -113,10 +113,10 @@
         "key_max_age_s": 86400,
         "expired_aged_count": 0,
         "max_key_count_enforced": true,
-        "dropped_capacity_count": 16,
+        "dropped_capacity_count": 62,
         "rejected_replay_count": 0,
         "rejected_import_count": 0,
-        "retired_ids": 17,
+        "retired_ids": 63,
         "retired_max": 200000,
         "retired_evicted_count": 0,
         "retired_pruned_count": 0,
@@ -127,8 +127,7 @@
           "256": 40
         },
         "stored_by_source": {
-          "leo-pass": 13,
-          "fiber": 27
+          "fiber": 40
         }
       }
     }

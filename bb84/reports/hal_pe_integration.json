@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T23:52:51.738Z",
+  "generatedAt": "2027-01-02T18:16:42.289Z",
   "checks": [
     {
       "name": "HAL PE_TEST_FRACTION = çekirdek SecureMessageSession.DEFAULTS.testFraction",
@@ -19,22 +19,22 @@
     {
       "name": "çekirdek: ℓ > 0, Alice/Bob anahtarları eşleşti, QBER_test referans düzeyinde",
       "ok": true,
-      "detail": "n=32246, k=8082, QBER_test %1.66, Cascade sızıntısı 4591, ℓ=14998"
+      "detail": "n=32246, k=8082, QBER_test %1.66, Cascade sızıntısı 3832, ℓ=15757"
     },
     {
       "name": "yeni yolda anahtar ve test çiftleri daha fazla, ön ℓ daha büyük (aynı QBER ile)",
       "ok": true,
-      "detail": "eski: zamanlama için 5847 tıklama + PE → n=29950, k=7487, ön ℓ=13398; yeni: n=32246, k=8082, ön ℓ=14701 (+%9.7)"
+      "detail": "eski: zamanlama için 5847 tıklama + PE → n=29950, k=7487, ön ℓ=14193; yeni: n=32246, k=8082, ön ℓ=15556 (+%9.6)"
     },
     {
       "name": "tam periyot slip: test bitleriyle bulundu (+1), çekirdek ℓ > 0, anahtarlar eşleşti",
       "ok": true,
-      "detail": "slip [1], slip ile atılan test karşılaştırması 101, ℓ=14496"
+      "detail": "slip [1], slip ile atılan test karşılaştırması 101, ℓ=15254"
     },
     {
       "name": "senkron kipi: açıklanan = yalnız test kümesi, ℓ > 0",
       "ok": true,
-      "detail": "ℓ=14886, n=32245, k=8082"
+      "detail": "ℓ=15734, n=32245, k=8082"
     },
     {
       "name": "intercept-resend: çekirdek QBER_LIMIT ile reddetti (anahtar yok)",

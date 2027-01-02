@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-28T23:39:03.837Z",
+  "generatedAt": "2027-01-02T18:03:00.114Z",
   "checks": [
     {
       "name": "A1 tek-foton: tutulan bitlerin önceki parite sızıntısı ℓ'den düşülüyor",
       "ok": true,
-      "detail": "OK; turlar n 3371 sızıntı 3371 → n 11105 sızıntı 1543; leakEC 4914 (açıklanan toplam 4914), ℓ 1479 (toplamla 1479)"
+      "detail": "OK; turlar n 3371 sızıntı 3371 → n 11105 sızıntı 1308; leakEC 4679 (açıklanan toplam 4679), ℓ 1714 (toplamla 1714)"
     },
     {
       "name": "A2 decoy: tutulan bitlerin önceki parite sızıntısı ℓ'den düşülüyor",
       "ok": true,
-      "detail": "OK; turlar n 108700 sızıntı 108700 → n 326805 sızıntı 46750; leakEC 155450 (açıklanan toplam 155450), ℓ 5798 (toplamla 5798)"
+      "detail": "OK; turlar n 108700 sızıntı 108700 → n 326805 sızıntı 38862; leakEC 147562 (açıklanan toplam 147562), ℓ 13686 (toplamla 13686)"
     },
     {
       "name": "A3 Atılan (yakınsamayan) bloğun sızıntısı yeni bloğa taşınmıyor",
       "ok": true,
-      "detail": "tek-foton: OK, atılan blok 357 bit, leakEC 972 = 972; decoy: OK, atılan blok 15199 bit, leakEC 14986 = 14986"
+      "detail": "tek-foton: OK, atılan blok 320 bit, leakEC 357 = 357; decoy: OK, atılan blok 12445 bit, leakEC 12448 = 12448"
     },
     {
-      "name": "A4 Gürültülü kanalda (e_d %4) teslim edilen her oturumun ℓ'si açıklanan tüm pariteleri içeriyor",
+      "name": "A4 Gürültülü kanalda (e_d %5) teslim edilen her oturumun ℓ'si açıklanan tüm pariteleri içeriyor",
       "ok": true,
-      "detail": "40 oturum, 40 teslim, 10 tanesi Cascade'i yineledi; eksik sayım 0; yeniden uzlaştırılan 0, anahtar/mesaj farkı 0"
+      "detail": "40 oturum, 40 teslim, 8 tanesi Cascade'i yineledi; eksik sayım 0; yeniden uzlaştırılan 0, anahtar/mesaj farkı 0"
     },
     {
       "name": "A5 Tek turda teslim edilen oturum v6.0 ile bit bit aynı",
@@ -29,7 +29,7 @@
     {
       "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "35a867b4c159346c…"
+      "detail": "4d5cf20345008553…"
     }
   ],
   "passed": 6,

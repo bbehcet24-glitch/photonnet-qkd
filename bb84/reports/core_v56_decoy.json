@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T23:38:56.963Z",
+  "generatedAt": "2027-01-02T18:02:55.759Z",
   "checks": [
     {
       "name": "D1 Kaynak verilmezse v5.5 olay modu bit bit aynı (olay örneklemesi + 200 km olay oturumu özeti)",
@@ -14,7 +14,7 @@
     {
       "name": "D3 Decoy oturumu 251,7 km ve 421,1 km'de anahtar teslim ediyor (Boaron 2018 değerleri); e_d < φ_Z < 0,5; darbe başına anahtar ideal tek-foton kaynağından düşük",
       "ok": true,
-      "detail": "251.7 km: decoy DELIVERED, Z 34152 / X 34485, QBER_X %0.57, φ_Z ≤ %11.30, s_Z,1 ≥ 9708, ℓ 2530, 6.9 s; anahtar/darbe decoy 1.47e-7 < tek-foton 1.81e-6 · 421.1 km: decoy DELIVERED, Z 32948 / X 33201, QBER_X %0.64, φ_Z ≤ %8.83, s_Z,1 ≥ 12458, ℓ 4583, 8686.1 s; anahtar/darbe decoy 2.11e-10 < tek-foton 2.33e-9"
+      "detail": "251.7 km: decoy DELIVERED, Z 34152 / X 34485, QBER_X %0.57, φ_Z ≤ %11.30, s_Z,1 ≥ 9708, ℓ 2807, 6.9 s; anahtar/darbe decoy 1.63e-7 < tek-foton 1.84e-6 · 421.1 km: decoy DELIVERED, Z 32948 / X 33201, QBER_X %0.64, φ_Z ≤ %8.83, s_Z,1 ≥ 12458, ℓ 4889, 8686.1 s; anahtar/darbe decoy 2.25e-10 < tek-foton 2.40e-9"
     },
     {
       "name": "D4 Decoy oturumunda dinleme X bazı QBER'iyle yakalanıyor (QBER_LIMIT); yoğunluk sınıfı duyurusu kimlik doğrulamada (değişiklik → AUTH_FAIL)",
@@ -34,7 +34,7 @@
     {
       "name": "Çekirdek hash'i docs/CORE_CHANGELOG.md'de kayıtlı",
       "ok": true,
-      "detail": "35a867b4c159346c…"
+      "detail": "4d5cf20345008553…"
     }
   ],
   "passed": 7,

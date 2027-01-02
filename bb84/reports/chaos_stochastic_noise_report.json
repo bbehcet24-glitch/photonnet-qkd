@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T23:38:42.888Z",
-  "coreShaVerified": "35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c",
+  "generatedAt": "2027-01-02T18:02:41.055Z",
+  "coreShaVerified": "4d5cf203450085538efd21ba6f55796ffdb454ef8c5e2ae270fc2b892e466e40",
   "params": {
     "trialsPerMode": 300,
     "bitCount": 6000,
@@ -88,10 +88,10 @@
       "peSampleCount": 300,
       "peBiasMeanAbs": 0.00384,
       "cascadeSampleCount": 300,
-      "cascadeConvergedRate": 0.9533,
-      "cascadeMeanLeak": 219.2,
+      "cascadeConvergedRate": 1,
+      "cascadeMeanLeak": 196.1,
       "secureKeyRate": 1,
-      "meanEll": 324.8,
+      "meanEll": 347.9,
       "emptyKeySampleTrials": 0
     },
     {
@@ -109,10 +109,10 @@
       "peSampleCount": 300,
       "peBiasMeanAbs": 0.00398,
       "cascadeSampleCount": 300,
-      "cascadeConvergedRate": 0.9833,
-      "cascadeMeanLeak": 259.2,
+      "cascadeConvergedRate": 1,
+      "cascadeMeanLeak": 227.7,
       "secureKeyRate": 1,
-      "meanEll": 296.8,
+      "meanEll": 328.3,
       "emptyKeySampleTrials": 0
     },
     {
@@ -130,10 +130,10 @@
       "peSampleCount": 300,
       "peBiasMeanAbs": 0.00402,
       "cascadeSampleCount": 300,
-      "cascadeConvergedRate": 0.98,
-      "cascadeMeanLeak": 251.9,
+      "cascadeConvergedRate": 1,
+      "cascadeMeanLeak": 222.5,
       "secureKeyRate": 1,
-      "meanEll": 293.3,
+      "meanEll": 322.7,
       "emptyKeySampleTrials": 0
     },
     {
@@ -152,9 +152,9 @@
       "peBiasMeanAbs": 0.00619,
       "cascadeSampleCount": 300,
       "cascadeConvergedRate": 1,
-      "cascadeMeanLeak": 630.6,
-      "secureKeyRate": 0.0433,
-      "meanEll": 1.1,
+      "cascadeMeanLeak": 518.8,
+      "secureKeyRate": 0.4067,
+      "meanEll": 18.3,
       "emptyKeySampleTrials": 0
     },
     {
@@ -173,9 +173,9 @@
       "peBiasMeanAbs": 0.00567,
       "cascadeSampleCount": 300,
       "cascadeConvergedRate": 1,
-      "cascadeMeanLeak": 551.6,
-      "secureKeyRate": 0.1267,
-      "meanEll": 4.4,
+      "cascadeMeanLeak": 455.4,
+      "secureKeyRate": 0.65,
+      "meanEll": 35.7,
       "emptyKeySampleTrials": 0
     },
     {
@@ -194,7 +194,7 @@
       "peBiasMeanAbs": 0.00987,
       "cascadeSampleCount": 300,
       "cascadeConvergedRate": 1,
-      "cascadeMeanLeak": 1749,
+      "cascadeMeanLeak": 1324.6,
       "secureKeyRate": 0,
       "meanEll": 0,
       "emptyKeySampleTrials": 0
@@ -215,7 +215,7 @@
       "peBiasMeanAbs": 0.01073,
       "cascadeSampleCount": 300,
       "cascadeConvergedRate": 1,
-      "cascadeMeanLeak": 1623.1,
+      "cascadeMeanLeak": 1229.9,
       "secureKeyRate": 0,
       "meanEll": 0,
       "emptyKeySampleTrials": 0
@@ -226,7 +226,7 @@
       "severity": "light",
       "qberDelta": 0.00282,
       "vsIidQberDelta": 0.00036,
-      "vsIidLeakDelta": 7.3,
+      "vsIidLeakDelta": 5.2,
       "vsIidSecureDelta": 0,
       "burstSum": {
         "key": "burst_light",
@@ -243,10 +243,10 @@
         "peSampleCount": 300,
         "peBiasMeanAbs": 0.00398,
         "cascadeSampleCount": 300,
-        "cascadeConvergedRate": 0.9833,
-        "cascadeMeanLeak": 259.2,
+        "cascadeConvergedRate": 1,
+        "cascadeMeanLeak": 227.7,
         "secureKeyRate": 1,
-        "meanEll": 296.8,
+        "meanEll": 328.3,
         "emptyKeySampleTrials": 0
       },
       "iidSum": {
@@ -264,10 +264,10 @@
         "peSampleCount": 300,
         "peBiasMeanAbs": 0.00402,
         "cascadeSampleCount": 300,
-        "cascadeConvergedRate": 0.98,
-        "cascadeMeanLeak": 251.9,
+        "cascadeConvergedRate": 1,
+        "cascadeMeanLeak": 222.5,
         "secureKeyRate": 1,
-        "meanEll": 293.3,
+        "meanEll": 322.7,
         "emptyKeySampleTrials": 0
       }
     },
@@ -275,8 +275,8 @@
       "severity": "moderate",
       "qberDelta": 0.03272,
       "vsIidQberDelta": 0.00467,
-      "vsIidLeakDelta": 79,
-      "vsIidSecureDelta": -0.0834,
+      "vsIidLeakDelta": 63.4,
+      "vsIidSecureDelta": -0.2433,
       "burstSum": {
         "key": "burst_moderate",
         "label": "PATLAMA — orta",
@@ -293,9 +293,9 @@
         "peBiasMeanAbs": 0.00619,
         "cascadeSampleCount": 300,
         "cascadeConvergedRate": 1,
-        "cascadeMeanLeak": 630.6,
-        "secureKeyRate": 0.0433,
-        "meanEll": 1.1,
+        "cascadeMeanLeak": 518.8,
+        "secureKeyRate": 0.4067,
+        "meanEll": 18.3,
         "emptyKeySampleTrials": 0
       },
       "iidSum": {
@@ -314,9 +314,9 @@
         "peBiasMeanAbs": 0.00567,
         "cascadeSampleCount": 300,
         "cascadeConvergedRate": 1,
-        "cascadeMeanLeak": 551.6,
-        "secureKeyRate": 0.1267,
-        "meanEll": 4.4,
+        "cascadeMeanLeak": 455.4,
+        "secureKeyRate": 0.65,
+        "meanEll": 35.7,
         "emptyKeySampleTrials": 0
       }
     },
@@ -324,7 +324,7 @@
       "severity": "severe",
       "qberDelta": 0.13798,
       "vsIidQberDelta": -0.00173,
-      "vsIidLeakDelta": 125.9,
+      "vsIidLeakDelta": 94.7,
       "vsIidSecureDelta": 0,
       "burstSum": {
         "key": "burst_severe",
@@ -342,7 +342,7 @@
         "peBiasMeanAbs": 0.00987,
         "cascadeSampleCount": 300,
         "cascadeConvergedRate": 1,
-        "cascadeMeanLeak": 1749,
+        "cascadeMeanLeak": 1324.6,
         "secureKeyRate": 0,
         "meanEll": 0,
         "emptyKeySampleTrials": 0
@@ -363,7 +363,7 @@
         "peBiasMeanAbs": 0.01073,
         "cascadeSampleCount": 300,
         "cascadeConvergedRate": 1,
-        "cascadeMeanLeak": 1623.1,
+        "cascadeMeanLeak": 1229.9,
         "secureKeyRate": 0,
         "meanEll": 0,
         "emptyKeySampleTrials": 0
