@@ -64,7 +64,7 @@ async function main() {
 
   buildKeystore(4);
   const srv = spawn("node", [path.join(__dirname, "etsi014_kme_server.js"),
-    `--keystore=${KEYSTORE}`, `--port=${PORT}`, `--cert=${path.join(PKI, "localhost-cert.pem")}`,
+    `--keystore=${KEYSTORE}`, `--issued-journal=${KEYSTORE}.journal`, `--port=${PORT}`, `--cert=${path.join(PKI, "localhost-cert.pem")}`,
     `--key=${path.join(PKI, "localhost-key.pem")}`, `--ca=${CA}`], { stdio: ["ignore", "pipe", "pipe"] });
   srv.stdout.on("data", () => {}); srv.stderr.on("data", () => {});
 

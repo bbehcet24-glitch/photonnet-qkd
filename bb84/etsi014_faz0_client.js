@@ -129,7 +129,7 @@ async function main() {
 
   // ── KME sunucusunu mTLS modunda ayrı süreç olarak başlat ──
   const srv = spawn("node", [path.join(__dirname, "etsi014_kme_server.js"),
-    `--keystore=${KEYSTORE}`, `--port=${PORT}`,
+    `--keystore=${KEYSTORE}`, `--issued-journal=${KEYSTORE}.journal`, `--port=${PORT}`,
     `--cert=${path.join(PKI, "localhost-cert.pem")}`, `--key=${path.join(PKI, "localhost-key.pem")}`,
     `--ca=${CA}`], { stdio: ["ignore", "pipe", "pipe"] });
   let srvLog = "";

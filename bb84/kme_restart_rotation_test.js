@@ -13,6 +13,8 @@
  *   G6 rotate_cert.sh: dosya hiçbir an yok olmaz; üretim başarısızsa eskiler yerinde kalır ve --revoke-old yine iptal eder.
  *   G7 Havuz sayaçları ve ömür yığını, rastgele 40 000 işlemde kaba kuvvet referans modeliyle aynı.
  *   G8 100 000 anahtarda ömür açıkken enc ve durum sayaçları havuz boyundan bağımsız.
+ *   G9 Yeni adlı dışa aktarım (arayüzün gerçek davranışı: yeni dosya adı, eski anahtarlar da içinde): verilmiş anahtar yeniden verilmez;
+ *      eski adlı günlük (<keystore>.issued) sessizce yok sayılmaz.
  * Kendi PKI'sını kurar. Port 9471–9479.
  */
 const fs = require("fs"), os = require("os"), path = require("path"), vm = require("vm"), https = require("https"), tls = require("tls"), crypto = require("crypto");
@@ -24,7 +26,8 @@ process.on("exit", () => { for (const p of procs) try { p.kill("SIGKILL"); } cat
 const ssl = (a) => execFileSync("openssl", a, { stdio: "pipe" }), sh = (f, a) => spawnSync(path.join(TOOLS, f), a, { encoding: "utf8" });
 const issue = (role, cn) => { const k = path.join(PKI, `${cn}-key.pem`), c = path.join(PKI, `${cn}.csr`); ssl(["ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", k]); ssl(["req", "-new", "-key", k, "-subj", `/C=TR/O=T/CN=${cn}`, "-out", c]); const r = sh("sign_csr.sh", [PKI, c, role, "7"]); if (r.status) throw new Error(r.stderr); };
 const ROUTE = "ANK-MASTER", mk = (n, x = {}) => ({ routes: { [ROUTE]: Array.from({ length: n }, (_, i) => ({ key_ID: crypto.randomUUID(), key: crypto.randomBytes(32).toString("base64"), sizeBits: 256, blockIndex: i + 1, ...x })) } });
-const save = (o) => { const f = path.join(TMP, `ks-${crypto.randomUUID()}.json`); fs.writeFileSync(f, JSON.stringify(o), { mode: 0o600 }); return f; };
+const save = (o) => { const f = path.join(fs.mkdtempSync(path.join(TMP, "ks-")), "export.json"); fs.writeFileSync(f, JSON.stringify(o), { mode: 0o600 }); return f; };
+const journalOf = (ks) => path.join(path.dirname(ks), "kme-issued.journal");
 const ENC = "/api/v1/keys/SAE-ANK/enc_keys", DEC = "/api/v1/keys/SAE-MASTER/dec_keys", STATUS = "/api/v1/keys/SAE-ANK/status";
 const cr = (cn) => ({ cert: fs.readFileSync(path.join(PKI, `${cn}-cert.pem`)), key: fs.readFileSync(path.join(PKI, `${cn}-key.pem`)) });
 const call = (port, who, method, p, body, agent) => new Promise((ok) => {
@@ -52,10 +55,21 @@ const ids = (r) => ((r.json && r.json.keys) || []).map((k) => k.key_ID), ref = (
       k = await kme(9471, args); const st = (await call(9471, M, "GET", STATUS)).json, d = await call(9471, S, "POST", DEC, ref(half)), same = d.status === 200 && d.json.keys.every((x) => got.json.keys.find((y) => y.key_ID === x.key_ID).key === x.key);
       fs.writeFileSync(path.join(inbox, ".t"), JSON.stringify(obj)); fs.renameSync(path.join(inbox, ".t"), path.join(inbox, "again.json")); await sleep(600); // aynı dosya gelen kutusuna da bırakılıyor
       const rest = []; for (;;) { const r = await call(9471, M, "POST", ENC, { number: 10 }); if (r.status !== 200) break; rest.push(...ids(r)); } const used = new Set(a); await k.stop();
-      res.push({ stored: st.stored_key_count, half: st.status_extension.half_open_count, same, recovered: ids(d).length, rest: rest.length, uniq: new Set(rest).size, reused: rest.filter((x) => used.has(x)).length, secret: /[A-Za-z0-9+/]{43}=/.test(fs.readFileSync(ks + ".issued", "utf8")), mode: (fs.statSync(ks + ".issued").mode & 0o777).toString(8) });
+      res.push({ stored: st.stored_key_count, half: st.status_extension.half_open_count, same, recovered: ids(d).length, rest: rest.length, uniq: new Set(rest).size, reused: rest.filter((x) => used.has(x)).length, secret: /[A-Za-z0-9+/]{43}=/.test(fs.readFileSync(journalOf(ks), "utf8")), mode: (fs.statSync(journalOf(ks)).mode & 0o777).toString(8) });
     }
     chk("G1 Yeniden başlatma: verilmiş anahtar yeniden verilmiyor, 20 yarı-açık geri geliyor, 60 kullanılmamış duruyor; --retired-state ile de", res.every((r) => r.stored === 60 && r.half === 20 && r.same && r.recovered === 20 && r.rest === 60 && r.uniq === 60 && r.reused === 0 && !r.secret && r.mode === "600"), JSON.stringify(res));
   }
+  // ══ G9 ══
+  {
+    const d = fs.mkdtempSync(path.join(TMP, "g9-")), A = mk(20), B = mk(5), f1 = path.join(d, "photonnet_kme_keystore_1.json"), f2 = path.join(d, "photonnet_kme_keystore_2.json");
+    fs.writeFileSync(f1, JSON.stringify(A)); fs.writeFileSync(f2, JSON.stringify({ routes: { [ROUTE]: [...A.routes[ROUTE], ...B.routes[ROUTE]] } }));
+    const drain = async (f) => { const k = await kme(9478, [`--keystore=${f}`]), got = []; for (;;) { const r = await call(9478, M, "POST", ENC, { number: 1 }); if (r.status !== 200) break; got.push(r.json.keys[0].key); await call(9478, S, "POST", DEC, ref(ids(r))); } await k.stop("SIGKILL"); return got; };
+    const a = await drain(f1), b = await drain(f2), reused = b.filter((x) => a.includes(x)).length;
+    fs.writeFileSync(`${f2}.issued`, ""); const legacy = await kme(9478, [`--keystore=${f2}`]);
+    chk("G9 Yeni adlı ve eski anahtarları da içeren dışa aktarım: yalnız yeni anahtarlar veriliyor; eski adlı günlük varken sunucu başlamıyor",
+      a.length === 20 && b.length === 5 && reused === 0 && !legacy.up && /eski adlı/.test(legacy.log), `ilk dosya ${a.length}, ikinci dosya ${b.length}, iki kez verilen ${reused}; eski adlı günlük: ${legacy.up ? "başladı" : "ret"}`);
+  }
+
   // ══ G2 ══
   {
     const ks = save(mk(30000)); let k = await kme(9472, [`--keystore=${ks}`]); const seen = new Map(), dec = new Set(); let stop = false; const ag = new https.Agent({ keepAlive: true, maxSockets: 16 }), ag2 = new https.Agent({ keepAlive: true, maxSockets: 16 });
@@ -69,7 +83,7 @@ const ids = (r) => ((r.json && r.json.keys) || []).map((k) => k.key_ID), ref = (
   }
   // ══ G3 ══
   {
-    const ks = save(mk(10)), J = ks + ".issued"; let k = await kme(9473, [`--keystore=${ks}`]); const a = ids(await call(9473, M, "POST", ENC, { number: 2 }));
+    const ks = save(mk(10)), J = journalOf(ks); let k = await kme(9473, [`--keystore=${ks}`]); const a = ids(await call(9473, M, "POST", ENC, { number: 2 }));
     const two = await kme(9474, [`--keystore=${ks}`]), other = await call(9473, M, "GET", STATUS); await k.stop("SIGKILL"); const lockLeft = fs.existsSync(J + ".lock");
     fs.appendFileSync(J, '["M","yarim'); k = await kme(9473, [`--keystore=${ks}`]); const st = (await call(9473, M, "GET", STATUS)).json, b = ids(await call(9473, M, "POST", ENC, { number: 1 })); await k.stop();
     const clean = fs.readFileSync(J, "utf8").split("\n").filter(Boolean).every((l) => { try { return Array.isArray(JSON.parse(l)); } catch (_) { return false; } });
@@ -78,7 +92,7 @@ const ids = (r) => ((r.json && r.json.keys) || []).map((k) => k.key_ID), ref = (
   }
   // ══ G4 ══
   {
-    const ks = save(mk(200)), J = ks + ".issued", k = await kme(9475, [`--keystore=${ks}`], "ulimit -f 1"); let ok = 0, first = null; const delivered = []; for (let i = 0; i < 40; i++) { const r = await call(9475, M, "POST", ENC, { number: 1 }); if (r.status === 200) { ok++; delivered.push(...ids(r)); if (first) first.after = true; } else if (!first) first = { status: r.status, msg: r.json && r.json.message }; }
+    const ks = save(mk(200)), J = journalOf(ks), k = await kme(9475, [`--keystore=${ks}`], "ulimit -f 1"); let ok = 0, first = null; const delivered = []; for (let i = 0; i < 40; i++) { const r = await call(9475, M, "POST", ENC, { number: 1 }); if (r.status === 200) { ok++; delivered.push(...ids(r)); if (first) first.after = true; } else if (!first) first = { status: r.status, msg: r.json && r.json.message }; }
     const alive = (await call(9475, M, "GET", STATUS)).status; await k.stop(); const j = fs.readFileSync(J, "utf8");
     chk("G4 Günlük yazılamayınca anahtar verilmiyor (503, kalıcı); verilenlerin hepsi günlükte", ok > 0 && ok < 40 && first && first.status === 503 && !first.after && /günlü/.test(first.msg) && alive === 200 && delivered.every((x) => j.includes(x)), `${ok} teslimden sonra ${first && first.status}, sonrakiler de ret; durum uç noktası ${alive}`);
   }

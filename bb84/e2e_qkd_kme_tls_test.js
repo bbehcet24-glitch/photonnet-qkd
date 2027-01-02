@@ -75,7 +75,7 @@ async function main() {
 
   // ── 2) KME süreci (mTLS) ──
   const cr = certs();
-  const srv = spawn(process.execPath, [path.join(__dirname, "etsi014_kme_server.js"), `--keystore=${KEYSTORE}`, `--port=${PORT}`,
+  const srv = spawn(process.execPath, [path.join(__dirname, "etsi014_kme_server.js"), `--keystore=${KEYSTORE}`, `--issued-journal=${KEYSTORE}.journal`, `--port=${PORT}`,
     `--cert=${path.join(PKI, "localhost-cert.pem")}`, `--key=${path.join(PKI, "localhost-key.pem")}`, `--ca=${CA}`], { stdio: ["ignore", "pipe", "pipe"] });
   srv.stdout.on("data", () => {}); srv.stderr.on("data", () => {});
   try {
@@ -106,7 +106,7 @@ async function main() {
       `"${MESSAGE}" (${plain.length} bayt UTF-8); hatta kaydedilen ${wire.length} bayt, açık metin ${wire.indexOf(plain) < 0 ? "yok" : "VAR"}`);
   } finally {
     srv.kill("SIGTERM");
-    try { fs.unlinkSync(KEYSTORE); } catch (_) { /* yok */ }
+    for (const x of ["", ".journal", ".journal.lock"]) fs.rmSync(KEYSTORE + x, { force: true });
   }
   return finish();
 }

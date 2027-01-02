@@ -80,7 +80,7 @@ async function main() {
     master: { cert: fs.readFileSync(path.join(PKI, "SAE-MASTER-cert.pem")), key: fs.readFileSync(path.join(PKI, "SAE-MASTER-key.pem")) },
     slave: { cert: fs.readFileSync(path.join(PKI, "SAE-ANK-cert.pem")), key: fs.readFileSync(path.join(PKI, "SAE-ANK-key.pem")) } };
   const call = (who, method, apiPath, body) => LIB.httpsCall({ baseUrl: `https://localhost:${PORT}`, method, apiPath, body, cert: cr[who].cert, key: cr[who].key, ca: cr.ca });
-  const srv = spawn(process.execPath, [SRC, `--keystore=${ks}`, `--port=${PORT}`, "--half-open-ttl-s=1",
+  const srv = spawn(process.execPath, [SRC, `--keystore=${ks}`, `--issued-journal=${ks}.journal`, `--port=${PORT}`, "--half-open-ttl-s=1",
     `--cert=${path.join(PKI, "localhost-cert.pem")}`, `--key=${path.join(PKI, "localhost-key.pem")}`, `--ca=${CA}`], { stdio: ["ignore", "pipe", "pipe"] });
   srv.stdout.on("data", () => {}); srv.stderr.on("data", () => {});
   try {
@@ -99,7 +99,7 @@ async function main() {
         d1.status === 200 && d1.json.keys[0].key === k1.key && d2.status === 400 && x.destroyed_count === 1 && x.expired_half_open_count === 1 && x.half_open_ttl_s === 1,
         `dec #1 → ${d1.status}; dec #2 (1,6 s sonra) → ${d2.status} (${String(d2.json && d2.json.message || "").slice(0, 80)}); destroyed ${x.destroyed_count}, expired ${x.expired_half_open_count}, TTL ${x.half_open_ttl_s} s`);
     }
-  } finally { srv.kill("SIGTERM"); try { fs.unlinkSync(ks); } catch (_) { /* yok */ } }
+  } finally { srv.kill("SIGTERM"); for (const x of ["", ".journal", ".journal.lock"]) fs.rmSync(ks + x, { force: true }); }
 
   // ══ L4 ══
   const bad = spawnSync(process.execPath, [SRC, "--seed-demo", `--port=${PORT}`, "--half-open-ttl-s=0"], { encoding: "utf8", timeout: 10000 });

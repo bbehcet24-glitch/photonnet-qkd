@@ -154,7 +154,10 @@
  *   --retired-state=<dosya>       → yeniden başlatmaya karşı (gelen kutusu için): içe aktarılan en yeni üretim anı
  *                                    anahtarlar havuza girmeden önce yazılır, başlangıçta su
  *                                    seviyesi olur (öncekiler ve producedAtMs'siz kayıt alınmaz).
- *   --issued-journal=<dosya>      → verildi günlüğü; --keystore ile HER ZAMAN tutulur (vars. <keystore>.issued). Dosyadan yüklenen
+ *   --issued-journal=<dosya>      → verildi günlüğü; --keystore ile HER ZAMAN tutulur. Vars. keystore'un DİZİNİNDE kme-issued.journal:
+ *                                    arayüz her dışa aktarımı yeni adla indirir ve dosya eski anahtarları da
+ *                                    içerir; dosya adına bağlı bir günlük onları yeniden verdirirdi. Başka
+ *                                    dizin ya da ikinci KME için yolu açıkça verin. Dosyadan yüklenen
  *                                    bir anahtar SAE'ye verilmeden önce key_ID'si diske işlenir (fdatasync, toplu). Yeniden
  *                                    başlatmada aynı keystore yüklenince: iki tarafa da verilmiş anahtar alınmaz, master'a
  *                                    verilip slave'in çekmediği anahtar yarı-açık olarak geri gelir, kalanlar kullanılabilir.
@@ -751,9 +754,16 @@ function persistImportedUpTo(ms) { // eşzamanlı, atomik (tmp + rename): anahta
   fs.renameSync(tmp, RETIRED_STATE);
   retiredStateMs = ms;
 }
+/** Günlük yolu keystore'un ADINA bağlı olamaz: exportForKME() her seferinde yeni adla, eski anahtarlarla birlikte iner. */
+function issuedJournalPath() {
+  if (args["issued-journal"]) return args["issued-journal"];
+  const old = `${args.keystore}.issued`; // dosya adına bağlı eski varsayılan: sessizce yok sayılırsa içindeki anahtarlar yeniden verilir
+  if (fs.existsSync(old)) throw new Error(`eski adlı verildi günlüğü bulundu (${old}) — --issued-journal=${old} ile başlatın ya da kme-issued.journal adına taşıyın`);
+  return require("path").join(require("path").dirname(args.keystore), "kme-issued.journal");
+}
 const store = new KMEKeyStore({ keyMaxAgeMs: KEY_MAX_AGE_MS, maxKeyCount: MAX_KEY_COUNT, retiredMax: RETIRED_MAX,
   watermarkMs: retiredStateMs, onBeforeImport: RETIRED_STATE ? persistImportedUpTo : null,
-  journal: args.keystore && !args["seed-demo"] ? new IssuedJournal(args["issued-journal"] || `${args.keystore}.issued`) : null });
+  journal: args.keystore && !args["seed-demo"] ? new IssuedJournal(issuedJournalPath()) : null });
 // Yarı-açık TTL süpürmesi: isteklerden bağımsız da çalışır (unref: süreci açık tutmaz).
 setInterval(() => store.expireHalfOpen(), Math.max(250, Math.min(5000, HALF_OPEN_TTL_MS / 4))).unref();
 if (KEY_MAX_AGE_MS != null) setInterval(() => { store.expireAged(); store.pruneRetired(); }, Math.max(100, Math.min(5000, KEY_MAX_AGE_MS / 10))).unref();
