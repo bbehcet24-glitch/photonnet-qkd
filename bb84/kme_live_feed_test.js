@@ -172,7 +172,7 @@ async function main() {
         `boş: enc → ${e0.status}, stok ${s0.n} · LEO oturumu ${leo.status} (${leo.acquisitionTimeS} s, artan ${out.f3.leo.spareBits} bit → ${nL} × 256 bit, atılan kuyruk ${L ? L.discardedBits : "—"} bit) → stok ${s1.n} ${JSON.stringify(s1.x.stored_by_source)} · ` +
         `enc → ${e1.status}, oturumun anahtarı: ${real}, dec → ${d1.status} · fiber ${fib.status} (${out.f3.fiber.spareBits} bit → ${nF} anahtar) → stok ${s2.n} / kapasite ${s2.max}, düşürülen ${s2.x.dropped_capacity_count} (beklenen ${droppedExp}), ${JSON.stringify(s2.x.stored_by_source)}`);
     }
-  } finally { srv.kill("SIGTERM"); try { fs.rmSync(inbox, { recursive: true, force: true }); } catch (_) { /* yok */ } }
+  } finally { srv.kill("SIGTERM"); for (const f of [inbox, `${inbox}.kme-issued.journal`]) fs.rmSync(f, { recursive: true, force: true }); }
 
   // ══ F4 ══
   const bad = spawnSync(process.execPath, [SRC, "--seed-demo", `--port=${PORT}`, "--max-key-count=0"], { encoding: "utf8", timeout: 10000 });

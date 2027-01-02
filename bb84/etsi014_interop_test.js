@@ -69,7 +69,7 @@ async function main() {
   const hashBefore = coreHash();
 
   buildKeystore(20);
-  const ourSrv = spawn("node", [path.join(__dirname, "etsi014_kme_server.js"), `--keystore=${KEYSTORE}`, `--port=${OUR_PORT}`,
+  const ourSrv = spawn("node", [path.join(__dirname, "etsi014_kme_server.js"), `--keystore=${KEYSTORE}`, `--issued-journal=${KEYSTORE}.journal`, `--port=${OUR_PORT}`,
     `--cert=${path.join(PKI, "localhost-cert.pem")}`, `--key=${path.join(PKI, "localhost-key.pem")}`, `--ca=${CA}`], { stdio: ["ignore", "pipe", "pipe"] });
   const refSrv = spawn("node", [path.join(__dirname, "etsi014_reference_kme.js"), `--port=${REF_PORT}`,
     `--cert=${path.join(PKI, "localhost-cert.pem")}`, `--key=${path.join(PKI, "localhost-key.pem")}`, `--ca=${CA}`], { stdio: ["ignore", "pipe", "pipe"] });

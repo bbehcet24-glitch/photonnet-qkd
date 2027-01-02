@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2027-01-02T16:14:53.685Z",
+  "checks": [
+    {
+      "name": "J1 SIGKILL sonrası yeniden başlatma: verilmiş 20 anahtarın hiçbiri yeniden verilmiyor, kalan 10 anahtar veriliyor",
+      "ok": true,
+      "detail": "1. süreç 20, 2. süreç 10, iki kez verilen 0/20"
+    },
+    {
+      "name": "J1 SIGTERM sonrası yeniden başlatma: verilmiş 20 anahtarın hiçbiri yeniden verilmiyor, kalan 10 anahtar veriliyor",
+      "ok": true,
+      "detail": "1. süreç 20, 2. süreç 10, iki kez verilen 0/20"
+    },
+    {
+      "name": "J2 Yeni adlı, eski anahtarları da içeren dışa aktarım: yalnız 5 yeni anahtar veriliyor",
+      "ok": true,
+      "detail": "1. süreç 20, 2. süreç 5, iki kez verilen 0"
+    },
+    {
+      "name": "J3 Yük altında (6 istemci) rastgele anlarda 8 kez SIGKILL: istemcilere ulaşan anahtarlarda tekrar yok",
+      "ok": true,
+      "detail": "8 turda 5701 anahtar alındı, tekrar 0"
+    },
+    {
+      "name": "J4 Gelen kutusu: aynı dosya yeniden başlatmadan sonra tekrar bırakılınca verilmiş 6 anahtar alınmıyor, kalan 4'ü veriliyor",
+      "ok": true,
+      "detail": "1. süreç 6, 2. süreç 4, iki kez verilen 0"
+    },
+    {
+      "name": "J5 İki süreç: portu alamayan süreç çalışanı etkilemiyor; günlüğü devralan süreçten sonra eskisi 503, yenisi çalışıyor, ortak anahtar yok",
+      "ok": true,
+      "detail": "port dolu → çıkış 1, çalışan süreç 5/5 verdi; devralmadan sonra eski → 503, yeni 20 anahtar, ortak 0"
+    },
+    {
+      "name": "J6 Günlük çalışırken silinince enc_keys 503 ve yanıtta anahtar yok; /status issued_journal.ok = false",
+      "ok": true,
+      "detail": "önce 200, sonra 503; {\"ok\":false,\"entries\":1,\"restored\":0}"
+    },
+    {
+      "name": "J7 Yarım son satır: 3 açılışta 10 anahtarın her biri bir kez; ortası bozuk ya da oluşturulamayan günlükle sunucu başlamıyor",
+      "ok": true,
+      "detail": "verilen 4 + 3 + 3, farklı 10; bozuk günlük → çıkış 1, dizin yok → çıkış 1"
+    },
+    {
+      "name": "J8 Günlük hata verince anahtar havuzda kalıyor; 250 teslimlik günlük 110 kayda sıkışıyor, yeniden yüklenen depo 250'nin hiçbirini almıyor; günlükte anahtar yok",
+      "ok": true,
+      "detail": "hata → 503, havuz 3/3; günlük 13333 → 5928 B (110 kayıt), yeniden yüklenen 111, yeniden alınan 0, sızan anahtar false"
+    }
+  ],
+  "passed": 9,
+  "total": 9
+}

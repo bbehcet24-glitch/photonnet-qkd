@@ -49,7 +49,7 @@ Karar matrisi tek bir bağlantı yerine iki düzeyde uygulanır, çünkü çok-d
 - `self.mtlsAllowed=false` olduğunda da oturum kesilir. Keep-alive ile açık kalan oturumlar da 200 ms içinde kesilir.
 - Çağıran SAE'nin düğümüne teslim izinli değilse istek 503 alır. `enc_keys` isteğinde karşı tarafın düğümüne teslim izinli değilse yine 503 döner, böylece yarı-açık anahtar bırakılmaz.
 
-Uçtan-uca anahtarlar KME'ye `--keystore-inbox` dizini üzerinden verilir: dosya atomik yazılır, merge ile yüklenir, sonra silinir. Bayraklar verilmezse KME'nin davranışı eskisiyle birebir aynıdır. Üretim derlemesi (`build_production_server.js`) temiz geçer ve kapı orada da çalışır: dosya yoksa oturum kesilir, taze dosyada 200 döner, 2,3 s bayat dosyada oturum yine kesilir.
+Uçtan-uca anahtarlar KME'ye `--keystore-inbox` dizini üzerinden verilir: dosya atomik yazılır, merge ile yüklenir, sonra silinir. Verilen `key_ID`'ler gelen kutusunun yanındaki `<dizin>.kme-issued.journal` dosyasına, teslimden önce yazılır (`--issued-journal`). Bayraklar verilmezse KME'nin davranışı eskisiyle birebir aynıdır. Üretim derlemesi (`build_production_server.js`) temiz geçer ve kapı orada da çalışır: dosya yoksa oturum kesilir, taze dosyada 200 döner, 2,3 s bayat dosyada oturum yine kesilir.
 
 **Mimari sınır.** Bu referans KME, ETSI 014'ün iki-KME senkronizasyonunu uygulamaz; tek KME bir rotanın iki ucuna da hizmet eder. Test ağında her talebin anahtarları master tarafı KME'ye enjekte edilir. Slave SAE de o KME'den `dec_keys` çeker. Karşı düğümün kalkan durumu, kapıdaki `peers` alanıyla uygulanır.
 
