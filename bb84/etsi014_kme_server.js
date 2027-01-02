@@ -815,11 +815,14 @@ if (RETIRED_STATE) {
   try { const j = JSON.parse(fs.readFileSync(RETIRED_STATE, "utf8")); if (Number.isFinite(j.importedUpToMs)) retiredStateMs = j.importedUpToMs; }
   catch (e) { if (e.code !== "ENOENT") throw new Error(`--retired-state okunamadı (${RETIRED_STATE}): ${e.message}`); }
 }
-function persistImportedUpTo(ms) { // eşzamanlı, atomik (tmp + rename): anahtarlar havuza girmeden önce diskte
+function persistImportedUpTo(ms) { // eşzamanlı, atomik, dayanıklı: anahtarlar havuza girmeden önce diskte
   if (retiredStateMs != null && ms <= retiredStateMs) return;
-  const tmp = `${RETIRED_STATE}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify({ importedUpToMs: ms, savedAt: Date.now() }), { mode: 0o600 });
+  // Dayanıklı: geçici dosya fsync edilir, yerine taşınır, dizin fsync edilir. Önceden fsync yoktu; kme_power_loss_test.js
+  // elektrik kesintisinde dosyanın boş ya da yarım kalabildiğini ve KME'nin açılmayı reddettiğini gösterdi.
+  const tmp = `${RETIRED_STATE}.${process.pid}.tmp`, fd = fs.openSync(tmp, "w", 0o600);
+  try { fs.writeFileSync(fd, JSON.stringify({ importedUpToMs: ms, savedAt: Date.now() })); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   fs.renameSync(tmp, RETIRED_STATE);
+  try { const d = fs.openSync(require("path").dirname(require("path").resolve(RETIRED_STATE)), "r"); fs.fsyncSync(d); fs.closeSync(d); } catch (_) { /* dizin fsync'i her dosya sisteminde yok */ }
   retiredStateMs = ms;
 }
 /** Günlük yolu keystore'un ADINA bağlı olamaz: exportForKME() her seferinde yeni adla, eski anahtarlarla birlikte iner. */

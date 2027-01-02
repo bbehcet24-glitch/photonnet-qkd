@@ -583,8 +583,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Bağımlılıklar (TypeScript 6.0.3 sabit, Flask)
+      - name: Bağımlılıklar (TypeScript 6.0.3 sabit, Flask, strace — kme_power_loss_test.js)
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y strace
           npm install --no-save typescript@6.0.3
           pip install -r hal/requirements.txt
 
