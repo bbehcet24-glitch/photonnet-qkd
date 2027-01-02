@@ -287,7 +287,8 @@ function runControlled(pairs, opts = {}) {
 // 4) ÖNERİLEN φ_high — ölçüt AÇIK, kısıt TÜRETİLMİŞ
 // ══════════════════════════════════════════════════════════
 /**
- * ÖNERİLEN ÜRETİM AYARI: φ_high = 0,80  (varsayılan/"dengeli" profil)
+ * ÖNERİLEN ÜRETİM AYARI: φ_high = 0,90 (çekirdek v6.6 Cascade'iyle yeniden ölçüldü; v6.5 ölçümünde 0,80 "dengeli").
+ * Aşağıdaki gerekçe ve sayılar v6.5 ölçümünden; yeniden ölçüm: RECOMMENDED_PHI_HIGH yanındaki not ve bb84/docs/PHI_HIGH.md §0.
  *
  * ── ÖNCE REDDEDİLEN ÖLÇÜT ──
  * İlk yaklaşım "her çalışma noktasında sıçrama reddini tabanın 1 puan
