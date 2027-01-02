@@ -20,6 +20,10 @@
  *   G11 Gelen kutusu günlüğü sınırlıdır (--retired-max): parça atıldıktan, hatta parça değiştirmenin ortasında çökmeden sonra da verilmiş
  *       anahtar alınmaz; daha yeni dosya alınır, producedAtMs'siz atılmışsa producedAtMs'siz dosya alınmaz.
  *   G12 Parça değiştirirken yük altında 5 kez SIGKILL, her seferinde aynı dosya yeniden bırakılır: hiçbir anahtar iki kez verilmez.
+ *   G13 Kullanılmış anahtar diskten silinir: iki tarafa verilen anahtarlar 1 s içinde keystore dosyasından çıkar, yarı-açık ve
+ *       kullanılmamışlar kalır, dosya modu 600; eski dosyanın verisi sıfırlanır (sabit bağlantıyla görülür); açılışta günlüğe göre
+ *       kullanılmış olanlar hemen çıkarılır; dosya yazılamazken anahtar verilmeye devam eder ve /status bildirir; gelen kutusu
+ *       dosyası silinmeden önce sıfırlanır.
  * Kendi PKI'sını kurar. Port 9471–9479.
  */
 const fs = require("fs"), os = require("os"), path = require("path"), vm = require("vm"), https = require("https"), tls = require("tls"), crypto = require("crypto");
@@ -115,6 +119,38 @@ const ids = (r) => ((r.json && r.json.keys) || []).map((k) => k.key_ID), ref = (
       await sleep(250 + Math.random() * 150); await k.stop("SIGKILL"); stop = true; await Promise.all(w); ag.destroy(); if (got) rounds++; if (fs.existsSync(journals(inbox)[1])) rotated++;
     }
     chk("G12 Parça değiştirirken yük altında SIGKILL, aynı dosya her seferinde yeniden bırakılıyor: hiçbir anahtar iki kez verilmiyor", dup === 0 && rounds === 5 && rotated === 5 && seen.size > 5000, `${rounds} turda ${seen.size} anahtar, tekrar ${dup}; parça değiştirilen tur ${rotated}`);
+  }
+
+  // ══ G13 ══ kullanılmış anahtar diskten
+  {
+    const d = fs.mkdtempSync(path.join(TMP, "g13-")), ks = path.join(d, "export.json"), obj = mk(30); fs.writeFileSync(ks, JSON.stringify(obj), { mode: 0o600 });
+    const old = path.join(d, "eski-ad.json"); fs.linkSync(ks, old); // dosyanın ikinci adı: KME'nin yerine koyduğu yeni dosya onu etkilemez
+    const has = (f, k) => fs.readFileSync(f, "latin1").includes(k), keysIn = (f) => Object.values(JSON.parse(fs.readFileSync(f, "utf8")).routes).flat().length;
+    let k = await kme(9479, [`--keystore=${ks}`]);
+    const done = await call(9479, M, "POST", ENC, { number: 10 }); await call(9479, S, "POST", DEC, ref(ids(done)));
+    const half = await call(9479, M, "POST", ENC, { number: 5 });
+    await sleep(1500);
+    const n1 = keysIn(ks), gone = done.json.keys.every((q) => !has(ks, q.key)), halfKept = half.json.keys.every((q) => has(ks, q.key)), mode = (fs.statSync(ks).mode & 0o777).toString(8);
+    const oldZero = fs.readFileSync(old).every((b) => b === 0) && fs.statSync(old).size > 0, st1 = (await call(9479, M, "GET", STATUS)).json.status_extension.keystore_scrub;
+    // yazılamazken: geçici adın yerinde bir dizin
+    const blocker = `${ks}.${k.p.pid}.scrub.tmp`; fs.mkdirSync(blocker);
+    const more = await call(9479, M, "POST", ENC, { number: 2 }); await call(9479, S, "POST", DEC, ref(ids(more))); await sleep(1300);
+    const st2 = (await call(9479, M, "GET", STATUS)).json.status_extension.keystore_scrub, still = (await call(9479, M, "POST", ENC, { number: 1 })).status;
+    fs.rmdirSync(blocker); await sleep(2300);
+    const st3 = (await call(9479, M, "GET", STATUS)).json.status_extension.keystore_scrub, moreGone = more.json.keys.every((q) => !has(ks, q.key));
+    await k.stop("SIGKILL");
+    // açılışta: eski tam dosya geri konursa kullanılmışlar hemen çıkar
+    fs.writeFileSync(ks, JSON.stringify(obj), { mode: 0o600 }); k = await kme(9479, [`--keystore=${ks}`]); await sleep(400);
+    const atStart = done.json.keys.every((q) => !has(ks, q.key)) && more.json.keys.every((q) => !has(ks, q.key)), n2 = keysIn(ks); await k.stop();
+    // gelen kutusu: bırakılan dosyanın ikinci adı
+    const inbox = path.join(d, "inbox"); fs.mkdirSync(inbox); k = await kme(9479, [`--keystore-inbox=${inbox}`]);
+    const t = path.join(d, "bir.tmp"), keep = path.join(d, "bir-kopya"); fs.writeFileSync(t, JSON.stringify(mk(3)), { mode: 0o600 }); fs.linkSync(t, keep); fs.renameSync(t, path.join(inbox, "bir.json"));
+    for (let i = 0; i < 40 && fs.existsSync(path.join(inbox, "bir.json")); i++) await sleep(50);
+    const inboxZero = fs.readFileSync(keep).every((b) => b === 0) && fs.statSync(keep).size > 0; await k.stop();
+    chk("G13 Kullanılmış anahtar 1 s içinde keystore dosyasından çıkıyor (eski verisi sıfırlanmış), yarı-açık ve kullanılmamışlar kalıyor; açılışta da; dosya yazılamazken teslim sürüyor ve /status bildiriyor; gelen kutusu dosyası sıfırlanıyor",
+      n1 === 20 && gone && halfKept && mode === "600" && oldZero && st1.ok && st1.rewrites >= 1 && st2.ok === false && still === 200 && st3.ok && moreGone && atStart && n2 === 18 && inboxZero,
+      `1 s sonra dosyada ${n1} anahtar (30 − 10 teslim), teslim edilenler ${gone ? "yok" : "VAR"}, yarı-açıklar ${halfKept ? "duruyor" : "YOK"}, mod ${mode}, eski dosya sıfır: ${oldZero}; ` +
+      `yazılamazken ok=${st2.ok} (${st2.last_error}), enc → ${still}; düzelince ok=${st3.ok}, yeniden yazım ${st3.rewrites}; açılışta temizlendi: ${atStart} (${n2} anahtar = 30 − 12 teslim); gelen kutusu dosyası sıfır: ${inboxZero}`);
   }
 
   // ══ G2 ══

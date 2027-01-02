@@ -163,6 +163,14 @@
  *                                    verilip slave'in çekmediği anahtar yarı-açık olarak geri gelir, kalanlar kullanılabilir.
  *                                    Günlük yazılamıyorsa anahtar verilmez (503), okunamıyorsa sunucu başlamaz. Anahtar
  *                                    materyali içermez. Aynı günlüğü iki KME aynı anda kullanamaz (kilit).
+ *   --keystore-scrub-ms=<ms>      → KULLANILMIŞ ANAHTARI DİSKTEN SİLME (vars. 1000, 0–600000). İki tarafa da verilen, ömrü dolan
+ *                                    ya da kapasiteden düşen anahtar en geç bu süre sonra --keystore dosyasından da çıkar: dosya
+ *                                    geçici bir adla yazılır, fsync edilir, yerine taşınır; eski dosyanın verisi sıfırlarla
+ *                                    ezilir. Açılışta günlüğe göre kullanılmış olanlar hemen çıkarılır. Gelen kutusu dosyaları da
+ *                                    silinmeden önce sıfırlanır. SINIR: SSD, kopyalayarak yazan (CoW) ya da günlüklü dosya
+ *                                    sistemleri eski blokları saklayabilir; anahtar dizini şifreli bir birimde (ör. LUKS)
+ *                                    tutulmalıdır. Tarayıcının indirdiği dışa aktarım dosyası KME'nin dışındadır, elle silinmeli.
+ *                                    Dosya yazılamazsa KME anahtar vermeyi sürdürür ve /status keystore_scrub.ok = false bildirir.
  *   --inbox-journal=<dosya>       → gelen kutusundan yüklenen anahtarların verildi günlüğü; --keystore-inbox ile HER ZAMAN tutulur.
  *                                    Vars. <dizin>.kme-issued.journal (dizinin yanında). Kurallar --issued-journal ile aynı:
  *                                    dosya yeniden başlatmadan sonra tekrar bırakılırsa verilmiş anahtar alınmaz, yarı-açık olan
@@ -395,6 +403,7 @@ class KMEKeyStore {
     return n;
   }
   _zeroizeAndDelete(map, entry) {
+    if (this.onKeystoreRemoval && this.journal && entry.journal === this.journal) this.onKeystoreRemoval(entry);
     this._retire(entry);
     if (entry.keyBuf) entry.keyBuf.fill(0);
     entry.keyBuf = null;
@@ -825,6 +834,60 @@ const store = new KMEKeyStore({ keyMaxAgeMs: KEY_MAX_AGE_MS, maxKeyCount: MAX_KE
   journal: args.keystore && !args["seed-demo"] ? openJournal(issuedJournalPath(), "issued-journal") : null,
   inboxJournal: args["keystore-inbox"] ? openJournal(args["inbox-journal"] || `${require("path").resolve(args["keystore-inbox"])}.kme-issued.journal`, "inbox-journal", { segmentRows: RETIRED_MAX }) : null });
 if (store.inboxJournal && store.inboxJournal.existed) console.log(`[KME] Gelen kutusu günlüğü '${store.inboxJournal.file}': önceki çalışmalarda verilmiş ${store.inboxJournal.state.size} key_ID biliniyor`);
+// ── KULLANILMIŞ ANAHTARI KEYSTORE DOSYASINDAN SİLME (--keystore-scrub-ms) ──
+// Havuz bellekte tükenir, --keystore dosyası ise diskte değişmeden kalıyordu: teslim edilmiş her anahtar düz metin olarak diskte
+// duruyordu. Dosya, bellekte hâlâ gereken anahtarlarla (kullanılmamış + yarı-açık) yeniden yazılır. Sıra: önce günlük diske iner,
+// sonra dosya; arada çökülürse dosyada fazladan bir anahtar kalır ve günlük onu yine de vermez — silmek çift teslime yol açamaz.
+const KEYSTORE_SCRUB_MS = (() => {
+  const v = args["keystore-scrub-ms"] == null ? 1000 : Number(args["keystore-scrub-ms"]);
+  if (!Number.isInteger(v) || v < 0 || v > 600000) throw new Error(`--keystore-scrub-ms 0–600000 aralığında tamsayı olmalı (alınan: ${args["keystore-scrub-ms"]})`);
+  return v;
+})();
+/** Dosyayı sıfırlarla ezer ve fsync eder (en iyi çaba: yerinde yazan dosya sistemlerinde eski veriyi siler). */
+function zeroFillFd(fd) {
+  const size = fs.fstatSync(fd).size, z = Buffer.alloc(Math.min(size, 1 << 20));
+  for (let off = 0; off < size; off += z.length) fs.writeSync(fd, z, 0, Math.min(z.length, size - off), off);
+  fs.fsyncSync(fd);
+}
+const scrub = { ok: true, rewrites: 0, removedSinceLast: 0, lastError: null, timer: null, running: false };
+function keystoreSnapshot() {
+  const routes = {};
+  for (const [rk, map] of Object.entries(store.routes)) {
+    const list = [];
+    for (const e of map.values()) if (e.keyBuf && e.journal === store.journal)
+      list.push({ key_ID: e.key_ID, key: e.keyBuf.toString("base64"), sizeBits: e.sizeBits, blockIndex: e.blockIndex,
+        ...(e.producedAtMs != null ? { producedAtMs: e.producedAtMs } : {}), ...(e.source != null ? { source: e.source } : {}) });
+    if (list.length) routes[rk] = list;
+  }
+  return { routes, exportNote: "GERÇEK ANAHTAR MATERYALİ İÇERİR — KME kullanılmış anahtarları bu dosyadan siler (--keystore-scrub-ms)." };
+}
+async function scrubKeystore() {
+  scrub.timer = null;
+  if (scrub.running) { scheduleScrub(); return; }
+  scrub.running = true;
+  try {
+    await store.journal.commit(); // günlük önce
+    const file = require("path").resolve(args.keystore), tmp = `${file}.${process.pid}.scrub.tmp`;
+    const data = JSON.stringify(keystoreSnapshot());
+    const fd = fs.openSync(tmp, "w", 0o600);
+    try { fs.writeFileSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    let old = null; try { old = fs.openSync(file, "r+"); } catch (_) { /* yoksa ezilecek bir şey yok */ }
+    try {
+      fs.renameSync(tmp, file);
+      try { const d = fs.openSync(require("path").dirname(file), "r"); fs.fsyncSync(d); fs.closeSync(d); } catch (_) { /* dizin fsync'i yok */ }
+      if (old != null) zeroFillFd(old); // eski inode'un verisi (artık adı yok)
+    } finally { if (old != null) fs.closeSync(old); }
+    scrub.rewrites++; scrub.removedSinceLast = 0; scrub.ok = true; scrub.lastError = null;
+  } catch (e) {
+    scrub.ok = false; scrub.lastError = e.code || e.message;
+    console.error(`[KME] Keystore dosyasından kullanılmış anahtarlar SİLİNEMEDİ (${args.keystore}): ${scrub.lastError} — anahtar teslimi sürüyor, silme ${KEYSTORE_SCRUB_MS} ms sonra yeniden denenecek`);
+    try { fs.rmSync(`${require("path").resolve(args.keystore)}.${process.pid}.scrub.tmp`, { force: true }); } catch (_) { /* yok */ }
+    if (scrub.removedSinceLast > 0) setTimeout(scheduleScrub, Math.max(KEYSTORE_SCRUB_MS, 1000)).unref();
+  } finally { scrub.running = false; }
+}
+function scheduleScrub() { if (!scrub.timer) { scrub.timer = setTimeout(() => { scrubKeystore(); }, KEYSTORE_SCRUB_MS); } }
+if (store.journal) store.onKeystoreRemoval = () => { scrub.removedSinceLast++; scheduleScrub(); };
+
 // Yarı-açık TTL süpürmesi: isteklerden bağımsız da çalışır (unref: süreci açık tutmaz).
 setInterval(() => store.expireHalfOpen(), Math.max(250, Math.min(5000, HALF_OPEN_TTL_MS / 4))).unref();
 if (KEY_MAX_AGE_MS != null) setInterval(() => { store.expireAged(); store.pruneRetired(); }, Math.max(100, Math.min(5000, KEY_MAX_AGE_MS / 10))).unref();
@@ -835,6 +898,10 @@ if (args["seed-demo"]) {
 } else if (args.keystore) {
   const raw = JSON.parse(fs.readFileSync(args.keystore, "utf8"));
   store.loadFromExport(raw, { keystore: true });
+  // Dosyada bellekte olmayan (kullanılmış, reddedilmiş) anahtar varsa dosya hemen temizlenir
+  const inFile = Object.values(raw.routes || {}).reduce((s, l) => s + (Array.isArray(l) ? l.length : 0), 0);
+  const kept = Object.values(keystoreSnapshot().routes).reduce((s, l) => s + l.length, 0);
+  if (kept < inFile) { scrub.removedSinceLast += inFile - kept; scrub.timer = setTimeout(() => { scrubKeystore(); }, 0); }
   const routeCounts = Object.entries(store.routes).map(([k, v]) => `${k}:${v.size}`).join(", ");
   if (store.journal.existed) console.log(`[KME] Verildi günlüğü '${store.journal.file}': ${store.rejectedReplayCount} kullanılmış anahtar atlandı, ${store.halfOpenCount} yarı-açık anahtar geri yüklendi`);
   console.log(`[KME] '${args.keystore}' içe aktarıldı — rotalar: ${routeCounts || "(boş)"}`);
@@ -905,6 +972,7 @@ function drainKeystoreInbox() {
       inboxRejectedFiles++;
       console.error(`[KME] Gelen kutusu dosyası REDDEDİLDİ (${n}): ${e.message}`);
     } finally {
+      try { const fd = fs.openSync(fp, "r+"); try { zeroFillFd(fd); } finally { fs.closeSync(fd); } } catch (_) { /* en iyi çaba */ }
       try { fs.unlinkSync(fp); } catch (e) { /* zaten silinmiş olabilir */ }
     }
   }
@@ -1132,6 +1200,7 @@ async function handleStatus(req, res, counterpartSaeId) {
     status_extension: {
       photonnet_note: "Bu KME yalnızca CascadeReconciliation.reconcile() ile residualErrors=0 doğrulanmış VE QKDSecurityProof.secureKeyLengthWithMu() ile ℓ>0 finite-key-kanıtlı bloklardan üretilmiş anahtarları servis eder.",
       half_open_ttl_s: HALF_OPEN_TTL_MS / 1000,
+      keystore_scrub: store.journal ? { ok: scrub.ok, rewrites: scrub.rewrites, pending_removals: scrub.removedSinceLast, last_error: scrub.lastError, delay_ms: KEYSTORE_SCRUB_MS } : null,
       half_open_count: store.halfOpenCount,
       destroyed_count: store.destroyedCount,
       expired_half_open_count: store.expiredCount,
