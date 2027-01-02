@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T23:39:26.297Z",
+  "generatedAt": "2027-01-02T18:03:28.613Z",
   "checks": [
     {
       "name": "Ölçülen tabanlar teorik oranlarla uyuşuyor (E91 1/9 ve 1/9, BBM92 1/4 ve 1/2)",
@@ -19,17 +19,17 @@
     {
       "name": "p'nin İÇ OPTİMUMU var: p→1'de ℓ tekrar düşüyor (PE örneklemi çöküyor)",
       "ok": true,
-      "detail": "en iyi ölçülen p=0.85 → ℓ=103.979 · p=0.98 → ℓ=230 (μ 0.417746)"
+      "detail": "en iyi ölçülen p=0.85 → ℓ=104.108 · p=0.98 → ℓ=406 (μ 0.417746)"
     },
     {
       "name": "Türetilen p*, ölçülen en iyi p ile uyuşuyor (±0,08)",
       "ok": true,
-      "detail": "türetilen p* = 0.84994 (öngörülen ℓ 102.631) · ölçülen en iyi p = 0.85 (ℓ 103.979)"
+      "detail": "türetilen p* = 0.84994 (öngörülen ℓ 102.631) · ölçülen en iyi p = 0.85 (ℓ 104.108)"
     },
     {
       "name": "ℓ kazancı, baz eşleşme kazancından KÜÇÜK (μ bedeli gerçek)",
       "ok": true,
-      "detail": "baz eşleşme ×2.845 ama ℓ ×2.36 — aradaki fark μ'nün bedeli"
+      "detail": "baz eşleşme ×2.845 ama ℓ ×2.361 — aradaki fark μ'nün bedeli"
     },
     {
       "name": "Hedeflenen ×4,5, E91 tabanına göre AŞILIYOR; yansız BBM92 tabanına göre aşılmıyor",
@@ -92,7 +92,7 @@
       "mu": 0.025212,
       "ePh": 0.051421,
       "eBit": 0,
-      "ell": 44055,
+      "ell": 44092,
       "basisGainVsUnbiased": 0.989,
       "basisGainVsE91": 2.232
     },
@@ -105,7 +105,7 @@
       "mu": 0.026811,
       "ePh": 0.051558,
       "eBit": 0,
-      "ell": 62685,
+      "ell": 62743,
       "basisGainVsUnbiased": 1.42,
       "basisGainVsE91": 3.206
     },
@@ -118,7 +118,7 @@
       "mu": 0.032374,
       "ePh": 0.053996,
       "eBit": 0,
-      "ell": 81296,
+      "ell": 81380,
       "basisGainVsUnbiased": 1.931,
       "basisGainVsE91": 4.358
     },
@@ -131,7 +131,7 @@
       "mu": 0.037595,
       "ePh": 0.053335,
       "eBit": 0,
-      "ell": 90571,
+      "ell": 90668,
       "basisGainVsUnbiased": 2.21,
       "basisGainVsE91": 4.987
     },
@@ -144,7 +144,7 @@
       "mu": 0.046059,
       "ePh": 0.051513,
       "eBit": 0,
-      "ell": 99350,
+      "ell": 99462,
       "basisGainVsUnbiased": 2.521,
       "basisGainVsE91": 5.691
     },
@@ -157,7 +157,7 @@
       "mu": 0.061005,
       "ePh": 0.049083,
       "eBit": 0,
-      "ell": 103979,
+      "ell": 104108,
       "basisGainVsUnbiased": 2.845,
       "basisGainVsE91": 6.421
     },
@@ -170,7 +170,7 @@
       "mu": 0.090382,
       "ePh": 0.048353,
       "eBit": 0,
-      "ell": 97836,
+      "ell": 97983,
       "basisGainVsUnbiased": 3.194,
       "basisGainVsE91": 7.209
     },
@@ -183,7 +183,7 @@
       "mu": 0.182654,
       "ePh": 0.050505,
       "eBit": 0,
-      "ell": 56167,
+      "ell": 56332,
       "basisGainVsUnbiased": 3.562,
       "basisGainVsE91": 8.041
     },
@@ -196,7 +196,7 @@
       "mu": 0.417746,
       "ePh": 0.052632,
       "eBit": 0,
-      "ell": 230,
+      "ell": 406,
       "basisGainVsUnbiased": 3.789,
       "basisGainVsE91": 8.552
     }
@@ -210,7 +210,7 @@
     "mu": 0.061005,
     "ePh": 0.049083,
     "eBit": 0,
-    "ell": 103979,
+    "ell": 104108,
     "basisGainVsUnbiased": 2.845,
     "basisGainVsE91": 6.421
   },
@@ -227,7 +227,7 @@
   "gains": {
     "basisMatchGainVsUnbiased": 2.845,
     "basisMatchGainVsE91": 6.421,
-    "ellGainVsUnbiased": 2.36,
+    "ellGainVsUnbiased": 2.361,
     "note": "Baz eşleşme kazancı ile ℓ kazancı AYNI DEĞİLDİR: anahtar turu artarken PE örneklemi küçülür ve μ büyür."
   },
   "scaleWithBlockSize": [
@@ -236,18 +236,18 @@
       "derivedP": 0.64355,
       "keyRoundFraction": 0.40133,
       "basisGainVsUnbiased": 1.675,
-      "ell": 275,
-      "ellBase": 173,
-      "ellGain": 1.59
+      "ell": 263,
+      "ellBase": 161,
+      "ellGain": 1.634
     },
     {
       "rounds": 14620,
       "derivedP": 0.70534,
       "keyRoundFraction": 0.49254,
       "basisGainVsUnbiased": 1.965,
-      "ell": 1938,
-      "ellBase": 1143,
-      "ellGain": 1.696
+      "ell": 1930,
+      "ellBase": 1133,
+      "ellGain": 1.703
     },
     {
       "rounds": 29240,
@@ -255,35 +255,35 @@
       "keyRoundFraction": 0.55144,
       "basisGainVsUnbiased": 2.208,
       "ell": 5392,
-      "ellBase": 3040,
-      "ellGain": 1.774
+      "ellBase": 3033,
+      "ellGain": 1.778
     },
     {
       "rounds": 73101,
       "derivedP": 0.7935,
       "keyRoundFraction": 0.62124,
       "basisGainVsUnbiased": 2.508,
-      "ell": 18292,
-      "ellBase": 9316,
-      "ellGain": 1.964
+      "ell": 18310,
+      "ellBase": 9317,
+      "ellGain": 1.965
     },
     {
       "rounds": 146202,
       "derivedP": 0.82378,
       "keyRoundFraction": 0.67191,
       "basisGainVsUnbiased": 2.707,
-      "ell": 43578,
-      "ellBase": 20541,
-      "ellGain": 2.122
+      "ell": 43633,
+      "ellBase": 20554,
+      "ellGain": 2.123
     },
     {
       "rounds": 292403,
       "derivedP": 0.84994,
       "keyRoundFraction": 0.714,
       "basisGainVsUnbiased": 2.876,
-      "ell": 104582,
-      "ellBase": 44055,
-      "ellGain": 2.374
+      "ell": 104710,
+      "ellBase": 44092,
+      "ellGain": 2.375
     }
   ],
   "theoreticalCeiling": 3.944,

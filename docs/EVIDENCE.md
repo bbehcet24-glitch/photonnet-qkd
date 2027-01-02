@@ -2,7 +2,7 @@
 
 Every full `npm test` run since core v5.1 records, at the start of the run, the git commit, whether the working
 tree was clean and the SHA-256 of `bb84/photonnet_core.js` (`ci-reports/npm_test_summary.json`; the 📈 SONUÇLAR tab
-shows the commit). This file lists the runs behind the v5.1–v6.5 revisions, newest first. Since core v5.3 every run also
+shows the commit). This file lists the runs behind the v5.1–v6.6 revisions, newest first. Since core v5.3 every run also
 records the SHA-256 of each test file and an aggregate (`testFilesSha256`), so "only the tests changed" can be
 checked by comparing the core hash and the test-file hash of two runs. The `npm test` and UI runs are local (Linux, Node
 22.23.4, Python 3.13.18); the GitHub Actions run is listed in its own section.
@@ -54,6 +54,17 @@ Run 110 (`44c6573`): gates 1, 2, 3a (3 m 57 s), 3b ephemeral, 3c, 3d and 5 (`npm
 skipped (`gh run watch` on the user's machine). The public run page shows no annotations, in particular no Node.js 20 deprecation
 notice, after `44c6573` moved `action-junit-report` and `setup-python` to their Node 24 releases. `download-artifact@v4`, used only by
 gate 4, was not exercised in this run. Scheduled runs #95–#106 (22–28 Nov) succeeded; #94 is the only failure on the first page of runs. Its failed-step log (`gh run view 44897487726 --log-failed`, read on the user's machine) shows `✗ core_v4_session_test.js (çıkış 1)` after 222 s. That run is one of the two named in `2ac75d4` (2026-11-23): T1–T5 drew session entropy from `crypto.randomBytes` and compared random outcomes with fixed thresholds (9 of 120 local runs failed); they now use a fixed-seed generator, pass conditions and core unchanged. The same log shows the Node.js 20 deprecation notice for `checkout@v4`, `setup-node@v4`, `setup-python@v5` and `upload-artifact@v4`, which `1054d48` and `44c6573` later moved to Node 24 releases.
+
+## Core v6.6 (`7ad13c8`: efficient Cascade)
+
+New runner item: `core_v66_cascade_test.js` (7 checks). Sessions compared with recorded digests now select the old Cascade
+(`ecProtocol: "cascade-1993"`); the digests are unchanged. Other changed conditions: `docs/TEST_CHANGELOG.md`. The branch also contains the
+KME journal fixes `14de413` and `68fe020`, merged to `master` in `1ace34e`. `docs/PERFORMANCE_RELIABILITY.md` was not regenerated: its
+leakage section describes the Cascade up to v6.5.
+
+| Commit | What it is | Tree | Core SHA-256 | Test files SHA-256 | Result | Run started (UTC) |
+|---|---|---|---|---|---|---|
+| `7ad13c8` | core v6.6 | clean | `4d5cf203…466e40` | `e30d1f45…` (128 files) | **130/130** | 2027-01-02 18:02:07 |
 
 ## Core v6.5 and KME fixes (`a73c9b3`)
 

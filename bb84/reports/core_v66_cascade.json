@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2027-01-02T18:03:17.538Z",
+  "checks": [
+    {
+      "name": "K4 cascade-1993 v6.5 ile bit bit aynı (anahtar, sızıntı, parite kaydı); bilinmeyen protokol adı reddediliyor",
+      "ok": true,
+      "detail": "5/5 eşleşti; bilinmeyen ad: RangeError"
+    },
+    {
+      "name": "K1 Alice'ten yalnız parite alabilen bağımsız bir Bob aynı anahtara ulaşıyor ve tam leakedBits kadar parite istiyor; her biri kimlik doğrulama kaydına bir kez giriyor",
+      "ok": true,
+      "detail": "n 1: 1 sayılan / 1 istenen; n 2: 16 sayılan / 16 istenen; n 37: 34 sayılan / 34 istenen; n 500: 69 sayılan / 69 istenen; n 1200: 332 sayılan / 332 istenen; n 2000: 112 sayılan / 112 istenen; n 900: 545 sayılan / 545 istenen"
+    },
+    {
+      "name": "K2 n = 10⁵: f_EC ≤ 1,07; Lizbon deneyinin beş noktasında deneyin Cascade'inden düşük",
+      "ok": true,
+      "detail": "Lizbon: 1.33 dB 1.027 (deney 1.12), 4.76 dB 1.031 (deney 1.112), 10.21 dB 1.024 (deney 1.123), 16.68 dB 1.025 (deney 1.121), 24.82 dB 1.026 (deney 1.136); QBER: %1 1.024, %2 1.026, %3 1.035, %5 1.041, %8 1.050, %10 1.062"
+    },
+    {
+      "name": "K3 Küçük bloklarda uzlaşmama ≤ %0,3 ve düşük QBER'de 1993 sürümününkinin onda birinden az",
+      "ok": true,
+      "detail": "n 300, %2: %0.00 (1993: %14.57); n 1000, %0.5: %0.00 (1993: %14.77); n 1000, %5: %0.03 (1993: %0.23); n 4000, %5: %0.07 (1993: %0.00)"
+    },
+    {
+      "name": "K5 QBER tahmini yarısı ya da iki katıyken ve hatalar 10'luk kümelerdeyken uzlaşıyor, f_EC ≤ 1,15",
+      "ok": true,
+      "detail": "0.5× 1.041, 2× 1.031; kümelenmiş (QBER %3.2) 1.032"
+    },
+    {
+      "name": "K6 Oturum: ℓ ölçülen sızıntıyla hesaplanıyor; aynı darbelerle 1993 sürümünden uzun anahtar, aynı mesaj",
+      "ok": true,
+      "detail": "ℓ 17651 → 31468 (+%78.3); ℓ 10717 → 24209 (+%125.9); ℓ 15709 → 29337 (+%86.8)"
+    },
+    {
+      "name": "Çekirdek hash'i CORE_CHANGELOG.md'de kayıtlı",
+      "ok": true,
+      "detail": "4d5cf20345008553…"
+    }
+  ],
+  "passed": 7,
+  "total": 7
+}

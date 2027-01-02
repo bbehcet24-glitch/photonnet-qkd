@@ -45,7 +45,7 @@ const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol;
   const rows = []; let ok = true;
   for (const [km, n, seed] of [[85, 1, 3], [452, 8, 5], [180, 3, 7]]) {
     const hc = RHC([{ km, nm: 1550 }], n);
-    const base = { msg: "Merhaba Dünya", totalKm: km, nHops: n, evesdrop: false, detectorCtx: ctx, entropyBits: rbFor("w" + km), publicSeed: seed };
+    const base = { msg: "Merhaba Dünya", totalKm: km, nHops: n, evesdrop: false, detectorCtx: ctx, entropyBits: rbFor("w" + km), publicSeed: seed, opts: { ecProtocol: "cascade-1993" } }; // v6.6: özetler eski Cascade ile kayıtlı
     const d0 = sd(new S(base).run());
     const d1 = km === 452 ? sd(new S({ ...base, entropyBits: rbFor("w" + km), hopChannels: hc }).run()) : d0;
     const same = hc.every((x) => x === null) && d0 === want[km] && d1 === want[km];

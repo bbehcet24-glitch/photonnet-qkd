@@ -91,7 +91,7 @@ ${T(["Run", "Sifted kbps: model / measured", "QBER: core default / measured", "P
 - Added after the run: a receiver loss of about 0.9 dB would explain the 151.5 km sifted rate; the same loss leaves the model about 45 % high at 101 km. Detector saturation was tested later (docs/REPRODUCTION_DEAD_TIME.md): the recovery time published for this detector type explains only part of it.
 - The GEN detection window is not published; one clock period (200 ps) is used. Dark counts are negligible at these losses either way.
 - Both experiments use one decoy intensity. The core's bound needs three intensities, so ${100 * VAC} % of the decoy pulses are treated as vacuum. The key rates therefore compare similar, not identical, protocols.
-- GEN leakage is the paper's fixed code rate (one third of the sifted key); LIS uses the core's leakage estimate (core v6.2: measured Cascade curve; the first run, on v6.1 with f_EC 1.16, gave −33.9 % for the LIS key rate).
+- GEN leakage is the paper's fixed code rate (one third of the sifted key); LIS uses the core's leakage estimate (measured Cascade curve, core v6.6; the LIS key rate was −35.2 % with the less efficient Cascade up to v6.5 and −33.9 % in the first run, on v6.1 with f_EC 1.16).
 
 ## B4 Error correction
 

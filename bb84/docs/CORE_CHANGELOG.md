@@ -35,6 +35,7 @@ EIC test raporu) **v1** hash'ine atıf yapar — bu beklenen bir durumdur, o bel
 | v6.3 | `b2b450d22505eac6865886a87375bed0b9d11fbd94065eec3d00067410c0f022` | `b2b450d2…c0f022` |
 | v6.4 | `02ca6caca4419fab39bf2e9c8c9f00996d22a928984c75d33b4a7dd3e74db1fd` | `02ca6cac…4db1fd` |
 | v6.5 | `35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c` | `35a867b4…417c0c` |
+| v6.6 | `4d5cf203450085538efd21ba6f55796ffdb454ef8c5e2ae270fc2b892e466e40` | `4d5cf203…466e40` |
 
 ### Sürüm ↔ commit ↔ hash eşlemesi (hakem bulgusu P1-2)
 
@@ -72,12 +73,33 @@ Her satır `git show <commit>:bb84/photonnet_core.js | sha256sum` ile yeniden ü
 | v6.2 | 34ba598 | 2026-12-27 | `b2f7f71a…b93ee4` | `445bc69b…f79842` | algoritma (hata düzeltme öncesi sızıntı tahmini: sabit f_EC 1,16 yerine ölçülmüş Cascade eğrisi) |
 | v6.3 | f4e10da | 2026-12-27 | `b2b450d2…c0f022` | `2b5a72c5…72fc78` | algoritma (olay kipinde isteğe bağlı dedektör ölü zamanı; varsayılan v6.2 ile aynı) |
 | v6.4 | 84c4c04 | 2026-12-28 | `02ca6cac…4db1fd` | `19e5d746…310824` | algoritma (olay kipinde isteğe bağlı zincirleme ard-darbe; varsayılan v6.3 ile aynı) |
-| v6.5 | (bu commit) | 2026-12-28 | `35a867b4…417c0c` | `3835e516…8c5d24` | algoritma (olay kipinde tıklama üst sınırı; sınırın altında v6.4 ile aynı) |
+| v6.5 | a73c9b3 | 2026-12-28 | `35a867b4…417c0c` | `3835e516…8c5d24` | algoritma (olay kipinde tıklama üst sınırı; sınırın altında v6.4 ile aynı) |
+| v6.6 | (bu commit) | 2027-01-02 | `4d5cf203…466e40` | `2f570a31…aa5563` | algoritma (verimli Cascade; eskisi ecProtocol "cascade-1993" ile v6.5'le aynı) |
 
 Bulgu: v4.1, v4.2 ve v4.3 "çekirdek sürümü" olarak numaralandı ama protokolleri v4 ile aynıdır; o dönemde sürüm
 numarası arayüz değişikliğinde de artırıldı. v5 adı altında iki farklı dosya hash'i vardır (5fe76eb ve f391152);
 protokol aynıdır. v5.1 adı altında iki farklı protokol vardır (6aa3efe ve 9a07e62). Bundan sonra sürüm numarası
 yalnız parmak izi değişince artar; yalnız dosya hash'i değişirse sürüm aynı kalır ve tabloya yeni bir satır eklenir.
+
+## v6.6 (2027-01-02) — verimli Cascade
+
+**Varsayılan davranış değişti: hata düzeltme daha az parite açıklıyor, ℓ büyüyor.** v6.5'in Cascade'i f_EC 1,20–1,40 ile çalışıyordu; Lizbon deneyininki
+1,11–1,14 (`docs/REPRODUCTION_BLIND_RATES.md`). İsrafın üç kaynağı vardı, üçü de giderildi:
+
+- Alice'in daha önce açıkladığı pariteler (geri dönüşte yeniden denetlenen bloklar, ikili aramanın açtığı alt bloklar, her geçişin son bloğu) yeniden
+  soruluyor ve yeniden sayılıyordu. Alice'in dizisi değişmediği için bunlar yeni bilgi taşımaz. Artık her parite bir kez açıklanır ve sayılır.
+- Blok boyu 0,73/Q ve katları yerine k₁ ≈ 1/Q, k₂ ≈ 4/Q (2'nin kuvveti), sonra n/2; 4 yerine 16 geçiş (Martinez-Mateo ve ark., arXiv:1407.3257).
+- Ek geçişler çift sayıda hata bırakan blokları yakalar: küçük blokta uzlaşmama oranı %16'ya varıyordu, artık %0,1 dolayında ya da altında.
+
+`EC_LEAK_CURVE` yeni Cascade'le yeniden ölçüldü. `SecureMessageSession` seçeneği `ecProtocol: "cascade-1993"` (ve `reconcile`'da `protocol`) v6.5'in
+algoritmasını ve eğrisini bit bit geri getirir. Dönüş biçimi değişmedi.
+
+**Sınır (yeni değil):** sızıntı, Alice'in açıkladığı pariteleri sayar. Bob'un yanıtları hata konumlarını da açığa çıkarır; Tupkary ve Lütkenhaus
+(arXiv:2307.00576) bunun genel durumda kanıtta eksik olduğunu, birçok pratik durumda ise anahtar hızını değiştirmediğini gösterir. Bu çekirdekte
+hangisinin geçerli olduğu kanıtlanmış değildir; v6.5 ve öncesi için de aynısı geçerlidir.
+
+- Test: `bb84/core_v66_cascade_test.js`. `PHOTONNET_CORE_VERSION` "v6.6".
+- Dosya SHA-256 `4d5cf203450085538efd21ba6f55796ffdb454ef8c5e2ae270fc2b892e466e40`, protokol parmak izi `2f570a317224feaeb5da92f6b11b59b47135df1813b651e83e727eb27baa5563`.
 
 ## v6.5 (2026-12-28) — olay kipinde tıklama üst sınırı
 

@@ -89,12 +89,12 @@ ${T(["Distance", "Measured sifted rate", "No dead time", ...dead.DET.map((d) => 
 - The dead-time formula itself holds: ${dead.verdicts.find((v) => v.id === "D6").ev}.
 - The related 2.5 GHz experiments: with InGaAs detectors the raw rate misses by ${dead.ING.map((r) => pc(rel(r.model, r.meas))).join(", ")}; with the 14-pixel detector it is within 15 % after one calibration point.
 
-## 4. Error-correction efficiency (f_EC), core v6.2
+## 4. Error-correction efficiency (f_EC), core v6.6
 
-- Up to v6.1 the core assumed f_EC = 1.16 before error correction, while its own Cascade needed ${h.map((x) => x.fEC.toFixed(2)).join(" and ")} on the CORA clicks: the estimate was 12 % too low. Since v6.2 it uses a measured curve.
+- Since v6.6 the core's Cascade discloses each parity once and uses larger blocks and more passes. At the five Lisbon points it needs ${Math.min(...blind.b4.map((r) => r.core)).toFixed(2)}–${Math.max(...blind.b4.map((r) => r.core)).toFixed(2)} against ${Math.min(...blind.b4.map((r) => r.meas)).toFixed(2)}–${Math.max(...blind.b4.map((r) => r.meas)).toFixed(2)} in the experiment (1.20–1.22 up to v6.5). On the CORA clicks, at higher error rates, it needs ${h.map((x) => x.fEC.toFixed(2)).join(", ")} (1.30 and 1.33 up to v6.5).
 - ${ec.checks[1].detail.replace(/1,16 ile/g, "with 1.16")}: deviation of the estimate from the leakage on real counts.
-- This removed an inconsistency inside the core. It did **not** bring the key rate closer to experiment: Lisbon went from −33.9 % (v6.1) to ${pc(rel(LIS.core.skr, LIS.meas.skr))}. The 5 GHz comparison uses the paper's fixed code rate and does not depend on it.
-- The core's Cascade is still less efficient than the one in Lisbon: ${Math.min(...blind.b4.map((r) => r.core)).toFixed(2)}–${Math.max(...blind.b4.map((r) => r.core)).toFixed(2)} against ${Math.min(...blind.b4.map((r) => r.meas)).toFixed(2)}–${Math.max(...blind.b4.map((r) => r.meas)).toFixed(2)}.
+- **It explains little of the blind deviation.** The Lisbon key rate went from −35.2 % (v6.5) to ${pc(rel(LIS.core.skr, LIS.meas.skr))}. The 5 GHz comparison uses the paper's fixed code rate and does not depend on Cascade; it deviates in the other direction.
+- The efficiency counts the parities Alice discloses. Bob's answers also reveal where the errors are; that this needs separate treatment in a proof is shown by [Tupkary and Lütkenhaus](https://arxiv.org/abs/2307.00576). The core does not treat it, in this version or earlier.
 
 ## All claims
 

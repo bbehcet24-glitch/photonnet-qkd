@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T23:39:25.690Z",
+  "generatedAt": "2027-01-02T18:03:28.113Z",
   "checks": [
     {
       "name": "(A) İDEAL vs GERÇEK: gerçek dedektör kusurları QBER'i ideal tahminin ÜSTÜNE çıkarır",
@@ -14,7 +14,7 @@
     {
       "name": "(C) SONLU-ANAHTAR REKALİBRASYONU: gerçek QBER güvenli-anahtar oranını (ℓ/n) düşürür",
       "ok": true,
-      "detail": "n=1e+4: ℓ/n %51.43→%36.9 · n=1e+5: ℓ/n %66.92→%51.09 · n=1e+6: ℓ/n %72.54→%56.04 — çekirdek sonlu-anahtar kanıtına gerçek QBER beslenince güvenli oran n=10⁶'da %72.54→%56.04 (−16.5 puan). Hâlâ güvenli ama marj küçüldü"
+      "detail": "n=1e+4: ℓ/n %53.83→%41.22 · n=1e+5: ℓ/n %69.31→%55.41 · n=1e+6: ℓ/n %74.94→%60.36 — çekirdek sonlu-anahtar kanıtına gerçek QBER beslenince güvenli oran n=10⁶'da %74.94→%60.36 (−14.58 puan). Hâlâ güvenli ama marj küçüldü"
     },
     {
       "name": "(D) VERİM UYUMSUZLUĞU: QBER'e ~0 katkı AMA anahtar yanlılığı + dedektör asimetrisi (QBER-sınırı KÖR)",
@@ -24,12 +24,12 @@
     {
       "name": "(E) REKALİBRE MARJ: güvenlik uçurumuna (ℓ→0) mesafe gerçek QBER'de daha DAR",
       "ok": true,
-      "detail": "güvenlik uçurumu (ℓ→0) QBER ≈ %8.43 (n=10⁶). İdeal QBER'in marjı 7.0 puan; gerçek QBER'in marjı 5.6 puan — dürüst güvenlik payı 19% daha küçük"
+      "detail": "güvenlik uçurumu (ℓ→0) QBER ≈ %10.28 (n=10⁶). İdeal QBER'in marjı 8.8 puan; gerçek QBER'in marjı 7.5 puan — dürüst güvenlik payı 15% daha küçük"
     },
     {
       "name": "ÇEKİRDEK DOKUNULMADI: photonnet_core.js SHA-256 değişmedi",
       "ok": true,
-      "detail": "SHA-256 35a867b4c159346c… öncesi = sonrası — yalnız QKDSecurityProof.secureKeyLength çağrıldı"
+      "detail": "SHA-256 4d5cf20345008553… öncesi = sonrası — yalnız QKDSecurityProof.secureKeyLength çağrıldı"
     }
   ],
   "decomposition": {
@@ -43,33 +43,33 @@
   "finiteKey": [
     {
       "n": 10000,
-      "idealCompR": 51.43,
-      "idealEll": 5143,
+      "idealCompR": 53.83,
+      "idealEll": 5383,
       "idealSecure": true,
-      "realCompR": 36.9,
-      "realEll": 3690,
+      "realCompR": 41.22,
+      "realEll": 4122,
       "realSecure": true,
-      "lossPts": 14.53
+      "lossPts": 12.61
     },
     {
       "n": 100000,
-      "idealCompR": 66.92,
-      "idealEll": 66915,
+      "idealCompR": 69.31,
+      "idealEll": 69312,
       "idealSecure": true,
-      "realCompR": 51.09,
-      "realEll": 51085,
+      "realCompR": 55.41,
+      "realEll": 55405,
       "realSecure": true,
-      "lossPts": 15.83
+      "lossPts": 13.91
     },
     {
       "n": 1000000,
-      "idealCompR": 72.54,
-      "idealEll": 725422,
+      "idealCompR": 74.94,
+      "idealEll": 749389,
       "idealSecure": true,
-      "realCompR": 56.04,
-      "realEll": 560396,
+      "realCompR": 60.36,
+      "realEll": 603595,
       "realSecure": true,
-      "lossPts": 16.5
+      "lossPts": 14.58
     }
   ],
   "mismatch": {
@@ -92,13 +92,13 @@
     "equalAsymmetryPct": 2.2
   },
   "margin": {
-    "qberCliffPct": 8.43,
-    "idealMarginPts": 6.97,
-    "realMarginPts": 5.65
+    "qberCliffPct": 10.28,
+    "idealMarginPts": 8.82,
+    "realMarginPts": 7.5
   },
   "coreIntegrity": {
     "unchanged": true,
-    "sha256": "35a867b4c159346c"
+    "sha256": "4d5cf20345008553"
   },
   "params": {
     "pulses": 300000,

@@ -107,7 +107,7 @@ function bbm92BasisResolved(pairs, seed) {
   // GERÇEK hata düzeltme — Z bazı anahtarı üzerinde, ölçülen sızıntı
   const aKey = zIdx.map(i => m.aliceBits[i]);
   const bKey = zIdx.map(i => m.bobBits[i]);
-  const rec = CascadeReconciliation.reconcile(aKey, bKey, Math.max(eBit, 1e-4), rng);
+  const rec = CascadeReconciliation.reconcile(aKey, bKey, Math.max(eBit, 1e-4), rng, { protocol: "cascade-1993" }) /* bkz. qkd_over_entanglement.js EC_PROTOCOL */;
 
   const mu = QKDSecurityProof.statisticalFluctuation2(n, k, EPS.epsPE);
   const proof = QKDSecurityProof.secureKeyLengthWithMu(n, ePh, mu, {
@@ -190,7 +190,7 @@ function e91BasisResolved(pairs, seed) {
   let ePhC = 0; for (let i = 0; i < k; i++) if (key90A[i] !== key90B[i]) ePhC++;
   const eBit = eBitC / n, ePh = ePhC / k;
 
-  const rec = CascadeReconciliation.reconcile(key45A, key45B, Math.max(eBit, 1e-4), rng);
+  const rec = CascadeReconciliation.reconcile(key45A, key45B, Math.max(eBit, 1e-4), rng, { protocol: "cascade-1993" }) /* bkz. qkd_over_entanglement.js EC_PROTOCOL */;
   const mu = QKDSecurityProof.statisticalFluctuation2(n, k, EPS.epsPE);
   const proof = QKDSecurityProof.secureKeyLengthWithMu(n, ePh, mu, {
     epsCor: EPS.epsCor, epsPA: EPS.epsPA, realLeakEC: rec.leakedBits,

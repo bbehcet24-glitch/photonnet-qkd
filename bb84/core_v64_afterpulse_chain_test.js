@@ -30,12 +30,13 @@ const fano = (x) => { const m = mean(x); return x.reduce((s, v) => s + (v - m) *
 
 // ══ A1 ══
 {
+  const C93 = { ecProtocol: "cascade-1993" }; // v6.6: özetler eski Cascade ile kayıtlı
   const cases = { event: EVENT, eventAp: { ...EVENT, afterpulseProb: 0.02 }, decoyAp: { ...DECOY, afterpulseProb: 0.01 }, decoyDead: { ...DECOY, afterpulseProb: 0.01, deadTimeS: 1e-7, pulseRateHz: 1e9 } };
   const raw = (m) => [undefined, SRC].map((s) => { const r = sample(2e5, 11, { afterpulseProb: 0.05, ...m }, s); return sha([r.siftedKeyBits, r.bobKeyBits, r.recon.bobBases, r.events]); });
-  const got = { ...Object.fromEntries(Object.entries(cases).map(([k, o]) => [k, dig(run("A1" + k, o))])), raw: raw({}).join() };
+  const got = { ...Object.fromEntries(Object.entries(cases).map(([k, o]) => [k, dig(run("A1" + k, { ...o, ...C93 }))])), raw: raw({}).join() };
   if (process.env.CORE_UNDER_TEST) { console.log(JSON.stringify(got)); process.exit(0); } // referans: CORE_UNDER_TEST=<v6.3 çekirdeği>
   const REF = {"event":"894eb348e902de83448d464d798cdfcc5862c2f9482da18061ecf3c3fc38b425","eventAp":"e6007b23eb74633ed51388cf124e0fc147396e7758e053c5710f5e793a2220d6","decoyAp":"3f044c52f007aad1b4b684abb41b5e4464d741e9f88ced3096177fd8cf27e2a0","decoyDead":"9db0ec06f8eac0798b9648bca965b5fcc7cb6b7a5f37717ffe423879659fb700","raw":"697c4cf7e5dc803d1cc70676d20ae32009f62abddc91362f9944c4062c6bc952,c86336edf70ec43245c7e6ce5bbc77b4433a13803353578af0a8fdba0f5bdfca"};
-  const bad = Object.keys(cases).filter((k) => got[k] !== REF[k] || dig(run("A1" + k, { ...cases[k], afterpulseModel: "mean" })) !== REF[k]);
+  const bad = Object.keys(cases).filter((k) => got[k] !== REF[k] || dig(run("A1" + k, { ...cases[k], ...C93, afterpulseModel: "mean" })) !== REF[k]);
   if (got.raw !== REF.raw || raw({ afterpulseModel: "mean" }).join() !== REF.raw) bad.push("raw");
   chk('A1 Seçenek verilmezse ya da "mean" iken v6.3 ile bit bit aynı', bad.length === 0, bad.length ? `FARKLI: ${bad.join(", ")}` : "5/5 eşleşti");
 }

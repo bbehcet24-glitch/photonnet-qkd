@@ -71,7 +71,7 @@ for (const [id, name, opts] of kinds) {
 {
   const T = 40; let delivered = 0, multi = 0, bad = 0, over = 0, redo = 0, diff = 0;
   for (let i = 0; i < T; i++) {
-    const { r, calls, s } = run(`A4:${i}`, i, { misalignmentED: 0.04 });
+    const { r, calls, s } = run(`A4:${i}`, i, { misalignmentED: 0.05 }); // v6.6: %4'te yeni Cascade ilk turda yetiyor, yineleme %5'te sınanır
     if (r.status !== "DELIVERED") continue;
     delivered++;
     const tot = disclosed(calls), last = calls[calls.length - 1].leak;
@@ -81,7 +81,7 @@ for (const [id, name, opts] of kinds) {
     const h = s.hops[0].result; if (h.keyA.join("") !== h.keyB.join("") || r.decoded !== "Merhaba Dünya") diff++;
     if (r.leakEC !== tot || r.proof.ell !== ellOf(r, s, tot)) { bad++; over = Math.max(over, r.proof.ell - ellOf(r, s, tot)); }
   }
-  chk("A4 Gürültülü kanalda (e_d %4) teslim edilen her oturumun ℓ'si açıklanan tüm pariteleri içeriyor", delivered >= T * 0.9 && multi > 0 && bad === 0 && redo === 0 && diff === 0,
+  chk("A4 Gürültülü kanalda (e_d %5) teslim edilen her oturumun ℓ'si açıklanan tüm pariteleri içeriyor", delivered >= T * 0.9 && multi > 0 && bad === 0 && redo === 0 && diff === 0,
     `${T} oturum, ${delivered} teslim, ${multi} tanesi Cascade'i yineledi; eksik sayım ${bad}${bad ? ` (ℓ en çok ${over} bit fazla)` : ""}; yeniden uzlaştırılan ${redo}, anahtar/mesaj farkı ${diff}`);
 }
 
@@ -89,7 +89,7 @@ for (const [id, name, opts] of kinds) {
 {
   const REF = { "tek-foton": "88a81f0f78bb77729dc257c2241cc8a73bf8f22c849e354e6e82976516cdb0ef", decoy: "dbbe3c0f0ff2bca72bfcea27d2414d62b8d63a42079e332786cfa4b5a3869930" };
   const rows = kinds.map(([, name, opts]) => {
-    const { r, calls } = run(`A5${name}`, 11, opts);
+    const { r, calls } = run(`A5${name}`, 11, { ...opts, ecProtocol: "cascade-1993" }); // v6.6: özetler eski Cascade ile kayıtlı
     const d = sha({ s: r.status, c: r.code, h: r.hopChecks.map((x) => ({ n: x.n, ell: x.ell, q: x.qTest, leak: x.leakEC })), otp: r.otpKeyBits.join(""), spare: r.spareKeyBits.join("") });
     return { ok: calls.length === 1 && d === REF[name], t: `${name} ${d} (${calls.length} tur)` };
   });

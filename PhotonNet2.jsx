@@ -92,7 +92,7 @@ const WL = {
 // ── SÜRÜM (tek kaynak) ── Sayfa başlığı (<title>) build_photonnet_html.js tarafından buradan eşitlenir;
 // önceden başlık "v8.0", uygulama başlığı "v2.5" diyordu. Çekirdek sürümü docs/CORE_CHANGELOG.md ile aynı olmalı.
 const PHOTONNET_VERSION = "8.0";
-const PHOTONNET_CORE_VERSION = "v6.5";
+const PHOTONNET_CORE_VERSION = "v6.6";
 const MAX_LINK_KM = 1e6; // fiziksel üst sınır (~25 × Dünya çevresi) — üstü ölçüm/yapılandırma hatasıdır
 const MAX_REPEATERS = 100000; // bir rota için tekrarlayıcı üst sınırı (1e308 gibi değerler döngüyü sonsuza kilitlerdi)
 const MAX_RECONCILE_BITS = 1 << 24; // bb84Reconcile tek çağrıda en fazla ~16,7 M bit (bellek/zaman sınırı)
@@ -2040,6 +2040,7 @@ class SecureMessageSession {
     roundPulses: 16384, maxPulses: 4194304, firstCheckSifted: 2048, testFraction: 0.2, minTestBits: 64,
     theoreticalQberLimit: 0.11, epsPE: 1e-10, epsCor: 1e-15, epsPA: 1e-10,
     fEC: null, // v6.2: null = QKDSecurityProof.EC_LEAK_CURVE (ölçülmüş Cascade sızıntısı); sayı verilirse sabit f_EC · n · h₂(Q)
+    ecProtocol: "cascade", // v6.6: "cascade-1993" = v6.5'e kadarki Cascade ve onun sızıntı eğrisi
     pulseRateHz: SAT_PULSE_RATE_HZ, warnAlpha: 1e-3, epsSplitAcrossHops: true, maxPeEvaluations: 16,
     authPreSharedBits: 61 + 122 * 4, // v5.3: atlama başına önceden paylaşılmış kimlik doğrulama sırrı (r + 4 maske çifti)
     // v5.5 (isteğe bağlı; null/0 → v5.4 davranışı): kanal modu, fiber zayıflaması ve gürültü terimleri
@@ -2434,7 +2435,8 @@ class SecureMessageSession {
   _reconcileNew(h, A, B, qEst, rng, opts) {
     const m = h.corrB.length;
     if (m >= A.length) return { correctedBobBits: h.corrB, leakedBits: 0, residualErrors: 0, converged: true };
-    const c = m ? CascadeReconciliation.reconcile(A.slice(m), B.slice(m), qEst, rng, opts) : CascadeReconciliation.reconcile(A, B, qEst, rng, opts);
+    const eo = { ...opts, protocol: this.o.ecProtocol };
+    const c = m ? CascadeReconciliation.reconcile(A.slice(m), B.slice(m), qEst, rng, eo) : CascadeReconciliation.reconcile(A, B, qEst, rng, eo);
     return m ? { ...c, correctedBobBits: h.corrB.concat(c.correctedBobBits) } : c;
   }
   /** Tek atlamanın parametre kestirimi + EC + sonlu-anahtar + PA. İptalde sonuç döner, aksi hâlde null. */
@@ -2461,7 +2463,7 @@ class SecureMessageSession {
     // Eve'dedir. Toplamları ℓ'den düşülür; blok atılınca (yakınsamama) sıfırlanır. Uzlaşmış önek (h.corrB) yeniden uzlaştırılmaz:
     // Cascade yalnız yeni bitlerde koşar. QBER testi Bob'un HAM bitleriyle (h.B) yapılır, düzeltilmişlerle değil.
     const priorLeak = h.priorLeak;
-    const pre = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, realLeakEC: priorLeak + QKDSecurityProof.expectedLeakEC(n - h.corrB.length, q, o.fEC) });
+    const pre = QKDSecurityProof.secureKeyLengthWithMu(n, q, mu, { epsCor: he.epsCor, epsPA: he.epsPA, realLeakEC: priorLeak + QKDSecurityProof.expectedLeakEC(n - h.corrB.length, q, o.fEC, o.ecProtocol) });
     // v5.2: değerlendirme sayısı (ε_PE birleşim sınırı) ve İLK değerlendirmenin QBER'i. Kabul edilen değerlendirmenin
     // QBER'i erken durdurma yüzünden aşağı yanlıdır (yüksek ölçülen atlama yeniden test edilir); ilk değerlendirme yansızdır.
     h.evals = (h.evals || 0) + 1;
@@ -2535,7 +2537,7 @@ class SecureMessageSession {
     const epsSec = (he.epsPE + he.epsPA) / o.maxPeEvaluations;
     const db = QKDSecurityProof.decoyBounds({ mu: src.mu, p: src.p, nZ, nX: h.xN.slice(), mX: h.xE.slice(), epsSec });
     const priorLeak = h.priorLeak; // v6.1: tutulan bitlerin önceki turlarda açıklanan pariteleri (bkz. _evaluateHop)
-    const pre = QKDSecurityProof.decoyKeyLength(db, priorLeak + QKDSecurityProof.expectedLeakEC(N - h.corrB.length, q, o.fEC), epsSec, he.epsCor);
+    const pre = QKDSecurityProof.decoyKeyLength(db, priorLeak + QKDSecurityProof.expectedLeakEC(N - h.corrB.length, q, o.fEC, o.ecProtocol), epsSec, he.epsCor);
     const decoy = { nZ, nX: h.xN.slice(), mX: h.xE.slice(), sZ0: db.sZ0, sZ1: db.sZ1, sX1: db.sX1, vX1: db.vX1, eX1: db.eX1, gamma: db.gamma, phiZ: db.phiZ, epsSec };
     h.lastCheck = { n: N, k, qTest: q, mu: db.gamma, qPhUpper: db.phiZ, ellEstimate: pre.ell, evals: h.evals, firstQ: h.first.qTest, firstK: h.first.k,
       decoy, ...this._warnBand(h, k, q) };
@@ -3054,17 +3056,23 @@ class QKDSecurityProof {
    * v6.2: hata düzeltme KOŞULMADAN önceki sızıntı tahmini (bit). v6.1'e kadar sabit f_EC = 1,16 kullanılıyordu; bu çekirdeğin
    * Cascade'i o verime ulaşmıyor (gerçek dedektör sayımlarında 1,30–1,33; docs/MEASURED_DATA_CORA.md), tahmin iyimserdi.
    * EC_LEAK_CURVE: CascadeReconciliation.reconcile'ın bit başına açıkladığı parite sayısı, [QBER, bit/bit]; n = 2·10⁵, 5 koşu
-   * ortalaması, blok boyu ayarı max(QBER, 0,005) (oturumdaki gibi). f_EC olarak: %1'de 1,22, %5'te 1,30, %11'de 1,40. Çarpan
-   * değil bit başına sızıntı tutulur, çünkü QBER → 0 iken h₂ → 0 ama geçişlerin blok pariteleri yine açıklanır.
+   * ortalaması, blok boyu ayarı max(QBER, 0,005) (oturumdaki gibi). Çarpan değil bit başına sızıntı tutulur, çünkü QBER → 0
+   * iken h₂ → 0 ama geçişlerin blok pariteleri yine açıklanır. v6.6'nın Cascade'iyle f_EC %1'de 1,02, %5'te 1,04, %11'de 1,07;
+   * küçük blokta ek geçişlerin pariteleri yüzünden ~15–30 bit fazla (n = 4000'de 1,06–1,08). EC_LEAK_CURVE_1993: v6.5'e kadarki
+   * Cascade'in eğrisi (1,22 / 1,30 / 1,40), ecProtocol "cascade-1993" ile kullanılır.
    * Yalnız TAHMİNDİR: teslim edilen anahtarın ℓ'si ölçülen sızıntıyla hesaplanır (realLeakEC).
    */
-  static EC_LEAK_CURVE = Object.freeze([[0, 0.01285], [0.001, 0.02065], [0.0025, 0.03242], [0.005, 0.05463], [0.0075, 0.07754],
+  static EC_LEAK_CURVE = Object.freeze([[0, 0.00496], [0.001, 0.01303], [0.0025, 0.02592], [0.005, 0.04637], [0.0078, 0.06738],
+    [0.01, 0.08256], [0.0125, 0.09924], [0.0156, 0.11927], [0.02, 0.14532], [0.025, 0.17391], [0.0312, 0.20716], [0.035, 0.22575],
+    [0.04, 0.25075], [0.05, 0.29760], [0.0625, 0.35084], [0.07, 0.38217], [0.08, 0.42172], [0.095, 0.47937], [0.11, 0.53277],
+    [0.125, 0.57855], [0.15, 0.65766], [0.2, 0.80239]]);
+  static EC_LEAK_CURVE_1993 = Object.freeze([[0, 0.01285], [0.001, 0.02065], [0.0025, 0.03242], [0.005, 0.05463], [0.0075, 0.07754],
     [0.01, 0.09834], [0.015, 0.14018], [0.02, 0.17633], [0.03, 0.24784], [0.04, 0.31344], [0.05, 0.37326], [0.065, 0.46670],
     [0.08, 0.54616], [0.095, 0.61776], [0.11, 0.69790], [0.15, 0.88147]]);
-  static expectedLeakEC(n, qBit, fEC = null) {
+  static expectedLeakEC(n, qBit, fEC = null, ecProtocol = null) {
     const q = Math.min(Math.max(qBit, 0), 0.5);
     if (fEC != null) return n * fEC * this.h2(q);
-    const c = this.EC_LEAK_CURVE, last = c[c.length - 1];
+    const c = ecProtocol === "cascade-1993" ? this.EC_LEAK_CURVE_1993 : this.EC_LEAK_CURVE, last = c[c.length - 1];
     if (q >= last[0]) return n * last[1] / this.h2(last[0]) * this.h2(q);
     let i = 1; while (c[i][0] <= q) i++;
     const [q0, l0] = c[i - 1], [q1, l1] = c[i];
@@ -3092,7 +3100,7 @@ class QKDSecurityProof {
     // davranışı DEĞİŞMEDEN korunur.
     const leakEC = (opts.realLeakEC != null && opts.realLeakEC >= 0)
       ? opts.realLeakEC
-      : this.expectedLeakEC(n, qBit, opts.fEC);
+      : this.expectedLeakEC(n, qBit, opts.fEC, opts.ecProtocol);
     const paTerm = 2 * Math.log2(1/(2*epsPA));
     const corTerm = Math.log2(2/epsCor);
 
@@ -3360,9 +3368,74 @@ class CascadeReconciliation {
    * @param {number[]} bobBits - Bob'un uzlaşma-ÖNCESİ (hatalı olabilen) bit DEĞERLERİ
    * @param {number} estimatedQber - PE'den gelen tahmini QBER (blok boyutu ayarı için)
    * @param {function} rng - deterministik rastgele sayı üreteci (permütasyon sırası için)
+   * @param {{protocol?: string, numPasses?: number, onParity?: function}} [opts] protocol "cascade-1993": v6.5'e kadarki algoritma
    * @returns {{correctedBobBits:number[], leakedBits:number, residualErrors:number, converged:boolean}}
    */
   static reconcile(aliceBits, bobBits, estimatedQber, rng, opts = {}) {
+    if (opts.protocol === "cascade-1993") return this._reconcile1993(aliceBits, bobBits, estimatedQber, rng, opts);
+    if (opts.protocol != null && opts.protocol !== "cascade") throw new RangeError(`CascadeReconciliation: bilinmeyen protokol ${opts.protocol}`);
+    return this._reconcileOptimized(aliceBits, bobBits, estimatedQber, rng, opts);
+  }
+
+  /**
+   * ÇEKİRDEK v6.6 — verimli Cascade (Martinez-Mateo, Pacher, Peev, Ciurana, Martin 2014, arXiv:1407.3257'deki ilkeler).
+   * 1993 sürümünden üç fark:
+   *   1) Bilinen parite yeniden SORULMAZ. Alice'in dizisi değişmediğinden açıkladığı her parite kalıcıdır: düzeltmeden sonra önceki
+   *      geçişin bloğu Bob tarafında yerel olarak denetlenir, ikili aramanın daha önce açtığı alt bloklar yeniden kullanılır, her
+   *      geçişin son bloğu toplam pariteden türetilir. 1993 sürümü bunları her seferinde yeniden açıklıyor ve sayıyordu.
+   *   2) Blok boyları 2'nin kuvveti: k₁ ≈ 1/Q, k₂ ≈ 4/Q, sonra n/2.
+   *   3) 16 geçiş; ilk ikisinden sonrakilerin her biri en çok 1 yeni blok paritesi açıklar. Çift sayıda hata bırakan blokları bunlar
+   *      yakalar (uzlaşmama oranı küçük blokta %16'dan %0,1'in altına iner; core_v66_cascade_test.js).
+   * Her yeni parite BİR kez sayılır ve onParity'ye bir kez gider. SINIR (1993 sürümünde de aynı): Bob'un yanıtları hata konumlarını
+   * da açıklar; ℓ formülü bunları sızıntıya katmaz. Tupkary ve Lütkenhaus (arXiv:2307.00576) bunun genel durumda kanıtta eksik
+   * olduğunu gösterir; birçok pratik durumda anahtar hızı değişmez, ama bu çekirdekte ayrıca kanıtlanmış değildir.
+   */
+  static _reconcileOptimized(aliceBits, bobBits, estimatedQber, rng, opts) {
+    const n = aliceBits.length, alice = Uint8Array.from(aliceBits), bob = Uint8Array.from(bobBits);
+    const onParity = typeof opts.onParity === "function" ? opts.onParity : null;
+    const numPasses = opts.numPasses ?? 16, q = Math.max(estimatedQber, 0.0005), half = Math.ceil(n / 2);
+    const pow2 = (x) => 2 ** Math.ceil(Math.log2(x));
+    const sizeOf = (p) => Math.max(1, p === 0 ? Math.min(n, Math.max(2, pow2(1 / q))) : p === 1 ? Math.min(half, pow2(4 / q)) : half);
+    const passes = [];            // { perm, pos, k, known } — known[m] = 1: ikili aramanın m'de böldüğü sol yarının paritesi açık
+    const odd = [];               // odd[p]: Bob'un paritesi Alice'inkinden farklı olan blokları (yerel olarak bilinir)
+    let leakedBits = 0;
+    const diff = (perm, lo, hi) => { let d = 0; for (let i = lo; i < hi; i++) { const x = perm[i]; d ^= alice[x] ^ bob[x]; } return d; };
+    const disclose = (perm, lo, hi, d) => { // Alice [lo, hi) paritesini açıklar
+      leakedBits++;
+      if (onParity) { let a = 0; for (let i = lo; i < hi; i++) a ^= alice[perm[i]]; onParity(a, a ^ d); }
+    };
+    for (let p = 0; p < numPasses && n > 0; p++) {
+      const perm = new Uint32Array(n), pos = new Uint32Array(n), k = sizeOf(p), blocks = Math.ceil(n / k);
+      for (let i = 0; i < n; i++) perm[i] = i;
+      for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)), t = perm[i]; perm[i] = perm[j]; perm[j] = t; }
+      for (let i = 0; i < n; i++) pos[perm[i]] = i;
+      passes.push({ perm, pos, k, known: new Uint8Array(n) }); odd.push(new Set());
+      for (let b = 0; b < blocks; b++) {
+        const lo = b * k, hi = Math.min(n, lo + k), d = diff(perm, lo, hi);
+        if (p === 0 || b < blocks - 1) disclose(perm, lo, hi, d); // sonraki geçişlerin son bloğu toplam pariteden bilinir
+        if (d) odd[p].add(b);
+      }
+      for (;;) { // CASCADE: her zaman en küçük bloklu geçişten başla (en az yeni parite)
+        const s = odd.findIndex((o) => o.size > 0);
+        if (s < 0) break;
+        const P = passes[s], b = odd[s].values().next().value;
+        let lo = b * P.k, hi = Math.min(n, lo + P.k);
+        while (hi - lo > 1) {
+          const m = lo + Math.ceil((hi - lo) / 2), d = diff(P.perm, lo, m);
+          if (!P.known[m]) { P.known[m] = 1; disclose(P.perm, lo, m, d); }
+          if (d) hi = m; else lo = m;
+        }
+        const x = P.perm[lo]; bob[x] ^= 1;
+        for (let t = 0; t < passes.length; t++) { const c = Math.floor(passes[t].pos[x] / passes[t].k); if (!odd[t].delete(c)) odd[t].add(c); }
+      }
+    }
+    let residualErrors = 0;
+    for (let i = 0; i < n; i++) if (alice[i] !== bob[i]) residualErrors++;
+    return { protocol: "cascade", correctedBobBits: Array.from(bob), leakedBits, residualErrors, converged: residualErrors === 0 };
+  }
+
+  /** v6.5'e kadarki algoritma, bit bit aynı: eski sonuçları yeniden üretmek için (opts.protocol ya da oturumda ecProtocol = "cascade-1993"). */
+  static _reconcile1993(aliceBits, bobBits, estimatedQber, rng, opts = {}) {
     const n = aliceBits.length;
     const bob = bobBits.slice();
     let leakedBits = 0;

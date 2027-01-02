@@ -4,7 +4,7 @@
  * qber_abort_policy_test.js — QBER iptal politikası (çekirdeğe dokunmayan katman)
  * ═══════════════════════════════════════════════════════════════════
  *   Q1 ℓ = 0 uçurumu çekirdeğin kendi formülünden: n = k = 10⁶'da detector_recalibration
- *      raporundaki sınırla aynı (ölçülmüş Cascade eğrisiyle %8,43; v6.1'e kadarki f_EC = 1,16 ile %9,59); blok boyuyla tekdüze artıyor; her n'de %11'in ALTINDA
+ *      raporundaki sınırla aynı (v6.6 Cascade eğrisiyle %10,28; v6.5'e kadarki Cascade ile %8,43; v6.1'e kadarki f_EC = 1,16 ile %9,59); blok boyuyla tekdüze artıyor; her n'de %11'in ALTINDA
  *   Q2 Politika kararları uçurumun iki yanında doğru; NaN / boş test örneklemi → ABORT
  *   Q3 Kâhinsiz kestirim: test bitleri anahtardan ÇIKARILIYOR (ayrık); büyük örnekte QBER_test,
  *      kâhin QBER'in 4σ içinde
@@ -22,7 +22,7 @@ const crypto = require("crypto");
 const core = require("./photonnet_core.js");
 const QA = require("./qber_abort_policy.js");
 
-const CORE_SHA = "35a867b4c159346c291f5530253959acc53a99928bb32aec92237d903d417c0c";
+const CORE_SHA = "4d5cf203450085538efd21ba6f55796ffdb454ef8c5e2ae270fc2b892e466e40";
 const coreSha = () => crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "photonnet_core.js"))).digest("hex");
 
 function session(seed, km, eve, nBits = 4096) {
@@ -40,10 +40,10 @@ function main() {
   // ══ Q1 ══
   const nk = [[1600, 400], [1e4, 2500], [1e5, 25000], [1e6, 250000], [1e8, 2.5e7]].map(([n, k]) => ({ n, k, c: QA.qberCliff(n, k) }));
   const shortcut = (opts) => { let lo = 0, hi = 0.5; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (core.QKDSecurityProof.secureKeyLength(1e6, m, opts).ellRaw > 0) lo = m; else hi = m; } return lo; };
-  const lo = shortcut(), lo116 = shortcut({ fEC: 1.16 });
+  const lo = shortcut(), lo93 = shortcut({ ecProtocol: "cascade-1993" }), lo116 = shortcut({ fEC: 1.16 });
   const nEqK = QA.qberCliff(1e6, 1e6);
-  chk("Q1 ℓ = 0 uçurumu çekirdeğin formülünden: çekirdeğin tek-parametreli n=k kısayolu (secureKeyLength) n = 10⁶'da %8,43 veriyor (ölçülmüş Cascade eğrisi; f_EC = 1,16 ile eski %9,59); politika iki-parametreli Serfling μ kullanıyor, aynı n = k'da %8,35 (daha muhafazakâr); blok boyuyla tekdüze artıyor; hepsi %11'in altında",
-    Math.abs(lo - 0.0843) < 0.0005 && Math.abs(lo116 - 0.0959) < 0.0005 && nEqK < lo && lo - nEqK < 0.002 && nk.every((x, i) => i === 0 || x.c > nk[i - 1].c) && nk.every((x) => x.c < 0.11),
+  chk("Q1 ℓ = 0 uçurumu çekirdeğin formülünden: çekirdeğin tek-parametreli n=k kısayolu (secureKeyLength) n = 10⁶'da %10,28 veriyor (ölçülmüş Cascade eğrisi; 1993 Cascade'iyle %8,43, f_EC = 1,16 ile %9,59); politika iki-parametreli Serfling μ kullanıyor, aynı n = k'da %10,19 (daha muhafazakâr); blok boyuyla tekdüze artıyor; hepsi %11'in altında",
+    Math.abs(lo - 0.1028) < 0.0005 && Math.abs(lo93 - 0.0843) < 0.0005 && Math.abs(lo116 - 0.0959) < 0.0005 && nEqK < lo && lo - nEqK < 0.002 && nk.every((x, i) => i === 0 || x.c > nk[i - 1].c) && nk.every((x) => x.c < 0.11),
     `n=k=10⁶: çekirdek kısayolu %${(100 * lo).toFixed(3)}, politika (iki-parametreli μ) %${(100 * nEqK).toFixed(3)} · k = n/4: ` + nk.map((x) => `n=${x.n.toExponential(0)}: %${(100 * x.c).toFixed(2)}`).join(" · "));
 
   // ══ Q2 ══

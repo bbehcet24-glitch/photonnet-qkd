@@ -40,7 +40,7 @@ const cn2 = (t) => Math.pow(10, -17 + 4 * t);
   const grid = [];
   for (const t of [-200, -60, 0, 60, 150]) for (const env of [{}, { turbulenceStrength: 0.8, pointingPrecision: 0.2 }]) grid.push(ch.link(pass.state(t), env));
   const r = new S({ msg: "Merhaba Dünya", totalKm: 120, nHops: 3, evesdrop: false, detectorCtx: { isNight: true, freeSpace: false, detectorProfile: "snspd" }, entropyBits: rb("h"), publicSeed: 4,
-    hopChannels: [{ kind: "free-space", pass, passTimeS: 0, env: { turbulenceStrength: 0.4, pointingPrecision: 0.7 } }, { kind: "fiber", km: 60 }, { kind: "fiber", km: 60 }], opts: { maxPulses: 2 ** 24 } }).run();
+    hopChannels: [{ kind: "free-space", pass, passTimeS: 0, env: { turbulenceStrength: 0.4, pointingPrecision: 0.7 } }, { kind: "fiber", km: 60 }, { kind: "fiber", km: 60 }], opts: { maxPulses: 2 ** 24, ecProtocol: "cascade-1993" } }).run(); // v6.6: özet eski Cascade ile kayıtlı
   const dl = sha(grid), ds = sha({ s: r.status, c: r.code, h: r.hopChecks.map((x) => ({ n: x.n, ell: x.ell, q: x.qTest, s: x.sifted })), otp: r.otpKeyBits ? r.otpKeyBits.join("") : null });
   chk("T1 Yeni seçenekler verilmezse v5.8 ile bit bit aynı (link() ızgarası, uydu + fiber hibrit oturum)",
     dl === "38749401d9bc32cd57cd79dc0ee92f132e74ac71f2bbe2fa2b13f1fe70c376b3" && ds === "fa81c4f551e8e381795ccdc5b8678f4455e92ab57f108c6853cc235247f75e56",

@@ -8,7 +8,7 @@
  *      karşılaştırarak (kâhin) hesaplar ve QBER > %11'de yalnız BAYRAK kaldırır; anahtar
  *      yine kullanılır — İPTAL yoktur.
  *   2) %11, ideal hata düzeltme + sonsuz blok için BB84 eşiğidir. Gerçek eşik, blok boyuna
- *      ve EC verimine bağlı ℓ = 0 "uçurumudur": n = k = 10⁶'da ≈ %8,3 (ölçülmüş Cascade eğrisi, v6.2; f = 1,16 ile ≈ %9,5); mesaj boyunda
+ *      ve EC verimine bağlı ℓ = 0 "uçurumudur": n = k = 10⁶'da ≈ %10,2 (ölçülmüş Cascade eğrisi, v6.6; 1993 Cascade'iyle ≈ %8,3, f = 1,16 ile ≈ %9,5); mesaj boyunda
  *      (n ≈ 1600) ≈ %0,8. %11 bayrağı bu yüzden HER ZAMAN uçurumun ÜSTÜNDE kalır.
  *
  * BU KATMAN:

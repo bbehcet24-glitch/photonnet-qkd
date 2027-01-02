@@ -121,12 +121,13 @@ function computeGain(n, k, sentPulses) {
 }
 
 /**
- * v6.2: hata düzeltme öncesi sızıntı tahmini — PhotonNet2.jsx QKDSecurityProof.EC_LEAK_CURVE / expectedLeakEC'in birebir eşleniği
+ * v6.2 (eğri v6.6): hata düzeltme öncesi sızıntı tahmini — PhotonNet2.jsx QKDSecurityProof.EC_LEAK_CURVE / expectedLeakEC'in birebir eşleniği
  * (bu dosya çekirdeği bilerek yüklemez; eşitliği core_v62_ec_leak_test.js denetler). [QBER, bit başına açıklanan parite].
  */
-const EC_LEAK_CURVE = Object.freeze([[0, 0.01285], [0.001, 0.02065], [0.0025, 0.03242], [0.005, 0.05463], [0.0075, 0.07754],
-    [0.01, 0.09834], [0.015, 0.14018], [0.02, 0.17633], [0.03, 0.24784], [0.04, 0.31344], [0.05, 0.37326], [0.065, 0.46670],
-    [0.08, 0.54616], [0.095, 0.61776], [0.11, 0.69790], [0.15, 0.88147]]);
+const EC_LEAK_CURVE = Object.freeze([[0, 0.00496], [0.001, 0.01303], [0.0025, 0.02592], [0.005, 0.04637], [0.0078, 0.06738],
+    [0.01, 0.08256], [0.0125, 0.09924], [0.0156, 0.11927], [0.02, 0.14532], [0.025, 0.17391], [0.0312, 0.20716], [0.035, 0.22575],
+    [0.04, 0.25075], [0.05, 0.29760], [0.0625, 0.35084], [0.07, 0.38217], [0.08, 0.42172], [0.095, 0.47937], [0.11, 0.53277],
+    [0.125, 0.57855], [0.15, 0.65766], [0.2, 0.80239]]);
 function expectedLeakEC(n, qBit, fEC = null) {
   const q = Math.min(Math.max(qBit, 0), 0.5);
   if (fEC != null) return n * fEC * h2(q);
